@@ -47,3 +47,16 @@ class AutoRoomTest(unittest.TestCase):
         self.assertEqual((results[0]["x"],results[0]["y"]), (75,20))
         self.assertEqual(results[0]["zones"], ["Sofa"])
         self.assertEqual(draw_plan(room,results)[:4], b"\x89PNG")
+
+    def test_smooth_foreground_border(self):
+        image = Image.new("RGB", (720,480), "#233045")
+        pen = ImageDraw.Draw(image)
+        pen.polygon([(177,213),(520,213),(608,450),(90,450)], fill="#b9ac92")
+        pen.polygon([(0,202),(348,480),(0,480)], fill="#707c6a")
+        data = BytesIO()
+        image.save(data, format="JPEG")
+        result = suggest(data.getvalue())
+        self.assertEqual(len(result),4)
+        self.assertLess(result[0][0],.5)
+        self.assertGreater(result[1][0],.5)
+        self.assertGreater(result[3][0],.16)
