@@ -11,7 +11,7 @@ Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Mark
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.9.1 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
+**0.10.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
 
 **Deutsch** – Unter **Reolink Direct** öffnet sich die Kameraauswahl mit den Tabs **Kamera**, **Erkennung**, **Streams**, **Audio** und **Räume einmessen**. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
 
@@ -84,6 +84,10 @@ Die Installation über ein benutzerdefiniertes Repository ist noch ungeprüft. [
 Über **Code → Download ZIP** den Quellcode herunterladen und entpacken. Den Unterordner custom_components/reolink_direct vollständig nach /config/custom_components/reolink_direct kopieren. Die Datei /config/custom_components/reolink_direct/manifest.json muss direkt dort liegen. Home Assistant neu starten und Schritt 4 ausführen. Für die Python-Abhängigkeiten muss die Paketquelle erreichbar sein.
 
 ## Konfiguration in der Seitenleiste
+
+**Allgemein → Was sollen die Tabs anzeigen?** Wähle **Themen** (Standard) für eine Kamera mit Themen-Tabs oder **Kameras** für ein Thema mit einem Tab pro Kamera bzw. Kanal. Über **Zurück zu den Einstellungen** kehrst du zur bisherigen Auswahl zurück. Beim Wechsel der Kamera fragt das Panel vor dem Verwerfen offener Änderungen nach. Das Profil speichert die Ansicht lokal in diesem Browser, bei gesperrtem Browserspeicher gilt sie für die Sitzung.
+
+**General → What should the tabs show?** Choose **Topics** (default) to select a camera and browse its topics, or **Cameras** to select a topic and switch between channels. **Back to settings** returns to the current camera and topic. The preference is stored per Home Assistant profile in this browser, or for this session if storage is blocked.
 
 Nach der Anmeldung als Administrator **Reolink Direct** öffnen und oben die Kamera und gegebenenfalls den Kanal auswählen. Die Auswahl gilt für alle Bereiche.
 

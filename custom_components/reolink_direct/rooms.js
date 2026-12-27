@@ -1,6 +1,17 @@
 // Values sent by the camera service stay stable across language changes.
 const VIEWS = ["device","detection","streams","audio","room"];
 const PANEL_TEXT = {
+  generalTab: {"de": "Allgemein", "en": "General"},
+  tabLayout: {"de": "Was sollen die Tabs anzeigen?", "en": "What should the tabs show?"},
+  byTopic: {"de": "Themen", "en": "Topics"},
+  byCamera: {"de": "Kameras", "en": "Cameras"},
+  topic: {"de": "Thema", "en": "Topic"},
+  camNav: {"de": "Kameraauswahl", "en": "Camera selection"},
+  topicHelp: {"de": "Wähle oben eine Kamera und wechsle zwischen ihren Einstellungen.", "en": "Choose a camera above and switch between its settings."},
+  camHelp: {"de": "Wähle oben ein Thema und vergleiche die Einstellungen der Kameras.", "en": "Choose a topic above and compare settings across cameras."},
+  profileHint: {"de": "Diese Auswahl gilt für dein Profil in diesem Browser.", "en": "This preference applies to your profile in this browser."},
+  sessionHint: {"de": "Diese Auswahl gilt für die aktuelle Sitzung.", "en": "This preference applies to this session."},
+  returnPanel: {"de": "Zurück zu den Einstellungen", "en": "Back to settings"},
   startGuide: {"de": "Einrichtung fortsetzen", "en": "Resume setup"},
   pauseGuide: {"de": "Später", "en": "Later"},
   restartGuide: {"de": "Assistent starten", "en": "Start wizard"},
@@ -271,6 +282,17 @@ class ReolinkRooms extends HTMLElement {
         @media(max-width:800px){main{grid-template-columns:1fr;padding:10px}section{padding:13px}.row button{font-size:14px}}
         [hidden]{display:none!important}
         #cameraBar{padding-block:12px}
+        #navigation button{max-width:100%;overflow-wrap:anywhere}
+        #navigation[data-mode=cameras] button{white-space:normal;max-width:min(100%,260px)}
+        #general fieldset{border:0;padding:0;margin:0;min-width:0}
+        #general legend{font-size:18px;font-weight:500;margin-bottom:16px;padding:0}
+        #general .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px}
+        #general label{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--divider-color);border-radius:12px;padding:16px;cursor:pointer}
+        #general label:has(:checked){border-color:var(--primary-color);background:var(--secondary-background-color)}
+        #general input[type=radio]{flex:none;width:18px;height:18px;margin:2px 0;accent-color:var(--primary-color)}
+        #general strong{display:block;color:var(--primary-text-color);font-size:16px;font-weight:500;margin-bottom:4px}
+        #general .row{margin-top:16px;justify-content:space-between}
+        #contextRow{margin-top:12px}
         #cameraBar .row{gap:14px}
         #cameraBar label{max-width:460px}
         #navigation{display:flex;max-width:100%;gap:4px;padding-block:4px;overflow-x:auto;scrollbar-width:thin}
@@ -293,7 +315,9 @@ class ReolinkRooms extends HTMLElement {
           #cameraBar label{flex-basis:100%}
           #navigation{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
           #navigation button{grid-column:span 2;padding:8px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
-          #navigation button:nth-child(n+4){grid-column:span 3}
+          #navigation[data-mode=cameras]{grid-template-columns:repeat(2,minmax(0,1fr))}
+          #navigation[data-mode=cameras] button{grid-column:span 1}
+          #navigation[data-mode=cameras] button:first-child{grid-column:1/-1}
         }
         #guide{border-inline-start:3px solid var(--primary-color);padding:4px 14px;margin:12px 0}
         #guide h2{margin:0;font-size:16px}
@@ -304,7 +328,17 @@ class ReolinkRooms extends HTMLElement {
       </style>
       <header><ha-menu-button></ha-menu-button><span data-label="title"></span><img id="wordmark" width="154" height="54"></header>
       <main>
-        <section id="cameraBar" class="wide"><div class="row"><label><span data-label="camera"></span><select id="camera"></select></label>
+        <section id="cameraBar" class="wide">
+        <nav id="navigation" role="tablist">
+          <button type="button" role="tab" aria-controls="general" id="generalTab"><span data-label="generalTab"></span></button>
+          <button type="button" role="tab" aria-controls="configHost" id="deviceTab"><span data-label="deviceTab"></span></button>
+          <button type="button" role="tab" aria-controls="configHost" id="detectionTab"><span data-label="detectionTab"></span></button>
+          <button type="button" role="tab" aria-controls="configHost" id="streamsTab"><span data-label="streamsTab"></span></button>
+          <button type="button" role="tab" aria-controls="configHost" id="audioTab"><span data-label="audioTab"></span></button>
+          <button type="button" role="tab" aria-controls="calibration" id="roomTab"><span data-label="roomTab"></span></button>
+        </nav>
+        <div id="contextRow" class="row"><label id="cameraChoice"><span data-label="camera"></span><select id="camera"></select></label>
+          <label id="topicChoice" hidden><span data-label="topic"></span><select id="topic"></select></label>
           <button type="button" id="guideToggle" aria-controls="guide" hidden></button></div>
           <div id="guide" hidden>
             <h2 id="guideTitle" aria-live="polite"></h2>
@@ -316,13 +350,17 @@ class ReolinkRooms extends HTMLElement {
               <button type="button" id="guideNext"></button>
             </div>
           </div><div class="row">
-        <nav id="navigation" role="tablist" data-aria-label="topicNav">
-          <button type="button" role="tab" aria-controls="configHost" id="deviceTab"><span data-label="deviceTab"></span></button>
-          <button type="button" role="tab" aria-controls="configHost" id="detectionTab"><span data-label="detectionTab"></span></button>
-          <button type="button" role="tab" aria-controls="configHost" id="streamsTab"><span data-label="streamsTab"></span></button>
-          <button type="button" role="tab" aria-controls="configHost" id="audioTab"><span data-label="audioTab"></span></button>
-          <button type="button" role="tab" aria-controls="calibration" id="roomTab"><span data-label="roomTab"></span></button>
-        </nav></div></section>
+        </section>
+        <section id="general" class="wide" role="tabpanel" aria-labelledby="generalTab" hidden>
+          <fieldset>
+            <legend data-label="tabLayout"></legend>
+            <div class="choices">
+              <label><input id="byTopic" name="layout" value="topics" type="radio"><span><strong data-label="byTopic"></strong><span data-label="topicHelp"></span></span></label>
+              <label><input id="byCamera" name="layout" value="cameras" type="radio"><span><strong data-label="byCamera"></strong><span data-label="camHelp"></span></span></label>
+            </div>
+          </fieldset>
+          <div class="row"><small id="layoutNote" role="status"></small><button type="button" id="returnPanel" class="primary" data-label="returnPanel"></button></div>
+        </section>
         <div id="configHost" class="wide" role="tabpanel" hidden></div>
         <div id="calibration" role="tabpanel" aria-labelledby="roomTab">
         <section class="wide"><div class="row">
@@ -406,11 +444,30 @@ class ReolinkRooms extends HTMLElement {
     };
     el("guideBack").onclick=()=>this.advanceGuide(-1);
     el("guideNext").onclick=()=>this.advanceGuide(1);
+    this.readLayout();
+    el("generalTab").onclick=()=>{
+      if(this.busy || this.guideBusy || this.settings?.saving)return;
+      this.generalOpen=true;
+      this.updateTabs();
+    };
+    el("generalTab").onkeydown=event=>this.navigate(event,el("generalTab"));
+    el("returnPanel").onclick=()=>{
+      this.showView(this.currentView);
+      this.tabs.find(tab=>tab.tabIndex===0)?.focus();
+    };
+    el("byCamera").onchange=()=>this.setLayout(true);
+    el("byTopic").onchange=()=>this.setLayout(false);
+    el("topic").onchange=()=>{
+      this.showView(el("topic").value);
+      el("topic").value=this.currentView;
+    };
     el("camera").onchange = () => this.choose();
     for(const view of VIEWS){
       const tab=el(view+"Tab");
-      tab.onclick=()=>this.showView(view);
-      tab.onkeydown=event=>this.navigate(event,view);
+      tab.onclick=()=>{
+        if(!this.busy)this.showView(view);
+      };
+      tab.onkeydown=event=>this.navigate(event,tab);
     }
     el("profile").onchange = () => {this.profileEdited=true;this.applyProfile(el("profile").value);this.opticsChanged();};
     for (const id of ["height","tilt","roll","radial","hfov","vfov"]) {
@@ -543,7 +600,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=090");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0100");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -555,6 +612,10 @@ class ReolinkRooms extends HTMLElement {
             issue.textContent=this.t("viewError");
             el("roomTab").parentNode.after(issue);
           }
+        }
+        this.buildCameraTabs();
+        for(const view of VIEWS){
+          if(this.settings || view==="room")el("topic").add(new Option(this.t(view+"Tab"),view));
         }
         this.choose();
         if(!this.settings || !this.currentView)this.showView(this.settings?"device":"room");
@@ -596,7 +657,10 @@ class ReolinkRooms extends HTMLElement {
 
   localize(){
     this.lang=this.language;
-    this.updateGuide();
+    if(this.camera){
+      for(const option of this.el("topic").options)option.text=this.t(option.value+"Tab");
+      this.updateTabs();
+    }
     const root=this.shadowRoot;
     root.querySelectorAll("[data-label]").forEach(node=>node.textContent=this.t(node.dataset.label));
     for(const attr of ["aria-label","placeholder"]){
@@ -641,23 +705,115 @@ class ReolinkRooms extends HTMLElement {
     return [(event.clientX-box.left)/box.width,(event.clientY-box.top)/box.height];
   }
 
+  readLayout(){
+    this.cameraTabs=false;
+    const id=this.ha.user?.id;
+    this.layoutKey=id?"reolink_direct.tabs."+id:null;
+    if(!this.layoutKey)return;
+    try{
+      this.cameraTabs=localStorage.getItem(this.layoutKey)==="cameras";
+    }catch{
+      this.layoutKey=null;
+    }
+  }
+
+  setLayout(cameras){
+    this.cameraTabs=cameras;
+    if(this.layoutKey){
+      try{
+        localStorage.setItem(this.layoutKey,cameras?"cameras":"topics");
+      }catch{
+        this.layoutKey=null;
+      }
+    }
+    this.updateTabs();
+  }
+
+  buildCameraTabs(){
+    this.cameraButtons=this.cameras.map((camera,index)=>{
+      const tab=document.createElement("button");
+      tab.type="button";
+      tab.id="channelTab"+index;
+      tab.textContent=camera.name;
+      tab.setAttribute("role","tab");
+      tab.onclick=()=>{
+        if(this.guideBusy || this.busy || this.settings?.saving)return;
+        if(camera.key!==this.camera.key){
+          this.el("camera").value=camera.key;
+          this.choose();
+          if(this.camera.key!==camera.key)return;
+        }
+        this.showView(this.currentView);
+      };
+      tab.onkeydown=event=>this.navigate(event,tab);
+      this.el("navigation").append(tab);
+      return tab;
+    });
+  }
+
+  updateTabs(){
+    const el=this.el;
+    const cameras=!!this.cameraTabs;
+    const general=!!this.generalOpen;
+    el("general").hidden=!general;
+    el("contextRow").hidden=general;
+    el("cameraChoice").hidden=cameras;
+    el("topicChoice").hidden=!cameras;
+    el("byCamera").checked=cameras;
+    el("byTopic").checked=!cameras;
+    el("layoutNote").textContent=this.t(this.layoutKey?"profileHint":"sessionHint");
+    const nav=el("navigation");
+    nav.setAttribute("aria-label",this.t(cameras?"camNav":"topicNav"));
+    nav.dataset.mode=cameras?"cameras":"topics";
+    const view=this.currentView;
+    el("topic").value=view;
+    const rooms=view==="room";
+    el("calibration").hidden=general || !rooms;
+    el("configHost").hidden=general || rooms;
+    const host=el(rooms?"calibration":"configHost");
+    this.tabs=[el("generalTab")];
+    const select=(tab,active)=>{
+      tab.setAttribute("aria-selected",String(active));
+      tab.tabIndex=active?0:-1;
+      if(active){
+        if(!general)host.setAttribute("aria-labelledby",tab.id);
+        if(nav.scrollWidth>nav.clientWidth)tab.scrollIntoView({block:"nearest",inline:"nearest"});
+      }
+    };
+    select(el("generalTab"),general);
+    for(const name of VIEWS){
+      const tab=el(name+"Tab");
+      tab.hidden=cameras || (!this.settings && name!=="room");
+      if(!tab.hidden)this.tabs.push(tab);
+      select(tab,!general && !cameras && name===view);
+    }
+    this.cameraButtons?.forEach((tab,i)=>{
+      tab.hidden=!cameras;
+      tab.setAttribute("aria-controls",host.id);
+      if(cameras)this.tabs.push(tab);
+      select(tab,!general && cameras && this.cameras[i].key===this.camera.key);
+    });
+    this.updateGuide();
+  }
+
   navigate(event,current){
-    if(!this.settings || this.settings.saving || this.busy)return;
-    const index=VIEWS.indexOf(current);
-    const targets={Home:0,End:VIEWS.length-1,ArrowRight:(index+1)%VIEWS.length,
-      ArrowLeft:(index+VIEWS.length-1)%VIEWS.length};
+    if(this.settings?.saving || this.busy || this.guideBusy)return;
+    const tabs=this.tabs;
+    const index=tabs.indexOf(current);
+    const targets={Home:0,End:tabs.length-1,ArrowRight:(index+1)%tabs.length,
+      ArrowLeft:(index+tabs.length-1)%tabs.length};
     if(!Object.hasOwn(targets,event.key))return;
     event.preventDefault();
-    const view=VIEWS[targets[event.key]];
-    this.showView(view);
-    this.el(view+"Tab").focus();
+    const tab=tabs[targets[event.key]];
+    tab.onclick();
+    if(tab.tabIndex===0)tab.focus();
   }
 
   updateGuide(){
     const el=this.el;
     const cam=this.camera;
     if(!cam || !this.settings || !this.currentView)return;
-    const open=!!this.guiding;
+    const open=this.guiding && !this.generalOpen;
     el("guide").hidden=!open;
     el("guideToggle").textContent=this.t(open?"pauseGuide":cam.guide==="done"?"restartGuide":"startGuide");
     el("guideToggle").setAttribute("aria-expanded",String(open));
@@ -713,22 +869,14 @@ class ReolinkRooms extends HTMLElement {
   showView(view){
     if(this.settings?.saving || !VIEWS.includes(view))return;
     if(this.guideBusy && view!==this.camera.guide)return;
+    const changed=this.currentView!==view;
+    this.generalOpen=false;
     this.currentView=view;
     this.el("guideFeedback").textContent="";
-    this.updateGuide();
-    const rooms=view==="room";
-    this.el("calibration").hidden=!rooms;
-    this.el("configHost").hidden=rooms;
-    for(const name of VIEWS){
-      const tab=this.el(name+"Tab");
-      tab.setAttribute("aria-selected",String(name===view));
-      tab.tabIndex=name===view?0:-1;
-    }
-    if(rooms){if(this.points)this.paint();}
-    else {
-      this.el("configHost").setAttribute("aria-labelledby",view+"Tab");
-      this.settings?.show(view);
-    }
+    this.updateTabs();
+    if(view==="room"){
+      if(this.points)this.paint();
+    }else if(changed)this.settings?.show(view);
   }
 
   choose(){
@@ -784,8 +932,9 @@ class ReolinkRooms extends HTMLElement {
     }
     this.status(()=>room?this.t("restored"):this.t("fresh"));
     this.paint();
-    if(this.guiding && previousKey!==this.camera.key)this.showView(this.camera.guide);
-    this.updateGuide();
+    if(this.guiding && previousKey!==this.camera.key && (!this.cameraTabs || !this.currentView)){
+      this.showView(this.camera.guide);
+    }else if(this.currentView)this.updateTabs();
   }
 
   async usePhoto(data){
