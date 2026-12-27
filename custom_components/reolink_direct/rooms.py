@@ -12,6 +12,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
+from .calibration import suggest
 from .floor import CLASSES, transform, project, draw_plan
 
 METRES = vol.All(vol.Coerce(float), vol.Range(min=0.25, max=100))
@@ -19,6 +20,7 @@ COORD = vol.All(vol.Coerce(float), vol.Range(min=0, max=100))
 LABEL = vol.All(str, lambda value: value.strip(), vol.Length(min=1, max=34))
 ROOM = vol.Schema({
     vol.Required("name"): LABEL,
+    vol.Optional("relative", default=False): bool,
     vol.Required("width"): METRES,
     vol.Required("depth"): METRES,
     vol.Required("points"): vol.All([vol.All([vol.Coerce(float)], vol.Length(min=2, max=2))], vol.Length(min=4, max=4)),
@@ -31,6 +33,8 @@ ROOM = vol.Schema({
 
 
 def validate(config):
+    if config.get("relative") and (config["width"] != 100 or config["depth"] != 100):
+        raise ValueError("Relative Grundrisse verwenden 100 x 100 Prozent.")
     transform(config["points"], config["width"], config["depth"])
     names = set()
     for zone in config["zones"]:
@@ -89,7 +93,7 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "picture", "save", "clear", "scan"]),
+    vol.Required("action"): vol.In(["list", "picture", "auto", "save", "clear", "scan"]),
     vol.Optional("key"): str,
     vol.Optional("room"): ROOM,
 })
@@ -116,12 +120,17 @@ async def room_command(hass, connection, msg):
     entry, channel, scanner = cameras[msg["key"]]
     result = None
     try:
-        if action == "picture":
+        if action in ("picture", "auto"):
             async with asyncio.timeout(35):
                 frame = await scanner.host.get_snapshot(channel, stream="main")
             if not frame:
                 raise ValueError("Kein Kamerabild empfangen.")
             result = await hass.async_add_executor_job(preview, frame)
+            if action == "auto":
+                points = await hass.async_add_executor_job(suggest, frame)
+                if points:
+                    await hass.async_add_executor_job(transform, points, 100, 100)
+                result = {"picture": result, "points": points}
         elif action == "scan":
             await scanner.scan()
             result = scanner.room.results
@@ -150,5 +159,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Räume einmessen", sidebar_icon="mdi:floor-plan",
-        module_url=url, require_admin=True,
+        module_url=url + "?v=031", require_admin=True,
     )

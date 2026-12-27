@@ -4,11 +4,22 @@
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.3.0 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
+**0.3.1 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
 
 ## Räume einmessen und Treffer auf dem Grundriss anzeigen
 
 Als Administrator **Räume einmessen** in der Seitenleiste öffnen. Bei Bedarf nach dem Update den Browser neu laden. Jede in Reolink Direct eingerichtete Kamera hat eine eigene Einmessung. Bei mehreren Kanälen den passenden Kanal auswählen.
+
+### Automatisch einmessen
+
+**Automatisch einmessen** lädt einmalig ein Kamerabild und sucht lokal anhand von Farbe, Helligkeit und Oberflächenstruktur eine zusammenhängende Fläche im unteren Bildbereich. Der Vorschlag umfasst ein sichtbares Teilstück des Bodens. Bei verdecktem Boden, ähnlich aussehenden Möbeln oder schräger Kameramontage können die Ecken abweichen.
+
+- Die blau markierte Fläche prüfen. Bei Bedarf **Ecke 1–4** auswählen und auf die richtige Position im Foto tippen. Bei unklaren Bildern manuell markieren. **Entwurf verwerfen** holt die gespeicherte Einmessung zurück.
+- Ohne bekannte Maße ist **Relative Positionen** voreingestellt. Der Grundriss reicht pro Achse von 0 bis 100 Prozent. Auch der Radius bezieht sich auf diese normierte Fläche. So lassen sich Bereiche sofort einrichten.
+- Für Meterangaben **Relative Positionen** abwählen. Die Breite 1–2 und Tiefe 2–3 des markierten Bodenrechtecks eintragen. Der Wechsel der Einheit verwirft nach Bestätigung die Bereiche im Entwurf. Bei vorhandenen Metermaßen diese nach einem neuen Vorschlag prüfen.
+- Erst **Speichern** übernimmt die Einmessung pro Kamera. Mit **Jetzt prüfen** die ersten Positionen abrufen. Das Sensorattribut **coordinate_unit** liefert **%** oder **m**. Im relativen Modus bleiben **width_m** und **depth_m** leer. Vorhandene metrische Einmessungen bleiben beim Update erhalten.
+
+### Manuell einmessen
 
 1. **Kamerabild laden** öffnet ein Einzelbild. Auf dem Boden ein gut sichtbares Rechteck mit bekannten Maßen auswählen. Dafür eignet sich auch ein Teil des Raumes, zum Beispiel die Fläche zwischen vier Bodenmarkierungen.
 2. Vier Ecken im Uhrzeigersinn anklicken. Punkt 1 ist im Grundriss links oben, Punkt 2 rechts oben, Punkt 3 rechts unten und Punkt 4 links unten. Breite ist die Strecke 1–2, Tiefe die Strecke 2–3. Beide in Metern eintragen. Das Bild darf perspektivisch verzerrt sein.

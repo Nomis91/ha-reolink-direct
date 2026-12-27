@@ -68,11 +68,13 @@ def draw_plan(config, results):
     left, top = 480-width*scale/2, 341-depth*scale/2
     right, bottom = 960-left, 682-top
     pen.text((36, 20), config["name"], fill="#193853", font=font(29))
-    pen.text((924, 24), f"{width:g} x {depth:g} m", fill="#435a70", font=font(23), anchor="ra")
+    relative = config.get("relative", False)
+    caption_size = "Relative Position (%)" if relative else f"{width:g} x {depth:g} m"
+    pen.text((924, 24), caption_size, fill="#435a70", font=font(23), anchor="ra")
     pen.rectangle((left, top, right, bottom), fill="white", outline="#385673", width=4)
-    for i in range(1, math.ceil(width)):
+    for i in range(10 if relative else 1, math.ceil(width), 10 if relative else 1):
         pen.line((left+i*scale, top+3, left+i*scale, bottom-3), "#e3eaf0")
-    for i in range(1, math.ceil(depth)):
+    for i in range(10 if relative else 1, math.ceil(depth), 10 if relative else 1):
         pen.line((left+3, top+i*scale, right-3, top+i*scale), "#e3eaf0")
     for zone in config["zones"]:
         x, y = left+zone["x"]*scale, top+zone["y"]*scale

@@ -41,7 +41,9 @@ class Plan(CameraEntity, ImageEntity):
         hits = self.room.results
         zones = {z["name"]: [h["type"] for h in hits if z["name"] in h["zones"]]
                  for z in cfg["zones"]} if hits is not None else None
-        return {"room": cfg["name"], "width_m": cfg["width"], "depth_m": cfg["depth"],
+        relative = cfg.get("relative", False)
+        return {"room": cfg["name"], "coordinate_unit": "%" if relative else "m",
+                "width_m": None if relative else cfg["width"], "depth_m": None if relative else cfg["depth"],
                 "positions": hits, "zones": zones}
 
     async def async_added_to_hass(self):
