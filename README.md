@@ -1,10 +1,17 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Nomis91/ha-reolink-direct/main/custom_components/reolink_direct/brand/logo@2x.png" width="360" alt="Reolink Direct"></p>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Nomis91/ha-reolink-direct/main/custom_components/reolink_direct/brand/dark_logo@2x.png">
+    <img src="https://raw.githubusercontent.com/Nomis91/ha-reolink-direct/main/custom_components/reolink_direct/brand/logo@2x.png" width="360" alt="Direct für Reolink">
+  </picture>
+</p>
 
 # Reolink Direct
 
+Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Marke des jeweiligen Rechteinhabers.
+
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.4.1 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
+**0.4.2 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
 
 ## Räume einmessen und Treffer auf dem Grundriss anzeigen
 

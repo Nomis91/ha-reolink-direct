@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <title>Reolink Direct</title>
-  <path fill="#0956AD" d="M22 76Q22 26 72 26H128A102 102 0 0 1 128 230H72Q22 230 22 180Z"/>
-  <circle cx="128" cy="128" r="77" fill="#06254B"/>
-  <circle cx="128" cy="128" r="57" fill="none" stroke="#55E5D4" stroke-width="16"/>
-  <path fill="#FFFFFF" d="M109 94Q104 91 104 100V156Q104 165 112 160L160 132Q167 128 160 124Z"/>
-  <circle cx="55" cy="59" r="10" fill="#FFFFFF"/>
+  <path fill="#008FE1" d="M56 19H130A109 109 0 0 1 130 237H37Q12 237 16 210L31 43Q33 19 56 19Z"/>
+  <path fill="#006FC2" d="M16 210L78 108L192 186L214 197Q182 237 130 237H37Q12 237 16 210Z"/>
+  <circle fill="#FFFFFF" cx="128" cy="128" r="82"/>
+  <circle fill="#00569C" cx="128" cy="128" r="62"/>
+  <path fill="#FFFFFF" d="M108 92Q104 90 104 97V159Q104 167 111 163L163 133Q170 128 163 123L111 93Z"/>
+  <circle fill="#FFFFFF" cx="59" cy="49" r="10"/>
 </svg>
