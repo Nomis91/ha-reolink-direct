@@ -6,16 +6,16 @@ from . import CameraEntity
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
-        DirectCamera(coordinator, channel, stream, name)
+        DirectCamera(coordinator, channel, stream)
         for channel in coordinator.host.channels
-        for stream, name in (("sub", "Vorschau"), ("main", "Hauptbild"))
+        for stream in ("sub", "main")
     )
 
 
 class DirectCamera(CameraEntity, Camera):
-    def __init__(self, coordinator, channel, stream, name):
+    def __init__(self, coordinator, channel, stream):
         Camera.__init__(self)
-        CameraEntity.__init__(self, coordinator, channel, stream, name)
+        CameraEntity.__init__(self, coordinator, channel, stream, None)
         self.quality = stream
         if self.host.rtsp_enabled:
             self._attr_supported_features = CameraEntityFeature.STREAM

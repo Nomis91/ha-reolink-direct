@@ -10,15 +10,15 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
     coordinator = entry.runtime_data
     async_add_entities(
-        PeopleCount(coordinator, channel, "people_count", "Personen im Bild")
+        PeopleCount(coordinator, channel, "people_count", None)
         for channel in coordinator.scanners
     )
     async_add_entities(
-        Level(monitor, channel, "audio_level", "Audiopegel")
+        Level(monitor, channel, "audio_level", None)
         for channel, monitor in coordinator.monitors.items()
     )
     async_add_entities(
-        Battery(coordinator, channel, "battery", "Akku")
+        Battery(coordinator, channel, "battery", None)
         for channel in coordinator.host.channels if coordinator.host.supported(channel, "battery")
     )
 

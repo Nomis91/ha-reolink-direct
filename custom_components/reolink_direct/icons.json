@@ -1,0 +1,115 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "people": {
+        "default": "mdi:account-off",
+        "state": {
+          "on": "mdi:account"
+        }
+      },
+      "vehicle": {
+        "default": "mdi:car-off",
+        "state": {
+          "on": "mdi:car"
+        }
+      },
+      "dog_cat": {
+        "default": "mdi:dog-side-off",
+        "state": {
+          "on": "mdi:dog-side"
+        }
+      },
+      "animal": {
+        "default": "mdi:paw-off",
+        "state": {
+          "on": "mdi:paw"
+        }
+      },
+      "face": {
+        "default": "mdi:motion-sensor-off",
+        "state": {
+          "on": "mdi:face-recognition"
+        }
+      },
+      "local_person": {
+        "default": "mdi:account-off",
+        "state": {
+          "on": "mdi:account"
+        }
+      },
+      "noise": {
+        "default": "mdi:volume-off",
+        "state": {
+          "on": "mdi:volume-high"
+        }
+      },
+      "call": {
+        "default": "mdi:microphone-outline",
+        "state": {
+          "on": "mdi:microphone"
+        }
+      }
+    },
+    "number": {
+      "ai_people": {
+        "default": "mdi:account"
+      },
+      "ai_vehicle": {
+        "default": "mdi:car"
+      },
+      "ai_dog_cat": {
+        "default": "mdi:dog-side"
+      },
+      "ai_animal": {
+        "default": "mdi:paw"
+      },
+      "ai_face": {
+        "default": "mdi:face-recognition"
+      },
+      "sensitivity": {
+        "default": "mdi:motion-sensor"
+      },
+      "people_interval": {
+        "default": "mdi:timer-outline"
+      }
+    },
+    "switch": {
+      "pir": {
+        "default": "mdi:motion-sensor"
+      },
+      "ir_lights": {
+        "default": "mdi:led-off"
+      },
+      "power_led": {
+        "default": "mdi:lightning-bolt-circle"
+      }
+    },
+    "button": {
+      "scan_people": {
+        "default": "mdi:account-search"
+      }
+    },
+    "sensor": {
+      "people_count": {
+        "default": "mdi:account-multiple"
+      },
+      "audio_level": {
+        "default": "mdi:waveform"
+      }
+    },
+    "select": {
+      "main_bit_rate": {
+        "default": "mdi:play-speed"
+      },
+      "main_frame_rate": {
+        "default": "mdi:play-speed"
+      },
+      "sub_bit_rate": {
+        "default": "mdi:play-speed"
+      },
+      "sub_frame_rate": {
+        "default": "mdi:play-speed"
+      }
+    }
+  }
+}

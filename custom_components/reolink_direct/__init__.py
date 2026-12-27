@@ -81,7 +81,10 @@ class CameraEntity(CoordinatorEntity):
         self.channel = channel
         entry = coordinator.config_entry
         self._attr_unique_id = f"{entry.unique_id}_{channel}_{key}"
-        self._attr_name = name
+        if name is None:
+            self._attr_translation_key = key.lower()
+        else:
+            self._attr_name = name
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.unique_id)}, manufacturer="Reolink",
             name=entry.title, model=self.host.model, sw_version=self.host.sw_version,

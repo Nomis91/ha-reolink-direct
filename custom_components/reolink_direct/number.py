@@ -21,7 +21,7 @@ def has_ai_setting(host, channel, kind):
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
-        Interval(coordinator, channel, "people_interval", "Personenprüfung Intervall")
+        Interval(coordinator, channel, "people_interval", None)
         for channel in coordinator.scanners
     )
     async_add_entities(
@@ -32,7 +32,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         if has_ai_setting(coordinator.host, channel, kind)
     )
     async_add_entities(
-        Sensitivity(coordinator, channel, "sensitivity", "PIR-Empfindlichkeit")
+        Sensitivity(coordinator, channel, "sensitivity", None)
         for channel in coordinator.host.channels
         if coordinator.host.supported(channel, "PIR_sensitivity")
     )
@@ -61,7 +61,7 @@ class AISensitivity(Sensitivity):
         return super().available and has_ai_setting(self.host, self.channel, self.kind)
 
     def __init__(self, coordinator, channel, kind):
-        super().__init__(coordinator, channel, f"ai_{kind}", f"KI-Empfindlichkeit {kind}")
+        super().__init__(coordinator, channel, f"ai_{kind}", None if kind in {"people", "vehicle", "dog_cat", "face", "animal"} else f"KI-Empfindlichkeit {kind}")
         self.kind = kind
 
     @property
@@ -84,7 +84,6 @@ class Interval(CameraEntity, RestoreNumber):
     """One persistent schedule per camera, even for multi-channel recorders."""
 
     _attr_entity_category = EntityCategory.CONFIG
-    _attr_icon = "mdi:timer-outline"
     _attr_native_unit_of_measurement = UnitOfTime.SECONDS
     _attr_native_min_value = 0
     _attr_native_max_value = 86400

@@ -3,14 +3,14 @@
   "config": {
     "step": {
       "user": {
-        "title": "Kamera im LAN",
-        "description": "Kamera aus der Suche auswaehlen oder IP-Adresse und UID eintragen. Zugangsdaten lassen sich von einer eingerichteten Kamera uebernehmen.",
+        "title": "Kamera hinzufügen",
+        "description": "Wähle eine gefundene Kamera oder gib die lokale IP-Adresse und die UID ein.",
         "data": {
           "transport": "Verbindung (TCP für Netzbetrieb, UDP für Akku)",
           "camera": "Gefundene Kamera",
           "host": "Lokale IPv4-Adresse",
           "uid": "Kamera-UID",
-          "credentials": "Anmeldung uebernehmen von",
+          "credentials": "Zugangsdaten übernehmen von",
           "username": "Benutzername",
           "password": "Passwort"
         }
@@ -44,6 +44,109 @@
       "missing_engine": "Für Wörter eine verfügbare Wyoming-STT-Entität wählen.",
       "invalid_words": "Bis zu 20 Begriffe mit je 1 bis 60 Zeichen verwenden.",
       "no_rtsp": "Die Kamera meldet kein aktives RTSP."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "people": {
+        "name": "Person"
+      },
+      "vehicle": {
+        "name": "Fahrzeug"
+      },
+      "dog_cat": {
+        "name": "Haustier"
+      },
+      "animal": {
+        "name": "Tier"
+      },
+      "face": {
+        "name": "Gesicht"
+      },
+      "motion": {
+        "name": "Bewegung"
+      },
+      "local_person": {
+        "name": "Person im Bild"
+      },
+      "noise": {
+        "name": "Geräusch"
+      },
+      "call": {
+        "name": "Lauter Ruf"
+      }
+    },
+    "number": {
+      "ai_people": {
+        "name": "KI-Personen-Empfindlichkeit"
+      },
+      "ai_vehicle": {
+        "name": "KI-Fahrzeug-Empfindlichkeit"
+      },
+      "ai_dog_cat": {
+        "name": "KI-Haustier-Empfindlichkeit"
+      },
+      "ai_animal": {
+        "name": "KI-Tier-Empfindlichkeit"
+      },
+      "ai_face": {
+        "name": "KI-Gesichtsempfindlichkeit"
+      },
+      "sensitivity": {
+        "name": "PIR-Empfindlichkeit"
+      },
+      "people_interval": {
+        "name": "Intervall der Personenprüfung"
+      }
+    },
+    "switch": {
+      "pir": {
+        "name": "PIR-Sensor"
+      },
+      "ir_lights": {
+        "name": "Infrarotlicht im Nachtmodus"
+      },
+      "power_led": {
+        "name": "Status-LED"
+      }
+    },
+    "button": {
+      "scan_people": {
+        "name": "Personen jetzt prüfen"
+      }
+    },
+    "sensor": {
+      "people_count": {
+        "name": "Personen im Bild"
+      },
+      "audio_level": {
+        "name": "Audiopegel"
+      },
+      "battery": {
+        "name": "Akku"
+      }
+    },
+    "camera": {
+      "main": {
+        "name": "Hochauflösung"
+      },
+      "sub": {
+        "name": "Standardauflösung"
+      }
+    },
+    "select": {
+      "main_bit_rate": {
+        "name": "Hochauflösung Bitrate"
+      },
+      "main_frame_rate": {
+        "name": "Hochauflösung Bildrate"
+      },
+      "sub_bit_rate": {
+        "name": "Standardauflösung Bitrate"
+      },
+      "sub_frame_rate": {
+        "name": "Standardauflösung Bildrate"
+      }
     }
   }
 }

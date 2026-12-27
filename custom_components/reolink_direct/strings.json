@@ -45,5 +45,108 @@
       "invalid_words": "Use up to 20 terms of 1 to 60 characters.",
       "no_rtsp": "Camera reports RTSP is disabled."
     }
+  },
+  "entity": {
+    "binary_sensor": {
+      "people": {
+        "name": "Person"
+      },
+      "vehicle": {
+        "name": "Vehicle"
+      },
+      "dog_cat": {
+        "name": "Pet"
+      },
+      "animal": {
+        "name": "Animal"
+      },
+      "face": {
+        "name": "Face"
+      },
+      "motion": {
+        "name": "Motion"
+      },
+      "local_person": {
+        "name": "Person in image"
+      },
+      "noise": {
+        "name": "Sound"
+      },
+      "call": {
+        "name": "Loud call (level)"
+      }
+    },
+    "number": {
+      "ai_people": {
+        "name": "AI person sensitivity"
+      },
+      "ai_vehicle": {
+        "name": "AI vehicle sensitivity"
+      },
+      "ai_dog_cat": {
+        "name": "AI pet sensitivity"
+      },
+      "ai_animal": {
+        "name": "AI animal sensitivity"
+      },
+      "ai_face": {
+        "name": "AI face sensitivity"
+      },
+      "sensitivity": {
+        "name": "PIR sensitivity"
+      },
+      "people_interval": {
+        "name": "Person detection interval"
+      }
+    },
+    "switch": {
+      "pir": {
+        "name": "PIR enabled"
+      },
+      "ir_lights": {
+        "name": "Infrared lights in night mode"
+      },
+      "power_led": {
+        "name": "Status LED"
+      }
+    },
+    "button": {
+      "scan_people": {
+        "name": "Check for people now"
+      }
+    },
+    "sensor": {
+      "people_count": {
+        "name": "People in image"
+      },
+      "audio_level": {
+        "name": "Audio level"
+      },
+      "battery": {
+        "name": "Battery"
+      }
+    },
+    "camera": {
+      "main": {
+        "name": "Clear"
+      },
+      "sub": {
+        "name": "Fluent"
+      }
+    },
+    "select": {
+      "main_bit_rate": {
+        "name": "Clear bit rate"
+      },
+      "main_frame_rate": {
+        "name": "Clear frame rate"
+      },
+      "sub_bit_rate": {
+        "name": "Fluent bit rate"
+      },
+      "sub_frame_rate": {
+        "name": "Fluent frame rate"
+      }
+    }
   }
 }

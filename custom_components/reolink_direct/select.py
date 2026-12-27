@@ -10,18 +10,18 @@ async def async_setup_entry(hass, entry, async_add_entities):
     entities = []
     for channel in host.channels:
         for stream in ("main", "sub"):
-            for key, label in (("bit_rate", "Bitrate"), ("frame_rate", "Bildrate")):
+            for key in ("bit_rate", "frame_rate"):
                 options = getattr(host, key + "_list")(channel, stream)
                 if options:
-                    entities.append(Encoder(coordinator, channel, stream, key, label, options))
+                    entities.append(Encoder(coordinator, channel, stream, key, options))
     async_add_entities(entities)
 
 
 class Encoder(CameraEntity, SelectEntity):
     _attr_entity_category = EntityCategory.CONFIG
 
-    def __init__(self, coordinator, channel, stream, key, label, options):
-        super().__init__(coordinator, channel, f"{stream}_{key}", f"{stream.title()} {label}")
+    def __init__(self, coordinator, channel, stream, key, options):
+        super().__init__(coordinator, channel, f"{stream}_{key}", None)
         self.stream_name = stream
         self.setting = key
         self._attr_options = [str(option) for option in options]

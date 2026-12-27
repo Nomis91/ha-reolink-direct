@@ -4,18 +4,18 @@ from homeassistant.const import EntityCategory
 from . import CameraEntity
 
 SETTINGS = {
-    "PIR": ("PIR-Sensor", "pir_enabled", "set_pir"),
-    "ir_lights": ("Infrarotlicht", "ir_enabled", "set_ir_lights"),
-    "power_led": ("Status-LED", "status_led_enabled", "set_status_led"),
+    "PIR": ("pir_enabled", "set_pir"),
+    "ir_lights": ("ir_enabled", "set_ir_lights"),
+    "power_led": ("status_led_enabled", "set_status_led"),
 }
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
-        Setting(coordinator, channel, key, label)
+        Setting(coordinator, channel, key, None)
         for channel in coordinator.host.channels
-        for key, (label, _, _) in SETTINGS.items()
+        for key in SETTINGS
         if coordinator.host.supported(channel, key)
     )
 
@@ -25,7 +25,7 @@ class Setting(CameraEntity, SwitchEntity):
 
     def __init__(self, coordinator, channel, key, name):
         super().__init__(coordinator, channel, key, name)
-        _, getter, setter = SETTINGS[key]
+        getter, setter = SETTINGS[key]
         self.read_setting = getattr(self.host, getter)
         self.write_setting = getattr(self.host, setter)
 

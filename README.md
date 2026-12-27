@@ -4,7 +4,7 @@
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.2.0 · Experimentelle Vorabversion.** Installation und Anmeldung an echten Kameras stehen noch aus. Besonders bei der Argus 3 Pro sind Verbindungsaufbau, Bildabruf und Ereignisse ungeprüft.
+**0.2.5 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
 
 ## Installation über HACS
 
@@ -95,7 +95,7 @@ Mit Python im Repository **python -B -m unittest discover -s tests -v** ausführ
 
 Die Schaltfläche **Personen jetzt prüfen** ruft ein einzelnes Hauptbild ab. **Personen im Bild** zeigt die geschätzte Anzahl und **Person im Bild** meldet mindestens eine erkannte Person. Bei Abruffehlern werden beide Werte unverfügbar. Erfolgreiche Ergebnisse gelten mindestens 120 Sekunden, bei längeren Intervallen bis 45 Sekunden nach der nächsten geplanten Prüfung. Der separate Sensor **Person** gibt weiterhin ausschließlich die Ereignismeldung der Kamera wieder.
 
-Unter **Einstellungen → Geräte & Dienste → Reolink Direct → Kamera → Konfiguration → Personenprüfung Intervall** die Sekunden eingeben. Jede Kamera mit einem abrufbaren Hauptbild bekommt einen eigenen Wert, auch bei Netzbetrieb und pro Kanal eines Rekorders. Der Regler gehört zu Reolink Direct. Kameras, die nur in der offiziellen Integration eingerichtet sind, müssen dafür auch in Reolink Direct eingerichtet werden.
+Unter **Einstellungen → Geräte & Dienste → Reolink Direct → Kamera → Konfiguration → Intervall der Personenprüfung** die Sekunden eingeben. Jede Kamera mit einem abrufbaren Hauptbild bekommt einen eigenen Wert, auch bei Netzbetrieb und pro Kanal eines Rekorders. Der Regler gehört zu Reolink Direct. Kameras, die nur in der offiziellen Integration eingerichtet sind, müssen dafür auch in Reolink Direct eingerichtet werden.
 
 | Sekunden | Verhalten |
 | ---: | --- |
