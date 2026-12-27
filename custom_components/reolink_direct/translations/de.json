@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "1/2 · Kamera auswählen",
-        "description": "Neue Kameras im lokalen Netzwerk: {count}. Wähle eine Kamera aus der Liste oder gib IP-Adresse und UID aus den Geräteinformationen der Reolink-App ein. Wecke eine Akkukamera bei Bedarf über die App auf.",
+        "description": "Neue Kameras im lokalen Netzwerk: {count}. **✓ Bereits eingebunden** – diese Kameras sind gesperrt. Wähle eine Kamera aus der Liste oder gib IP-Adresse und UID aus den Geräteinformationen der Reolink-App ein. Wecke eine Akkukamera bei Bedarf über die App auf.",
         "data": {
           "camera": "Gefundene Kamera",
           "host": "Lokale IPv4-Adresse",

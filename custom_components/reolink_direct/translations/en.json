@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "1/2 · Choose a camera",
-        "description": "New cameras on your network: {count}. Select a camera or enter its IP address and UID from Device Information in the Reolink app. Wake a battery camera in the app if needed.",
+        "description": "New cameras on your network: {count}. **✓ Already added** – these cameras cannot be selected. Select a camera or enter its IP address and UID from Device Information in the Reolink app. Wake a battery camera in the app if needed.",
         "data": {
           "camera": "Discovered camera",
           "host": "Local IPv4 address",

@@ -11,7 +11,7 @@ Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Mark
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.9.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
+**0.9.1 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
 
 **Deutsch** – Unter **Reolink Direct** öffnet sich die Kameraauswahl mit den Tabs **Kamera**, **Erkennung**, **Streams**, **Audio** und **Räume einmessen**. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
 
@@ -125,12 +125,12 @@ Ein Beispiel für zwei mögliche Profile: Eine Argus mit PIR meldet Bewegungs- u
 
 ## Einrichtung
 
-1. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → Reolink Direct** eine gefundene Kamera wählen oder lokale IPv4-Adresse und UID eintragen. Bereits konfigurierte Kameras werden aus der Trefferliste entfernt.
+1. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → Reolink Direct** eine gefundene Kamera wählen oder lokale IPv4-Adresse und UID eintragen. Mit **✓ Bereits eingebunden** gekennzeichnete Kameras stehen am Ende der Liste und sind für die Auswahl gesperrt. Die Anzahl zählt nur neue Kameras.
 2. Mit dem lokalen Kamerakonto anmelden oder die Zugangsdaten einer eingerichteten Kamera übernehmen. Die Integration prüft Verbindung und UID.
 3. **Reolink Direct** in der Seitenleiste öffnen und die Kamera auswählen. Der Assistent führt durch Kamera, Erkennung, Streams, Audio und Raum. Die Hinweise berücksichtigen verfügbare Funktionen. Mit **Weiter** kannst du Vorgaben beibehalten. Speichere Änderungen im jeweiligen Tab.
 4. **Später** blendet die Hilfe aus. Beim erneuten Öffnen startet sie beim zuletzt mit Weiter oder Zurück erreichten Schritt. Der Fortschritt wird pro Kanal in Home Assistant gespeichert. Ungespeicherte Eingaben gehen beim Neuladen verloren. **Abschließen** beendet die Führung für diese Kamera. **Assistent starten** öffnet sie erneut, ohne Einstellungen zurückzusetzen.
 
-**Setup wizard (English)** · Add Reolink Direct in Devices & services, select a discovered camera or enter its local IPv4 address and UID, then verify the local login. Open Reolink Direct in the sidebar. Follow the five tabs for each camera. Save changes in the relevant tab. Next and Back remember your position per channel. Later hides the guide until you reopen it. Finish closes it for this camera. Start wizard reopens it without resetting any settings.
+**Setup wizard (English)** · Cameras marked ✓ are already added and disabled in the list. Only new cameras count toward the total. Add Reolink Direct in Devices & services, select a discovered camera or enter its local IPv4 address and UID, then verify the local login. Open Reolink Direct in the sidebar. Follow the five tabs for each camera. Save changes in the relevant tab. Next and Back remember your position per channel. Later hides the guide until you reopen it. Finish closes it for this camera. Start wizard reopens it without resetting any settings.
 
 
 Pro Einzelkamera den Dialog einmal öffnen. Bei Akkukameras während der Anmeldung die Liveansicht in der Reolink-App kurz öffnen, um die Kamera zu wecken.
