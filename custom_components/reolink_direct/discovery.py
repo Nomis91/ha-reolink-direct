@@ -2,13 +2,13 @@
 import asyncio
 import socket
 from random import randint
-from reolink_aio.baichuan.util import encrypt_udp_baichuan
+
 from ipaddress import IPv4Address
 from xml.etree.ElementTree import ParseError, fromstring
 
 from reolink_aio.baichuan.udp_protocol import (
     MAGIC_UDP_CON, UDP_CONNECT_PORT,
-    calc_crc, decrypt_udp_baichuan,
+    calc_crc, decrypt_udp_baichuan, encrypt_udp_baichuan,
 )
 from reolink_aio.baichuan.xmls import UDP_GET_UID_XML
 
