@@ -88,7 +88,7 @@ ENGLISH_LABELS = {
 }
 
 
-def draw_plan(config, results, language="de"):
+def draw_plan(config, results, language="en"):
     """Render a dashboard-ready plan without including the camera image."""
     from io import BytesIO
     from PIL import Image, ImageDraw, ImageFont
@@ -103,7 +103,7 @@ def draw_plan(config, results, language="de"):
     right, bottom = 960-left, 682-top
     pen.text((36, 20), config["name"], fill="#193853", font=font(29))
     relative = config.get("relative", False)
-    german = language.lower().startswith("de")
+    german = (language or "en").lower().replace("_", "-").split("-", 1)[0] == "de"
     caption_size = "Relative Position (%)" if german else "Relative position (%)"
     if not relative:
         caption_size = f"{width:g} × {depth:g} m"

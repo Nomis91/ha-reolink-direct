@@ -11,11 +11,11 @@ Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Mark
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.5.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
+**0.5.1 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
 
-**Deutsch** – Unter **Reolink Direct** öffnet sich die Raumeinmessung. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Für weitere Sprachen gilt Englisch. Die Spracherkennung hat eine eigene Einstellung.
+**Deutsch** – Unter **Reolink Direct** öffnet sich die Raumeinmessung. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
 
-**English** – Open **Reolink Direct** in the sidebar for room calibration. The panel follows your Home Assistant profile language and theme without clearing edits. Languages other than German use English in the panel. Speech recognition has its own language setting.
+**English** – Open **Reolink Direct** in the sidebar for room calibration. The panel follows your Home Assistant profile language and theme without clearing edits. German includes de-AT and de-CH. The panel automatically falls back to English if the language is missing or unsupported. Speech recognition has its own language setting.
 
 Home Assistant verwendet für alle Profile denselben Seitenleisteneintrag und dasselbe allgemeine Markenbild. Für den gemeinsam gespeicherten Grundriss und automatisch erzeugte Entitätsnamen gilt die Systemsprache. Eigene Namen und bestehende Automationen bleiben erhalten.
 

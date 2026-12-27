@@ -51,5 +51,16 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  assert.equal(fields.status.textContent,p.t("comparison"));
  assert.equal(p.translate("Hund"),"Hund");
  assert.match(fields.wordmark.src,/brand\/logo-de@2x.png$/);
+ for (const profile of [{locale:{language:"fr-FR"},language:"de"},{locale:{language:"es"}},{}]) {
+  p.hass={callWS:p.ha.callWS,...profile};
+  assert.equal(p.lang,"en");
+  assert.equal(p.t("title"),"Room calibration");
+  assert.equal(fields.wordmark.alt,"Direct for Reolink");
+  assert.equal(p.format(2.5),"2.5");
+ }
+ p.hass={...p.ha,language:"de-AT"};
+ assert.equal(p.lang,"de");
+ assert.deepEqual(p.points,draft);
+ console.log('Automatic language selection and English fallback OK');
  console.log('Auto, profile detection, tilt, metric calculation, save, camera switch, retained control measurement OK');
 })().catch(err=>{console.error(err);process.exitCode=1;});

@@ -189,11 +189,16 @@ const PANEL_TEXT = {
 const PANEL_KEYS = new Map(Object.entries(PANEL_TEXT).map(([key, pair]) => [pair.de, key]));
 
 // Home Assistant supplies the authenticated connection and the active theme.
+function panelLanguage(hass) {
+  const language = hass.locale?.language || hass.language || "en";
+  return /^de(?:[-_]|$)/i.test(language) ? "de" : "en";
+}
+
 class ReolinkRooms extends HTMLElement {
   set hass(value) {
     this.ha = value;
     const previous=this.language;
-    this.language=/^de(?:-|_|$)/i.test(value.locale?.language || value.language || "en") ? "de" : "en";
+    this.language=panelLanguage(value);
     this.dark=!!value.themes?.darkMode;
     if (!this.shadowRoot) this.start();
     else {
@@ -296,7 +301,7 @@ class ReolinkRooms extends HTMLElement {
       </main>`;
     this.el = id => root.getElementById(id);
     root.querySelector("ha-menu-button").hass = this.ha;
-    this.language ??= /^de/i.test(this.ha.locale?.language || this.ha.language || "en")?"de":"en";
+    this.language ??= panelLanguage(this.ha);
     this.localize();
     this.updateBrand();
     const el = this.el;

@@ -30,6 +30,13 @@ class FloorTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 transform(points, 4, 3)
 
+    def test_shared_image_language(self):
+        english = draw_plan(self.room, [], "en")
+        for language in (None, "", "fr", "da", "default"):
+            self.assertEqual(draw_plan(self.room, [], language), english)
+        self.assertEqual(draw_plan(self.room, []), english)
+        self.assertNotEqual(draw_plan(self.room, [], "de-AT"), english)
+
     def test_dashboard_image(self):
         from PIL import Image
         images = [draw_plan(self.room, result) for result in (None, [], project(self.room, [(0,.9,.5,.625)]))]
