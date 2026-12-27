@@ -116,6 +116,8 @@ async def async_setup_entry(hass, entry):
         coordinator.monitors = {}
         if entry.options.get("listen"):
             coordinator.monitors = {channel: Monitor(entry, channel) for channel in host.channels}
+        from .scanner import Scanner
+        coordinator.scanners = {channel: Scanner(coordinator, channel) for channel in host.channels}
         entry.runtime_data = coordinator
         entry.async_on_unload(entry.add_update_listener(reload_audio))
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -138,6 +140,8 @@ async def reload_audio(hass, entry):
 async def async_unload_entry(hass, entry):
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
+    for scanner in entry.runtime_data.scanners.values():
+        await scanner.stop()
     if entry.runtime_data.expiry:
         entry.runtime_data.expiry.cancel()
     host = entry.runtime_data.host

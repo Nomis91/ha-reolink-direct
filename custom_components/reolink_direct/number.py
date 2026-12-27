@@ -1,7 +1,8 @@
 """Camera sensitivity controls."""
 from homeassistant.exceptions import HomeAssistantError
 from reolink_aio.exceptions import NotSupportedError
-from homeassistant.components.number import NumberEntity
+from homeassistant.components.number import NumberEntity, NumberMode, RestoreNumber
+from homeassistant.const import UnitOfTime
 from homeassistant.const import EntityCategory
 from . import CameraEntity
 
@@ -19,6 +20,10 @@ def has_ai_setting(host, channel, kind):
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
+    async_add_entities(
+        Interval(coordinator, channel, "people_interval", "Personenprüfung Intervall")
+        for channel in coordinator.scanners
+    )
     async_add_entities(
         AISensitivity(coordinator, channel, kind)
         for channel in coordinator.host.channels
@@ -73,3 +78,34 @@ class AISensitivity(Sensitivity):
         except NotSupportedError as err:
             raise HomeAssistantError("Kamera unterstützt diese KI-Einstellung nicht.") from err
         self.coordinator.async_set_updated_data(self.host)
+
+
+class Interval(CameraEntity, RestoreNumber):
+    """One persistent schedule per camera, even for multi-channel recorders."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_icon = "mdi:timer-outline"
+    _attr_native_unit_of_measurement = UnitOfTime.SECONDS
+    _attr_native_min_value = 0
+    _attr_native_max_value = 86400
+    _attr_native_step = 10
+    _attr_mode = NumberMode.BOX
+    _attr_native_value = 0
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        previous = await self.async_get_last_number_data()
+        if previous is not None and previous.native_value is not None:
+            self._attr_native_value = int(previous.native_value)
+        self.coordinator.scanners[self.channel].configure(self._attr_native_value)
+
+    async def async_set_native_value(self, value):
+        if not 0 <= value <= 86400 or value % 10:
+            raise HomeAssistantError("Bitte 0 oder ein Vielfaches von 10 Sekunden eingeben.")
+        self._attr_native_value = int(value)
+        self.coordinator.scanners[self.channel].configure(self._attr_native_value)
+        self.async_write_ha_state()
+
+    async def async_will_remove_from_hass(self):
+        self.coordinator.scanners[self.channel].configure(0)
+        await super().async_will_remove_from_hass()

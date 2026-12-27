@@ -9,11 +9,10 @@ LABELS = {"people": "Person", "vehicle": "Fahrzeug", "dog_cat": "Tier", "face": 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
-    if coordinator.direct_events:
-        async_add_entities(
-            Presence(coordinator, channel, "local_person", "Person im Bild")
-            for channel in coordinator.host.channels
-        )
+    async_add_entities(
+        Presence(coordinator, channel, "local_person", "Person im Bild")
+        for channel in coordinator.scanners
+    )
     from .audio import Alert
 
     entities = []

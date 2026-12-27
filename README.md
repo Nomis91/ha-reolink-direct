@@ -91,11 +91,21 @@ Die Wortmelder werden nach der ersten erfolgreichen Transkription verfügbar. Je
 
 Mit Python im Repository **python -B -m unittest discover -s tests -v** ausführen. Die Tests verwenden künstliche PCM-Signale und vorgegebene Texte. Für einen Praxistest den Pegel bei Ruhe und beim Rufen vergleichen, kurz klatschen, länger rufen und anschließend ein Suchwort und ein ähnlich klingendes anderes Wort sprechen. Die Ergebnisse im Verlauf prüfen. Die Live-Verbindung zu RTSP und Whisper ist noch offen.
 
-## Lokale Personenzählung für Akkukameras ohne Webhook (0.2.3)
+## Automatische Personenzählung pro Kamera (0.2.4)
 
-Die Schaltfläche **Personen jetzt prüfen** ruft ein einzelnes Hauptbild ab. **Personen im Bild** zeigt die geschätzte Anzahl und **Person im Bild** meldet mindestens eine erkannte Person. Beide Werte werden nach 120 Sekunden oder bei Abruffehlern unverfügbar. Der separate Sensor **Person** gibt weiterhin ausschließlich die Ereignismeldung der Kamera wieder.
+Die Schaltfläche **Personen jetzt prüfen** ruft ein einzelnes Hauptbild ab. **Personen im Bild** zeigt die geschätzte Anzahl und **Person im Bild** meldet mindestens eine erkannte Person. Bei Abruffehlern werden beide Werte unverfügbar. Erfolgreiche Ergebnisse gelten mindestens 120 Sekunden, bei längeren Intervallen bis 45 Sekunden nach der nächsten geplanten Prüfung. Der separate Sensor **Person** gibt weiterhin ausschließlich die Ereignismeldung der Kamera wieder.
 
-Für eine automatische Prüfung in Home Assistant eine Automation mit einem Zeitmuster oder einem externen Bewegungssensor anlegen und als Aktion die Schaltfläche drücken. Jeder Bildabruf kann die Kamera aufwecken. Bei Akkubetrieb zunächst manuell testen und das Intervall dem Verbrauch anpassen. Eine Einzelbildprüfung kann kurze Besuche übersehen.
+Unter **Einstellungen → Geräte & Dienste → Reolink Direct → Kamera → Konfiguration → Personenprüfung Intervall** die Sekunden eingeben. Jede Kamera mit einem abrufbaren Hauptbild bekommt einen eigenen Wert, auch bei Netzbetrieb und pro Kanal eines Rekorders. Der Regler gehört zu Reolink Direct. Kameras, die nur in der offiziellen Integration eingerichtet sind, müssen dafür auch in Reolink Direct eingerichtet werden.
+
+| Sekunden | Verhalten |
+| ---: | --- |
+| 0 | Automatik aus (Voreinstellung). Der Knopf funktioniert weiter. |
+| 60 | Jede Minute, beispielsweise für eine Kamera mit Netzteil. |
+| 300 | Alle fünf Minuten, beispielsweise für die Argus im Akkubetrieb. |
+
+Gültig sind 0 bis 86400 Sekunden in 10er-Schritten. Home Assistant stellt den Wert nach einem Neustart wieder her. Nach dem Ändern startet der Timer mit dem neuen Intervall. Ein manueller Abruf startet ihn ebenfalls neu. Eine laufende Prüfung darf fertig werden. Pro Kamera läuft höchstens eine Prüfung gleichzeitig. Bei Überziehung wartet die Kamera mindestens zehn Sekunden nach dem Abschluss. Die lokale Modellberechnung erfolgt für alle Kameras nacheinander. Bei mehreren Kameras können sich dadurch Auswertungen verzögern.
+
+Eine zusätzliche Zeitautomation ist überflüssig. Jeder Bildabruf kann die Kamera aufwecken. Bei Akkubetrieb den Verbrauch beobachten. Kurze Besuche zwischen zwei Bildern können unentdeckt bleiben.
 
 Beim ersten Aufruf lädt Home Assistant einmalig das [YOLOX-Modell aus dem OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_yolox) (Apache 2.0, ca. 36 MB) von media.githubusercontent.com, prüft SHA-256 und speichert die Gewichte lokal. Die Bildauswertung läuft mit NumPy auf der CPU. Die Integration speichert hierbei keine Kamerabilder und sendet keine Bilder an den Modellanbieter. Für die Installation wird eine kompatible NumPy-Version benötigt. Bei eingeschränkter Internetverbindung muss die Modelldatei vorab unter /config/.storage/reolink_direct_models/yolox-2022nov.onnx vorhanden sein.
 

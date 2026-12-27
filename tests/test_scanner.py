@@ -1,0 +1,68 @@
+"""Exercise the timer logic without a running Home Assistant installation."""
+import asyncio
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+import sys
+import unittest
+from unittest.mock import AsyncMock, Mock, patch
+
+
+class ScanTest(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        modules = {}
+        for name in ("camera_test", "camera_test.vision", "homeassistant.core",
+                     "homeassistant.exceptions", "homeassistant.helpers.dispatcher",
+                     "homeassistant.helpers.event"):
+            modules[name] = ModuleType(name)
+        modules["camera_test"].DOMAIN = "rd"
+        modules["camera_test.vision"].load_model = Mock()
+        modules["camera_test.vision"].count_people = Mock(return_value=2)
+        modules["homeassistant.core"].callback = lambda f: f
+        modules["homeassistant.exceptions"].HomeAssistantError = RuntimeError
+        self.send = modules["homeassistant.helpers.dispatcher"].async_dispatcher_send = Mock()
+        self.timer = modules["homeassistant.helpers.event"].async_call_later = Mock()
+        module = ModuleType("camera_test.scanner")
+        module.__package__ = "camera_test"
+        path = Path(__file__).resolve().parents[1] / "custom_components/reolink_direct/scanner.py"
+        with patch.dict(sys.modules, modules):
+            exec(compile(path.read_text(encoding="utf-8-sig"), str(path), "exec"), module.__dict__)
+        self.hass = SimpleNamespace(data={"rd_vision_session": object()}, async_add_executor_job=AsyncMock(return_value=2))
+        self.host = SimpleNamespace(get_snapshot=AsyncMock(return_value=b"frame"))
+        coordinator = SimpleNamespace(hass=self.hass, host=self.host, config_entry=SimpleNamespace(entry_id="test"))
+        self.first = module.Scanner(coordinator, 0)
+        self.second = module.Scanner(coordinator, 1)
+
+    async def test_independent_channels_and_disable(self):
+        self.first.configure(300)
+        cancel = self.timer.return_value
+        self.timer.return_value = Mock()
+        self.second.configure(60)
+        self.first.configure(0)
+        cancel.assert_called_once()
+        self.timer.return_value.assert_not_called()
+        await self.second.run(None)
+        self.host.get_snapshot.assert_awaited_once_with(1, stream="main")
+        self.send.assert_called_once_with(self.hass, "test_vision_1", 2)
+        self.assertAlmostEqual(self.timer.call_args.args[1], 60, delta=1)
+
+    async def test_failed_image_reschedules(self):
+        self.first.configure(90)
+        self.host.get_snapshot.return_value = None
+        with self.assertRaises(RuntimeError):
+            await self.first.scan()
+        self.send.assert_called_once_with(self.hass, "test_vision_0", None)
+        self.assertEqual(self.timer.call_count, 2)
+
+    async def test_change_during_scan_and_stop(self):
+        self.first.configure(60)
+        async def change(*args, **kwargs):
+            self.first.configure(180)
+            with self.assertRaises(RuntimeError):
+                await self.first.scan()
+            return b"jpeg"
+        self.host.get_snapshot.side_effect = change
+        await self.first.scan()
+        self.assertAlmostEqual(self.timer.call_args.args[1], 180, delta=1)
+        await self.first.stop()
+        await self.first.run(None)
+        self.assertEqual(self.host.get_snapshot.await_count, 1)

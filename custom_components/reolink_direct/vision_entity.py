@@ -23,7 +23,9 @@ class VisionResult(CameraEntity):
         if self.cancel:
             self.cancel()
         self.count = count
-        self.cancel = async_call_later(self.hass, 120, self.expire) if count is not None else None
+        interval = self.coordinator.scanners[self.channel].interval
+        ttl = max(120, interval + 45)
+        self.cancel = async_call_later(self.hass, ttl, self.expire) if count is not None else None
         self.async_write_ha_state()
 
     @callback
