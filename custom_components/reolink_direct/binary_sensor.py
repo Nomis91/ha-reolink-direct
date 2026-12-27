@@ -7,7 +7,14 @@ LABELS = {"people": "Person", "vehicle": "Fahrzeug", "dog_cat": "Tier", "face": 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
+    from .audio import Alert
+
     entities = []
+    for monitor in coordinator.monitors.values():
+        entities.append(Alert(monitor, "noise", "Geräusch"))
+        entities.append(Alert(monitor, "call", "Lauter Ruf (Pegel)"))
+        for word in monitor.words:
+            entities.append(Alert(monitor, "word_" + word, "Wort " + word))
     for channel in coordinator.host.channels:
         entities.append(Detection(coordinator, channel, "motion", "Bewegung"))
         for kind in coordinator.host.ai_supported_types(channel):

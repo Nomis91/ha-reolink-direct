@@ -3,6 +3,7 @@ from ipaddress import IPv4Address, IPv4Network
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.core import callback
 from homeassistant.components import webhook
 from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
 from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
@@ -15,6 +16,11 @@ LAN = tuple(map(IPv4Network, ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")))
 
 class DirectFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return AudioOptions()
     cameras = None
 
     async def async_step_user(self, user_input=None):
@@ -70,3 +76,45 @@ class DirectFlow(config_entries.ConfigFlow, domain=DOMAIN):
         fields[vol.Required("username", default="admin")] = str
         fields[vol.Optional("password")] = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
         return self.async_show_form(step_id="user", data_schema=vol.Schema(fields), errors=errors)
+
+
+class AudioOptions(config_entries.OptionsFlow):
+    """Configure sound and speech independently for each camera."""
+
+    async def async_step_init(self, user_input=None):
+        from homeassistant.helpers import entity_registry as er
+
+        options = self.config_entry.options
+        registry = er.async_get(self.hass)
+        engines = {
+            state.entity_id: state.name for state in self.hass.states.async_all("stt")
+            if (record := registry.async_get(state.entity_id)) and record.platform == "wyoming"
+        }
+        errors = {}
+        if user_input is not None:
+            if not user_input["listen"]:
+                return self.async_create_entry(title="", data={"listen": False})
+            words = list(dict.fromkeys(
+                term.strip().casefold() for term in user_input.get("words", "").split(",")
+                if term.strip()
+            ))
+            if words and user_input.get("engine") not in engines:
+                errors["base"] = "missing_engine"
+            elif len(words) > 20 or any(len(word) > 60 or not any(c.isalnum() for c in word) for word in words):
+                errors["base"] = "invalid_words"
+            elif not self.config_entry.runtime_data.host.rtsp_enabled:
+                errors["base"] = "no_rtsp"
+            else:
+                return self.async_create_entry(title="", data={**user_input, "words": words})
+
+        fields = {
+            vol.Required("listen", default=options.get("listen", False)): bool,
+            vol.Required("threshold", default=options.get("threshold", -18)): vol.All(vol.Coerce(int), vol.Range(min=-60, max=-1)),
+            vol.Required("duration", default=options.get("duration", 4)): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
+            vol.Optional("words", default=", ".join(options.get("words", []))): str,
+            vol.Required("language", default=options.get("language", "de")): vol.In(["de", "en", "fr", "it", "es"]),
+        }
+        if engines:
+            field = vol.Optional("engine", default=options["engine"]) if options.get("engine") in engines else vol.Optional("engine")
+            fields[field] = vol.In(engines)
+        return self.async_show_form(step_id="init", data_schema=vol.Schema(fields), errors=errors)

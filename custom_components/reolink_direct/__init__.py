@@ -68,7 +68,12 @@ async def async_setup_entry(hass, entry):
         host.baichuan.register_callback(entry.entry_id, lambda: coordinator.async_set_updated_data(host))
         await host.baichuan.subscribe_events(webhook.async_generate_url(hass, hook, prefer_external=False))
         await coordinator.async_config_entry_first_refresh()
+        from .audio import Monitor
+        coordinator.monitors = {}
+        if entry.options.get("listen"):
+            coordinator.monitors = {channel: Monitor(entry, channel) for channel in host.channels}
         entry.runtime_data = coordinator
+        entry.async_on_unload(entry.add_update_listener(reload_audio))
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     except CredentialsInvalidError as err:
         await host.logout()
@@ -80,6 +85,10 @@ async def async_setup_entry(hass, entry):
         await host.logout()
         raise
     return True
+
+
+async def reload_audio(hass, entry):
+    await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass, entry):

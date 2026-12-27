@@ -24,5 +24,26 @@
     "abort": {
       "already_configured": "Kamera bereits eingerichtet"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Audio",
+        "description": "Dauerhafter Zugriff auf den Nebenstream. Laute Geräusche können als Ruf gelten. Sprachabschnitte gehen an den ausgewählten Wyoming-Server.",
+        "data": {
+          "listen": "Audioanalyse aktivieren",
+          "threshold": "Rufschwelle (dBFS)",
+          "duration": "Mindestdauer (100-ms-Schritte)",
+          "words": "Wörter oder Sätze, durch Kommas getrennt",
+          "language": "Sprache",
+          "engine": "Wyoming-Spracherkennung"
+        }
+      }
+    },
+    "error": {
+      "missing_engine": "Für Wörter eine verfügbare Wyoming-STT-Entität wählen.",
+      "invalid_words": "Bis zu 20 Begriffe mit je 1 bis 60 Zeichen verwenden.",
+      "no_rtsp": "Die Kamera meldet kein aktives RTSP."
+    }
   }
 }

@@ -24,5 +24,26 @@
     "abort": {
       "already_configured": "Camera already configured"
     }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Audio",
+        "description": "Continuously reads the substream. Loud sounds can trigger calls. Speech clips go to the selected Wyoming server.",
+        "data": {
+          "listen": "Enable audio analysis",
+          "threshold": "Call threshold (dBFS)",
+          "duration": "Minimum duration (100 ms steps)",
+          "words": "Words or phrases separated by commas",
+          "language": "Language",
+          "engine": "Wyoming speech recognition"
+        }
+      }
+    },
+    "error": {
+      "missing_engine": "Select an available Wyoming STT entity for keywords.",
+      "invalid_words": "Use up to 20 terms of 1 to 60 characters.",
+      "no_rtsp": "Camera reports RTSP is disabled."
+    }
   }
 }

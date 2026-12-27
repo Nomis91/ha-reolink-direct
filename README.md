@@ -4,7 +4,7 @@
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.1.1 · Experimentelle Vorabversion.** Installation und Anmeldung an echten Kameras stehen noch aus. Besonders bei der Argus 3 Pro sind Verbindungsaufbau, Bildabruf und Ereignisse ungeprüft.
+**0.2.0 · Experimentelle Vorabversion.** Installation und Anmeldung an echten Kameras stehen noch aus. Besonders bei der Argus 3 Pro sind Verbindungsaufbau, Bildabruf und Ereignisse ungeprüft.
 
 ## Installation über HACS
 
@@ -73,3 +73,20 @@ Vor dem Update ein Backup anlegen. Über HACS aktualisieren oder nur den Kompone
 Beim lokalen Netztest antworteten sechs Geräte auf TCP 9000. Die Argus 3 Pro antwortete dort nicht. Die UDP-Suche blieb leer. Der Abgleich von Geräte- und Tracker-Daten in Home Assistant ergab sechs Zuordnungen. Python-Syntax, JSON und simulierte UDP-Antworten wurden geprüft. Ein durchgängiger Test von Installation, Anmeldung, Streaming, Erkennung und Einstellungsänderungen fehlt. Es gibt keine bestätigte Mindestversion von Home Assistant und keine allgemeine Modellfreigabe. NVR-Kanäle als separate Geräte, Cloud-Funktionen und vollständige Abdeckung der Hersteller-App sind offen.
 
 Für den Praxistest zunächst eine Kamera hinzufügen, Modell und Firmware abgleichen und beide Bilder prüfen. Dann einen Bewegungs- und einen Personenalarm mit der App vergleichen, Rücksetzung kontrollieren und nach einem Neustart wiederholen. Einstellungsänderungen einzeln prüfen und auf den dokumentierten Ausgangswert zurückstellen. Abschließend eine zweite Kamera mit übernommenen Zugangsdaten hinzufügen und die Zuordnung der Ereignisse kontrollieren.
+
+## Audioanalyse ab 0.2.0
+
+Unter **Einstellungen → Geräte & Dienste → Reolink Direct → Konfigurieren** pro Kamera aktivieren. Die Analyse ist bei der Installation aus. Sie hält den RTSP-Nebenstream per TCP offen und benötigt einen Audiokanal und FFmpeg. Prüfe zuerst, ob du den Nebenstream mit Ton abspielen kannst. Ohne Ton bleiben die Sensoren unverfügbar. Nach einem Verbindungsfehler folgt nach 60 Sekunden ein neuer Versuch. Bei einer eigenständig betriebenen Argus 3 Pro ohne RTSP steht diese Funktion nicht zur Verfügung.
+
+- **Geräusch** reagiert ab 200 ms auf einen Anstieg gegenüber dem Hintergrund der letzten fünf Sekunden.
+- **Lauter Ruf (Pegel)** reagiert ab 400 ms durchgehend über −18 dBFS. Das ist eine Lautstärkeheuristik. Auch ein bellender Hund oder ein Motor kann auslösen. Eine menschliche Stimme wird damit nicht nachgewiesen.
+- **Audiopegel** lässt sich auf der Geräteseite zusätzlich aktivieren. Der Wert ist relativ zum digitalen Maximalpegel. Bei Fehlalarmen die Schwelle beispielsweise von −18 auf −12 erhöhen oder die Dauer von 4 auf 6 Schritte verlängern. Bei zu wenigen Treffern die Schwelle senken.
+- **Wörter und Sätze** benötigen eine Wyoming-STT-Entität. [Whisper](https://www.home-assistant.io/integrations/whisper/) lokal installieren, über [Wyoming](https://www.home-assistant.io/integrations/wyoming/) einrichten und in den Kameraoptionen auswählen. Sprache de und beispielsweise **Hilfe, Mama, komm bitte** eintragen. Bis zu 20 kommagetrennte Begriffe mit jeweils höchstens 60 Zeichen. Ausgewertet werden vollständige Wörter, unabhängig von Großschreibung und Satzzeichen. Nachhilfe löst Hilfe nicht aus. Ohne Suchbegriffe wird kein Ton an die Spracherkennung gesendet.
+
+Die Integration verarbeitet PCM im Arbeitsspeicher. Bei eingetragenen Wörtern sendet sie Geräuschabschnitte einschließlich kurzem Vorlauf bis maximal sieben Sekunden an den gewählten Wyoming-Server. Auch andere Geräusche können enthalten sein. Verwende dafür einen vertrauenswürdigen lokalen Server. Während einer laufenden Erkennung können weitere Abschnitte entfallen. Die Integration speichert keine Audiodateien oder vollständigen Transkripte. Suchbegriffe sind in den Entitätsnamen sichtbar. Beim Abschalten werden die Audiooptionen zurückgesetzt.
+
+Die Wortmelder werden nach der ersten erfolgreichen Transkription verfügbar. Jeder Treffer hält den zugehörigen Binärsensor fünf Sekunden aktiv. Wiederholungen verlängern die Zeit. Für eine Benachrichtigung unter **Automationen** den Wechsel des gewünschten Sensors auf **Ein** als Auslöser wählen und eine Benachrichtigung an das eigene Mobilgerät hinzufügen. Die Erkennung kann Treffer verpassen und Fehlalarme auslösen.
+
+### Prüfung der Audiofunktionen
+
+Mit Python im Repository **python -B -m unittest discover -s tests -v** ausführen. Die Tests verwenden künstliche PCM-Signale und vorgegebene Texte. Für einen Praxistest den Pegel bei Ruhe und beim Rufen vergleichen, kurz klatschen, länger rufen und anschließend ein Suchwort und ein ähnlich klingendes anderes Wort sprechen. Die Ergebnisse im Verlauf prüfen. Die Live-Verbindung zu RTSP und Whisper ist noch offen.

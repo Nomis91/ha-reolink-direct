@@ -1,0 +1,190 @@
+"""Optional per-channel audio monitoring."""
+import asyncio
+from contextlib import suppress
+
+import logging
+
+from homeassistant.components import ffmpeg, stt
+from homeassistant.components.binary_sensor import BinarySensorEntity
+from homeassistant.components.sensor import SensorEntity
+from homeassistant.helpers.event import async_call_later
+from homeassistant.helpers import entity_registry as er
+
+from . import CameraEntity
+from .detection import Detector, matches
+
+_LOGGER = logging.getLogger(__name__)
+
+
+class Monitor:
+    def __init__(self, entry, channel):
+        self.entry = entry
+        self.channel = channel
+        self.words = entry.options.get("words", [])
+        self.listeners = {}
+        self.level = None
+        self.task = None
+        self.speech = None
+        self.speech_ok = False
+
+    def update(self, level):
+        self.level = level
+        for entity in self.listeners.values():
+            entity.async_write_ha_state()
+
+    def trigger(self, key):
+        if entity := self.listeners.get(key):
+            entity.pulse()
+
+    async def transcribe(self, clip):
+        hass = self.entry.runtime_data.hass
+        engine = self.entry.options["engine"]
+        record = er.async_get(hass).async_get(engine)
+        if not record or record.platform != "wyoming":
+            raise ConnectionError
+        provider = stt.async_get_speech_to_text_entity(hass, engine)
+        if not provider:
+            raise ConnectionError
+
+        async def chunks():
+            for offset in range(0, len(clip), 3200):
+                yield clip[offset:offset + 3200]
+
+        metadata = stt.SpeechMetadata(
+            language=self.entry.options["language"], format=stt.AudioFormats("wav"),
+            codec=stt.AudioCodecs("pcm"), bit_rate=stt.AudioBitRates(16),
+            sample_rate=stt.AudioSampleRates(16000), channel=stt.AudioChannels(1),
+        )
+        async with asyncio.timeout(25):
+            result = await provider.internal_async_process_audio_stream(metadata, chunks())
+        if result.result != stt.SpeechResultState.SUCCESS:
+            raise ConnectionError
+        self.speech_ok = True
+        for word in matches(result.text or "", self.words):
+            self.trigger("word_" + word)
+
+    async def recognize(self, clip):
+        try:
+            await self.transcribe(clip)
+        except Exception:
+            self.speech_ok = False
+            self.update(self.level)
+            _LOGGER.warning("Lokale Spracherkennung fehlgeschlagen (Kanal %s)", self.channel)
+
+    async def read_stream(self):
+        coordinator = self.entry.runtime_data
+        host = coordinator.host
+        if not host.rtsp_enabled:
+            raise ConnectionError
+        url = await host.get_rtsp_stream_source(self.channel, stream="sub")
+        if not url:
+            raise ConnectionError
+        binary = ffmpeg.get_ffmpeg_manager(coordinator.hass).binary
+        detector = Detector(self.entry.options["threshold"], self.entry.options["duration"])
+        proc = await asyncio.create_subprocess_exec(
+            binary, "-nostdin", "-loglevel", "error", "-rtsp_transport", "tcp",
+            "-i", url, "-map", "0:a:0", "-vn", "-ac", "1", "-ar", "16000",
+            "-f", "s16le", "pipe:1", stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        try:
+            count = 0
+            while True:
+                async with asyncio.timeout(15):
+                    frame = await proc.stdout.readexactly(3200)
+                level, noise, call, clip = detector.feed(frame)
+                if count % 10 == 0:
+                    self.update(level)
+                count += 1
+                if noise:
+                    self.trigger("noise")
+                if call:
+                    self.trigger("call")
+                if clip and self.words and (self.speech is None or self.speech.done()):
+                    self.speech = coordinator.hass.async_create_task(self.recognize(clip))
+        finally:
+            if proc.returncode is None:
+                with suppress(ProcessLookupError):
+                    proc.kill()
+            await proc.communicate()
+
+    async def run(self):
+        while True:
+            try:
+                await self.read_stream()
+            except Exception:
+                self.update(None)
+                _LOGGER.debug("Kein RTSP-Audio auf Kanal %s", self.channel)
+                await asyncio.sleep(60)
+
+    async def stop(self):
+        for task in (self.task, self.speech):
+            if task:
+                task.cancel()
+                with suppress(asyncio.CancelledError):
+                    await task
+
+
+class AudioEntity(CameraEntity):
+    @property
+    def available(self):
+        if self.key.startswith("word_") and not self.monitor.speech_ok:
+            return False
+        return super().available and self.monitor.level is not None
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.monitor.listeners[self.key] = self
+        if self.monitor.task is None:
+            self.monitor.task = self.hass.async_create_background_task(
+                self.monitor.run(), "Reolink Direct audio"
+            )
+
+    async def async_will_remove_from_hass(self):
+        self.monitor.listeners.pop(self.key, None)
+        if not self.monitor.listeners:
+            await self.monitor.stop()
+            self.monitor.task = None
+        await super().async_will_remove_from_hass()
+
+
+class Level(AudioEntity, SensorEntity):
+    _attr_native_unit_of_measurement = "dBFS"
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(self, monitor, channel, key, name):
+        super().__init__(monitor.entry.runtime_data, channel, key, name)
+        self.monitor = monitor
+        self.key = key
+
+    @property
+    def native_value(self):
+        return self.monitor.level
+
+
+class Alert(AudioEntity, BinarySensorEntity):
+    _attr_is_on = False
+    cancel_timer = None
+
+    def __init__(self, monitor, key, name):
+        super().__init__(monitor.entry.runtime_data, monitor.channel, key, name)
+        self.monitor = monitor
+        self.key = key
+
+    def pulse(self):
+        if self.cancel_timer:
+            self.cancel_timer()
+        self.cancel_timer = async_call_later(self.hass, 5, self.reset)
+        if not self._attr_is_on:
+            self._attr_is_on = True
+            self.async_write_ha_state()
+
+    def reset(self, now):
+        self.cancel_timer = None
+        self._attr_is_on = False
+        self.async_write_ha_state()
+
+    async def async_will_remove_from_hass(self):
+        if self.cancel_timer:
+            self.cancel_timer()
+        await super().async_will_remove_from_hass()
