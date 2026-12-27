@@ -4,7 +4,7 @@
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.4.0 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
+**0.4.1 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
 
 ## Räume einmessen und Treffer auf dem Grundriss anzeigen
 
@@ -12,7 +12,7 @@ Als Administrator **Räume einmessen** in der Seitenleiste öffnen. Bei Bedarf n
 
 ### Objektiv und Montage pro Kamera
 
-In **Räume einmessen** die Kamera auswählen und **Kamerabild laden**. Modell und Hardware kommen vom Gerät. Der Hauptbildabruf liefert die tatsächliche Auflösung. Der Profilvorschlag verwendet lokal hinterlegte Herstellerangaben. Bitte vor der Übernahme die genaue Variante, die Blickrichtung und den Bildausschnitt prüfen. Alle Werte bleiben ein Entwurf, bis die Einmessung gespeichert wird.
+In **Räume einmessen** die Kamera auswählen und **Kamerabild laden**. Modell und Hardware kommen vom Gerät. Ein Hinweis auf die Megapixelzahl in der Hardwarekennung hat bei der Argus 3 Pro und der E1 Zoom Vorrang vor der Auflösung des abgerufenen Standbilds. Der Profilvorschlag verwendet lokal hinterlegte Herstellerangaben. Bitte vor der Übernahme die genaue Variante, die Blickrichtung und den Bildausschnitt prüfen. Alle Werte bleiben ein Entwurf, bis die Einmessung gespeichert wird.
 
 1. **Höhe der Linse** senkrecht vom Boden bis zur Objektivmitte in Metern messen. Die **Neigung nach unten** bezieht sich auf die waagerechte Blickrichtung (0°), direkt nach unten sind es 90°. Alternativ den Abstand vom Lot unter der Kamera zum Bodenpunkt am mittleren Fadenkreuz messen. **Neigung übernehmen** berechnet den Winkel mit atan2(Höhe, horizontalem Abstand). Das funktioniert nur bei sichtbarem Boden in der Bildmitte.
 2. **Automatisch einmessen** schlägt wie bisher vier Punkte vor. Mit Höhe, Neigung und beiden Bildwinkeln schneidet die Software die Sehstrahlen mit der Bodenebene und passt ein Rechteck innerhalb der vorgeschlagenen Bodenfläche ein. Die vier neu projizierten Ecken und die geschätzten Seiten in Metern vor dem Speichern kontrollieren. Dasselbe funktioniert über **Maße aus vier Ecken schätzen** mit manuell gesetzten Punkten. Ohne Montageangaben bleiben relative Einmessungen und gemessene Seiten möglich.

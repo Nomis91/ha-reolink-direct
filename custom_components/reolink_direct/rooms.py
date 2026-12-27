@@ -156,7 +156,7 @@ async def room_command(hass, connection, msg):
                 await hass.async_add_executor_job(transform, points, 100, 100)
             info = camera_info(scanner.host, channel)
             result = {"picture": result, "points": points, "resolution": [w,h],
-                      "preset": info["preset"] if info["zoom"] else profile(info["model"], w, h),
+                      "preset": info["preset"] if info["zoom"] else profile(info["model"], w, h, info["hardware"]),
                       "profiles": profiles(w/h), "zoom": info["zoom"]}
         elif action == "optical":
             if "optics" not in msg or "points" not in msg:
@@ -190,5 +190,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Räume einmessen", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=040", require_admin=True,
+        module_url=url + "?v=041", require_admin=True,
     )

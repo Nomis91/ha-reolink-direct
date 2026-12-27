@@ -30,16 +30,21 @@ def profiles(aspect=16/9):
     return result
 
 
-def profile(model, width=0, height=0):
+def profile(model, width=0, height=0, hardware=''):
     """Treat ambiguous model variants as suggestions rather than measured data."""
     model = re.sub(r"[^a-z0-9]", "", str(model).lower()).removeprefix("reolink")
+    variant = re.search(r"(?<![0-9])([458])M[P]?(?:$|[_-])", str(hardware).upper())
     if model == "argus3pro":
+        if variant:
+            return {"4": "argus4", "5": "argus5"}.get(variant[1], "manual")
         if (width, height) == (2560, 1440):
             return "argus4"
         if (width, height) == (2880, 1620):
             return "argus5"
         return "manual"
     if model == "e1zoom":
+        if variant:
+            return "e1w" if variant[1]=="5" else "manual"
         return "e1w" if (width, height) == (2560, 1920) else "manual"
     return {"rlc830a":"830", "rlc811a":"811w", "cx410":"cx", "cx410w":"cxw"}.get(model,"manual")
 
@@ -47,9 +52,7 @@ def profile(model, width=0, height=0):
 def camera_info(host, channel):
     model = host.camera_model(channel) or host.model or "Unbekannt"
     hardware = host.camera_hardware_version(channel) or ""
-    preset = profile(model)
-    if "e1zoom" in re.sub(r"[^a-z0-9]", "", str(model).lower()) and "5MP" in hardware.upper():
-        preset = "e1w"
+    preset = profile(model, hardware=hardware)
     zoom = None
     if preset in ("811w", "e1w"):
         from reolink_aio.exceptions import ReolinkError

@@ -29,6 +29,12 @@ class LensTest(unittest.TestCase):
         self.assertEqual(profile("RLC-811A"),"811w")
         self.assertEqual(profile("RLC-830A"),"830")
 
+    def test_device_variant_precedes_scaled_frame(self):
+        for size in [(896,512),(2880,1620),(0,0)]:
+            self.assertEqual(profile("Reolink Argus 3 Pro",*size,hardware="IPC_EXAMPLE4MP"),"argus4")
+        self.assertEqual(profile("Argus 3 Pro",896,512,hardware="IPC_EXAMPLE5MP"),"argus5")
+        self.assertEqual(profile("E1 Zoom",2560,1920,hardware="IPC_EXAMPLE8MP"),"manual")
+
     def test_diagonal_fov(self):
         for ratio in [16/9,4/3]:
             p=profiles(ratio)["argus4"]
