@@ -30,7 +30,15 @@ class Detection(CameraEntity, BinarySensorEntity):
         self.kind = key
 
     @property
+    def available(self):
+        # Battery models without webhook support cannot deliver motion or AI events.
+        return super().available and (
+            not self.host.is_battery or self.host.baichuan.supported(None, "bc_webhook")
+        )
+
+    @property
     def is_on(self):
         if self.kind == "motion":
             return self.host.motion_detected(self.channel)
         return self.host.ai_detected(self.kind, self.channel)
+
