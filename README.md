@@ -11,11 +11,11 @@ Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Mark
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.6.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
+**0.7.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
 
-**Deutsch** – Unter **Reolink Direct** öffnet sich die Raumeinmessung. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
+**Deutsch** – Unter **Reolink Direct** öffnet sich die Kameraauswahl mit den Bereichen **Kamera**, **Audio** und **Räume einmessen**. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
 
-**English** – Open **Reolink Direct** in the sidebar for room calibration. The panel follows your Home Assistant profile language and theme without clearing edits. German includes de-AT and de-CH. The panel automatically falls back to English if the language is missing or unsupported. Speech recognition has its own language setting.
+**English** – Open **Reolink Direct** in the sidebar for camera settings, audio and room calibration. The panel follows your Home Assistant profile language and theme without clearing edits. German includes de-AT and de-CH. The panel automatically falls back to English if the language is missing or unsupported. Speech recognition has its own language setting.
 
 Home Assistant verwendet für alle Profile denselben Seitenleisteneintrag und dasselbe allgemeine Markenbild. Für den gemeinsam gespeicherten Grundriss und automatisch erzeugte Entitätsnamen gilt die Systemsprache. Eigene Namen und bestehende Automationen bleiben erhalten.
 
@@ -25,7 +25,7 @@ Home Assistant shares the sidebar title and integration logo across profiles. Th
 
 ## Räume einmessen und Treffer auf dem Grundriss anzeigen
 
-Als Administrator **Reolink Direct** in der Seitenleiste öffnen. Bei Bedarf nach dem Update den Browser neu laden. Jede in Reolink Direct eingerichtete Kamera hat eine eigene Einmessung. Bei mehreren Kanälen den passenden Kanal auswählen.
+Als Administrator in der Seitenleiste **Reolink Direct → Räume einmessen** öffnen. Bei Bedarf nach dem Update den Browser neu laden. Jede in Reolink Direct eingerichtete Kamera hat eine eigene Einmessung. Bei mehreren Kanälen den passenden Kanal auswählen.
 
 ### Objektiv und Montage pro Kamera
 
@@ -82,6 +82,18 @@ Die Installation über ein benutzerdefiniertes Repository ist noch ungeprüft. [
 ## Manuelle Installation
 
 Über **Code → Download ZIP** den Quellcode herunterladen und entpacken. Den Unterordner custom_components/reolink_direct vollständig nach /config/custom_components/reolink_direct kopieren. Die Datei /config/custom_components/reolink_direct/manifest.json muss direkt dort liegen. Home Assistant neu starten und Schritt 4 ausführen. Für die Python-Abhängigkeiten muss die Paketquelle erreichbar sein.
+
+## Konfiguration in der Seitenleiste
+
+Nach der Anmeldung als Administrator **Reolink Direct** öffnen und oben die Kamera und gegebenenfalls den Kanal auswählen. Die Auswahl gilt für alle Bereiche.
+
+- **Kamera** zeigt je nach Modell das Prüfintervall, die KI-Empfindlichkeiten, PIR, Beleuchtung und die vom Gerät angebotenen Streamwerte. Die Änderung der einzelnen Einstellung mit **Übernehmen** bestätigen. Ein Intervall von 0 Sekunden deaktiviert die automatische Bildprüfung.
+- **Audio** enthält Tonquelle, Pegelanzeige, Geräusch-, Ruf-, Sirenen- und Worterkennung. **Audio speichern** gilt für das ausgewählte Gerät und bei mehreren Kanälen für alle seine Kanäle. Der Eintrag wird bei geänderten Audiooptionen kurz neu geladen. Gespeicherte Audiooptionen älterer Versionen werden übernommen.
+- **Räume einmessen** enthält Kamerabild, Optik, Maße, Ecken, Objektklassen, Zonen und Grundriss.
+
+Unter **Einstellungen → Geräte & Dienste** eine Kamera hinzufügen oder über **Neu konfigurieren** die IP-Adresse, Verbindungsart und Anmeldedaten derselben Kamera ändern. Die bisherige UID wird beim Anmelden geprüft. Bestehende Entitäts-IDs und Automationen bleiben erhalten. Die Konfigurationsentitäten können weiterhin in Automationen genutzt werden.
+
+**English** – Open **Reolink Direct** in the sidebar and select a camera. Use **Camera** for detection, lighting and stream controls, **Audio** for the audio source and detectors, and **Room calibration** for geometry and zones. Apply hardware controls individually. Saving changes to audio reloads that device and affects all its channels. Home Assistant's integration page handles adding cameras and updating their network connection or credentials.
 
 ## Einrichtung
 
@@ -140,7 +152,7 @@ Für den Praxistest zunächst eine Kamera hinzufügen, Modell und Firmware abgle
 
 ## Geräusche, Rufe und Wörter
 
-Unter **Einstellungen → Geräte & Dienste → Reolink Direct → Konfigurieren** die Audioanalyse pro Gerät einschalten und die gewünschten Melder aktivieren. Der Hauptschalter ist bei der Installation aus. Beim Abschalten bleiben die Einstellungen erhalten. Ein Treffer schaltet den jeweiligen Binärsensor für fünf Sekunden ein, weitere Treffer verlängern die Zeit. Für Automationen den Wechsel von **Aus** auf **Ein** verwenden.
+Unter **Seitenleiste → Reolink Direct → Audio** die Audioanalyse pro Gerät einschalten und die gewünschten Melder aktivieren. Der Hauptschalter ist bei der Installation aus. Beim Abschalten bleiben die Einstellungen erhalten. Ein Treffer schaltet den jeweiligen Binärsensor für fünf Sekunden ein, weitere Treffer verlängern die Zeit. Für Automationen den Wechsel von **Aus** auf **Ein** verwenden.
 
 **Tonquelle:** Standardmäßig liest FFmpeg den RTSP-Nebenstream der Kamera per TCP mit Ton. Die Argus 3 Pro liefert im Einzelbetrieb nur Bilder. Bei Einzelkameras kannst du unter **Andere Tonquelle** eine zweite Kamera im selben Raum auswählen. Diese muss Home Assistant einen RTSP-Stream mit Ton bereitstellen. Alle Audiomelder des Geräts beziehen sich dann auf diese Quelle. Der Stream bleibt bei aktiver Analyse geöffnet. Nach einem Verbindungsfehler werden die Sensoren unverfügbar und die Integration versucht es nach 60 Sekunden erneut.
 
@@ -151,7 +163,7 @@ Unter **Einstellungen → Geräte & Dienste → Reolink Direct → Konfigurieren
 | Sirene | Ab −40 dBFS, zwei Zyklen in acht Sekunden. Die lokale Frequenzanalyse sucht wiederholt wechselnde Töne zwischen 360 und 2000 Hz mit mindestens 180 Hz Abstand. Ein gleichbleibender Warnton löst diesen Melder nicht aus. |
 | Wörter und Sätze | [Whisper](https://www.home-assistant.io/integrations/whisper/) und [Wyoming](https://www.home-assistant.io/integrations/wyoming/) einrichten. Worterkennung aktivieren, Dienst und gesprochene Sprache wählen. Bis zu 20 Begriffe à 60 Zeichen, z. B. **Hilfe, Mama, komm bitte**. Jeder Begriff erhält einen Sensor. **Nachhilfe** löst **Hilfe** nicht aus. |
 
-Der **Audiopegel** lässt sich auf der Geräteseite aktivieren. dBFS bezeichnet den digitalen Pegel, 0 ist Vollaussteuerung. Ein Dauerschritt entspricht 100 ms. Die Sprachwahl für die Erkennung ist unabhängig von der Oberfläche.
+Der **Audiopegel** lässt sich im Bereich **Audio** aktivieren. dBFS bezeichnet den digitalen Pegel, 0 ist Vollaussteuerung. Ein Dauerschritt entspricht 100 ms. Die Sprachwahl für die Erkennung ist unabhängig von der Oberfläche.
 
 Die Analyse verarbeitet Ton im RAM. Nur die aktive Worterkennung sendet Tonabschnitte mit kurzem Vorlauf von höchstens sieben Sekunden Gesamtlänge an den gewählten Wyoming-Dienst. Während einer laufenden Anfrage können weitere Abschnitte entfallen. Die Integration speichert keine Audiodateien oder vollständigen Transkripte. Suchbegriffe sind in den Einstellungen und Entitätsnamen sichtbar. Wortmelder werden nach der ersten erfolgreichen Transkription verfügbar. Die Erkennung kann Treffer verpassen oder Fehlalarme auslösen.
 
@@ -159,7 +171,7 @@ Die Analyse verarbeitet Ton im RAM. Nur die aktive Worterkennung sendet Tonabsch
 
 ### Audio setup
 
-Select **Settings → Devices & services → Reolink Direct → Configure**. Enable audio analysis and select each detector separately. The camera substream needs RTSP audio over TCP. For a standalone Argus, choose another Home Assistant camera with RTSP audio in the same room as the alternative source. Detection then uses that microphone. The optional voice filter looks for harmonics in at least half the loud frames. Music can also trigger it. Siren detection looks for repeated pitch changes. Only keyword detection sends clips (up to seven seconds) to the selected Wyoming STT service. Select the spoken language and enter up to 20 comma-separated keywords or phrases. Each sensor stays on for five seconds after its most recent match. Disabling analysis stops the stream and retains the settings.
+Select **Sidebar → Reolink Direct → Audio**. Enable audio analysis and select each detector separately. The camera substream needs RTSP audio over TCP. For a standalone Argus, choose another Home Assistant camera with RTSP audio in the same room as the alternative source. Detection then uses that microphone. The optional voice filter looks for harmonics in at least half the loud frames. Music can also trigger it. Siren detection looks for repeated pitch changes. Only keyword detection sends clips (up to seven seconds) to the selected Wyoming STT service. Select the spoken language and enter up to 20 comma-separated keywords or phrases. Each sensor stays on for five seconds after its most recent match. Disabling analysis stops the stream and retains the settings.
 
 ## Automatische Personenzählung pro Kamera (0.2.4)
 

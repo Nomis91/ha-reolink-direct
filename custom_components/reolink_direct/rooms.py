@@ -12,6 +12,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
+from . import settings
 from .calibration import suggest
 from .optics import PROFILES, camera_info, profiles, profile, correct, fit_rectangle
 from .floor import CLASSES, transform, project, draw_plan
@@ -113,7 +114,9 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "picture", "frame", "optical", "auto", "save", "clear", "scan"]),
+    vol.Required("action"): vol.In(["list", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio"]),
+    vol.Optional("audio"): settings.AUDIO,
+    vol.Optional("previous"): settings.AUDIO,
     vol.Optional("key"): str,
     vol.Optional("room"): ROOM,
     vol.Optional("optics"): OPTICS,
@@ -140,6 +143,19 @@ async def room_command(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Kamera nicht geladen.")
         return
     entry, channel, scanner = cameras[msg["key"]]
+    if action == "settings":
+        connection.send_result(msg["id"], settings.snapshot(hass, entry, channel))
+        return
+    if action == "save_audio":
+        if "audio" not in msg or "previous" not in msg:
+            connection.send_error(msg["id"], "invalid_audio", "Invalid audio settings")
+            return
+        error = settings.save_audio(hass, entry, msg["audio"], msg["previous"])
+        if error:
+            connection.send_error(msg["id"], error, error)
+        else:
+            connection.send_result(msg["id"], settings.current_audio(entry.options))
+        return
     result = None
     try:
         if action in ("picture", "frame", "auto"):
@@ -188,11 +204,13 @@ async def setup_panel(hass):
     directory = Path(__file__).parent
     await hass.http.async_register_static_paths([
         StaticPathConfig(url, str(directory / "rooms.js"), False),
+        StaticPathConfig("/reolink_direct_static/settings.js", str(directory / "settings.js"), False),
+        StaticPathConfig("/reolink_direct_static/locale", str(directory / "translations"), False),
         StaticPathConfig("/reolink_direct_static/brand", str(directory / "panel_brand"), False),
     ])
     websocket_api.async_register_command(hass, room_command)
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=051", require_admin=True,
+        module_url=url + "?v=070", require_admin=True,
     )

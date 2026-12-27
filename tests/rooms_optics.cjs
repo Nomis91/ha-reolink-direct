@@ -1,5 +1,5 @@
 const fs=require("fs"),vm=require("vm"),assert=require("node:assert/strict");
-const fields={}, field=()=>({value:"",style:{},dataset:{},options:[],min:-100,max:165,checkValidity(){return true},replaceChildren(){this.value=""},querySelectorAll(q){return q==="input"?[]:[{value:"0"}]},append(){},add(o){if(!this.value)this.value=o.value;}});
+const fields={}, field=()=>({setAttribute(key,value){this[key]=value;},value:"",style:{},dataset:{},options:[],min:-100,max:165,checkValidity(){return true},replaceChildren(){this.value=""},querySelectorAll(q){return q==="input"?[]:[{value:"0"}]},append(){},add(o){if(!this.value)this.value=o.value;}});
 let Panel;
 const context={HTMLElement:class{attachShadow(){return this.shadowRoot={getElementById(id){return fields[id]??=field()},querySelector(){return field()},querySelectorAll(){return []}}}},Option:class{constructor(t,v){this.value=v}},customElements:{get(){},define(k,c){Panel=c}},document:{createElement:field,createTextNode:v=>v},Image:class{async decode(){}},structuredClone,confirm:()=>true};
 vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","utf8"),context);
@@ -54,13 +54,33 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  for (const profile of [{locale:{language:"fr-FR"},language:"de"},{locale:{language:"es"}},{}]) {
   p.hass={callWS:p.ha.callWS,...profile};
   assert.equal(p.lang,"en");
-  assert.equal(p.t("title"),"Room calibration");
+  assert.equal(p.t("title"),"Reolink Direct");
+  assert.equal(p.t("roomTab"),"Room calibration");
+  assert.equal(p.t("deviceTab"),"Camera");
   assert.equal(fields.wordmark.alt,"Direct for Reolink");
   assert.equal(p.format(2.5),"2.5");
  }
  p.hass={...p.ha,language:"de-AT"};
  assert.equal(p.lang,"de");
  assert.deepEqual(p.points,draft);
+ const views=[];
+ p.settings={show:view=>views.push(view),key:p.camera.key,dirty:true,load:()=>views.push("reload")};
+ fields.audioTab.onclick();
+ assert.equal(fields.calibration.hidden,true);
+ assert.equal(fields.configHost.hidden,false);
+ fields.roomTab.onclick();
+ assert.equal(fields.calibration.hidden,false);
+ assert.deepEqual(p.points,draft);
+ context.confirm=()=>false;
+ fields.camera.value="B";
+ fields.camera.onchange();
+ assert.equal(p.camera.key,"A");
+ assert.equal(fields.camera.value,"A");
+ context.confirm=()=>true;
+ fields.camera.value="B";
+ fields.camera.onchange();
+ assert.equal(p.camera.key,"B");
+ assert.deepEqual(views,["audio","reload"]);
  console.log('Automatic language selection and English fallback OK');
  console.log('Auto, profile detection, tilt, metric calculation, save, camera switch, retained control measurement OK');
 })().catch(err=>{console.error(err);process.exitCode=1;});

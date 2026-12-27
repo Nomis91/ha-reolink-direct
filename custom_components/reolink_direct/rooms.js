@@ -1,6 +1,10 @@
 // Values sent by the camera service stay stable across language changes.
 const PANEL_TEXT = {
-  title: {"de":"Räume einmessen","en":"Room calibration"},
+  title: {"de":"Reolink Direct","en":"Reolink Direct"},
+  deviceTab: {"de":"Kamera","en":"Camera"},
+  audioTab: {"de":"Audio","en":"Audio"},
+  roomTab: {"de":"Räume einmessen","en":"Room calibration"},
+  viewError: {"de":"Einstellungen konnten nicht geladen werden. Seite neu laden.","en":"Could not load settings. Reload this page."},
   camera: {"de":"Kamera","en":"Camera"},
   auto: {"de":"Automatisch einmessen","en":"Calibrate automatically"},
   load: {"de":"Kamerabild laden","en":"Load camera image"},
@@ -70,7 +74,7 @@ const PANEL_TEXT = {
   wait: {"de":"Bitte warten …","en":"Please wait …"},
   unreachable: {"de":"Kamera nicht erreichbar.","en":"Camera unreachable."},
   dirty: {"de":"Änderungen noch nicht gespeichert.","en":"Unsaved changes."},
-  discardConfirm: {"de":"Ungespeicherte Einmessung verwerfen?","en":"Discard the unsaved calibration?"},
+  discardConfirm: {"de":"Ungespeicherte Einstellungen oder Messpunkte dieser Kamera verwerfen?","en":"Discard unsaved settings or calibration points for this camera?"},
   restored: {"de":"Einmessung geladen. Zum Prüfen ist kein neues Kalibrierbild nötig.","en":"Calibration loaded. You can check it without a new calibration image."},
   fresh: {"de":"Noch keine Einmessung gespeichert.","en":"No calibration saved yet."},
   supplyFov: {"de":"Bildwinkel der Gerätevariante ergänzen oder Automatik starten","en":"Enter the field of view for your camera variant or run automatic calibration"},
@@ -203,7 +207,10 @@ class ReolinkRooms extends HTMLElement {
     if (!this.shadowRoot) this.start();
     else {
       this.shadowRoot.querySelector("ha-menu-button").hass = value;
-      if(previous!==this.language) this.localize();
+      if(previous!==this.language){
+        this.localize();
+        this.settings?.localize();
+      }else this.settings?.sync();
       this.updateBrand();
     }
   }
@@ -239,10 +246,29 @@ class ReolinkRooms extends HTMLElement {
         #zones div{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0;overflow-wrap:anywhere}
         #remove{color:var(--error-color);margin-left:auto}
         @media(max-width:800px){main{grid-template-columns:1fr;padding:10px}section{padding:13px}.row button{font-size:14px}}
+        [hidden]{display:none!important}
+        #cameraBar{padding-block:12px}
+        #cameraBar .row{gap:14px}
+        #cameraBar label{max-width:460px}
+        #navigation{display:flex;flex-wrap:wrap;gap:4px;padding-block:4px}
+        #navigation button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--secondary-text-color);padding:10px 12px}
+        #navigation button[aria-pressed=true]{color:var(--primary-color);border-bottom-color:currentColor;background:var(--secondary-background-color)}
+        #navigation button:focus-visible{outline:2px solid var(--primary-color)}
+        #calibration{display:contents}
+        #configHost{min-width:0}
+        @media(max-width:650px){#cameraBar label{flex-basis:100%}#navigation{width:100%}#navigation button{flex:auto;padding-inline:5px}}
       </style>
       <header><ha-menu-button></ha-menu-button><span data-label="title"></span><img id="wordmark" width="154" height="54"></header>
       <main>
-        <section class="wide"><div class="row"><label><span data-label="camera"></span><select id="camera"></select></label>
+        <section id="cameraBar" class="wide"><div class="row"><label><span data-label="camera"></span><select id="camera"></select></label>
+        <nav id="navigation">
+          <button id="deviceTab"><span data-label="deviceTab"></span></button>
+          <button id="audioTab"><span data-label="audioTab"></span></button>
+          <button id="roomTab"><span data-label="roomTab"></span></button>
+        </nav></div></section>
+        <div id="configHost" class="wide" hidden></div>
+        <div id="calibration">
+        <section class="wide"><div class="row">
         <button id="auto" class="primary"><span data-label="auto"></span></button><button id="load"><span data-label="load"></span></button><button id="scan"><span data-label="scan"></span></button></div>
         <p id="status" role="status"><span data-label="loading"></span></p></section>
         <section class="wide">
@@ -298,6 +324,7 @@ class ReolinkRooms extends HTMLElement {
           <div id="zones"></div>
           <div class="row"><button id="save" class="primary"><span data-label="save"></span></button><button id="remove"><span data-label="clear"></span></button></div>
         </section>
+        </div>
       </main>`;
     this.el = id => root.getElementById(id);
     root.querySelector("ha-menu-button").hass = this.ha;
@@ -306,6 +333,9 @@ class ReolinkRooms extends HTMLElement {
     this.updateBrand();
     const el = this.el;
     el("camera").onchange = () => this.choose();
+    for(const view of ["device","audio","room"]){
+      el(view+"Tab").onclick=()=>this.showView(view);
+    }
     el("profile").onchange = () => {this.profileEdited=true;this.applyProfile(el("profile").value);this.opticsChanged();};
     for (const id of ["height","tilt","roll","radial","hfov","vfov"]) {
       el(id).oninput = () => {
@@ -433,7 +463,26 @@ class ReolinkRooms extends HTMLElement {
       this.classes = data.classes;
       this.catalog = data.profiles;
       for(const cam of data.cameras) el("camera").add(new Option(cam.name,cam.key));
-      if(data.cameras.length) this.choose();
+      if(data.cameras.length){
+        // Keep the room editor accessible even if the settings module fails.
+        if(el("configHost").attachShadow){
+          try{
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=070");
+            this.settings=new CameraSettings(this,el("configHost"));
+          }catch(error){
+            console.error("Reolink Direct settings module failed",error);
+            el("deviceTab").hidden=el("audioTab").hidden=true;
+            el("roomTab").title=this.t("viewError");
+            const issue=document.createElement("p");
+            issue.setAttribute("role","alert");
+            issue.dataset.label="viewError";
+            issue.textContent=this.t("viewError");
+            el("roomTab").parentNode.after(issue);
+          }
+        }
+        this.choose();
+        this.showView(this.settings?"device":"room");
+      }
       else this.status(()=>this.t("noCamera"));
     });
   }
@@ -515,10 +564,31 @@ class ReolinkRooms extends HTMLElement {
     return [(event.clientX-box.left)/box.width,(event.clientY-box.top)/box.height];
   }
 
+  showView(view){
+    if(!this.settings || this.settings.saving)return;
+    const rooms=view==="room";
+    this.el("calibration").hidden=!rooms;
+    this.el("configHost").hidden=rooms;
+    for(const name of ["device","audio","room"]){
+      this.el(name+"Tab").setAttribute("aria-pressed",String(name===view));
+    }
+    if(rooms)this.paint();
+    else this.settings?.show(view);
+  }
+
   choose(){
     const el=this.el;
-    if(this.edited && this.camera && this.camera.key!==el("camera").value && !confirm(this.t("discardConfirm"))){el("camera").value=this.camera.key;return;}
+    if(this.camera && this.camera.key!==el("camera").value){
+      if(this.settings?.saving || ((this.edited || this.settings?.dirty) && !confirm(this.t("discardConfirm")))){
+        el("camera").value=this.camera.key;
+        return;
+      }
+    }
     this.camera=this.cameras.find(c=>c.key===el("camera").value);
+    if(this.settings && this.settings.key!==this.camera.key){
+      this.settings.key=this.camera.key;
+      this.settings.load();
+    }
     const room=structuredClone(this.camera.room);
     this.profiles=this.catalog;
     this.aspect=room?.optics?.aspect ?? 16/9;
