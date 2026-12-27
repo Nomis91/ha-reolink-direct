@@ -91,10 +91,11 @@ Die Wortmelder werden nach der ersten erfolgreichen Transkription verfügbar. Je
 
 Mit Python im Repository **python -B -m unittest discover -s tests -v** ausführen. Die Tests verwenden künstliche PCM-Signale und vorgegebene Texte. Für einen Praxistest den Pegel bei Ruhe und beim Rufen vergleichen, kurz klatschen, länger rufen und anschließend ein Suchwort und ein ähnlich klingendes anderes Wort sprechen. Die Ergebnisse im Verlauf prüfen. Die Live-Verbindung zu RTSP und Whisper ist noch offen.
 
-## Lokale Personenzählung für Akkukameras ohne Webhook (0.2.2)
+## Lokale Personenzählung für Akkukameras ohne Webhook (0.2.3)
 
 Die Schaltfläche **Personen jetzt prüfen** ruft ein einzelnes Hauptbild ab. **Personen im Bild** zeigt die geschätzte Anzahl und **Person im Bild** meldet mindestens eine erkannte Person. Beide Werte werden nach 120 Sekunden oder bei Abruffehlern unverfügbar. Der separate Sensor **Person** gibt weiterhin ausschließlich die Ereignismeldung der Kamera wieder.
 
 Für eine automatische Prüfung in Home Assistant eine Automation mit einem Zeitmuster oder einem externen Bewegungssensor anlegen und als Aktion die Schaltfläche drücken. Jeder Bildabruf kann die Kamera aufwecken. Bei Akkubetrieb zunächst manuell testen und das Intervall dem Verbrauch anpassen. Eine Einzelbildprüfung kann kurze Besuche übersehen.
 
-Beim ersten Aufruf lädt Home Assistant einmalig das [YOLOX-Modell aus dem OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_yolox) (Apache 2.0, ca. 36 MB) von media.githubusercontent.com, prüft SHA-256 und speichert die Gewichte lokal. Die Bildauswertung läuft mit ONNX Runtime auf der CPU. Die Integration speichert hierbei keine Kamerabilder und sendet keine Bilder an den Modellanbieter. Für die Installation wird eine kompatible ONNX-Runtime-Version benötigt. Bei eingeschränkter Internetverbindung muss die Modelldatei vorab unter /config/.storage/reolink_direct_models/yolox-2022nov.onnx vorhanden sein.
+Beim ersten Aufruf lädt Home Assistant einmalig das [YOLOX-Modell aus dem OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_yolox) (Apache 2.0, ca. 36 MB) von media.githubusercontent.com, prüft SHA-256 und speichert die Gewichte lokal. Die Bildauswertung läuft mit NumPy auf der CPU. Die Integration speichert hierbei keine Kamerabilder und sendet keine Bilder an den Modellanbieter. Für die Installation wird eine kompatible NumPy-Version benötigt. Bei eingeschränkter Internetverbindung muss die Modelldatei vorab unter /config/.storage/reolink_direct_models/yolox-2022nov.onnx vorhanden sein.
+

@@ -10,7 +10,7 @@ DIGEST = "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
 
 def load_model(directory):
     """Run on a worker. Only model weights, never camera data, cross the network."""
-    import onnxruntime as ort
+    from .inference import weights
 
     path = Path(directory) / "yolox-2022nov.onnx"
     if not path.exists():
@@ -22,12 +22,11 @@ def load_model(directory):
         temp = path.with_suffix(".tmp")
         temp.write_bytes(data)
         temp.replace(path)
-    elif sha256(path.read_bytes()).hexdigest() != DIGEST:
-        raise ValueError("Invalid cached YOLOX model checksum")
-    settings = ort.SessionOptions()
-    settings.intra_op_num_threads = 2
-    settings.inter_op_num_threads = 1
-    return ort.InferenceSession(str(path), settings, providers=["CPUExecutionProvider"])
+    else:
+        data = path.read_bytes()
+        if sha256(data).hexdigest() != DIGEST:
+            raise ValueError("Invalid cached YOLOX model checksum")
+    return weights(data)
 
 
 def count_people(model, jpeg):
@@ -41,8 +40,8 @@ def count_people(model, jpeg):
         resized = image.convert("RGB").resize(size, Image.Resampling.BILINEAR)
     canvas = np.full((640, 640, 3), 114, dtype=np.float32)
     canvas[:size[1], :size[0]] = np.asarray(resized)
-    tensor = np.ascontiguousarray(canvas.transpose(2, 0, 1)[None])
-    outputs = model.run(None, {model.get_inputs()[0].name: tensor})[0][0]
+    from .inference import infer
+    outputs = infer(model, canvas)
     scores = outputs[:, 4] * outputs[:, 5]
     candidates = []
     offset = 0
