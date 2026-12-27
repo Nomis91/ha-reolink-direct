@@ -6,8 +6,8 @@
   ],
   "config_flow": true,
   "dependencies": [
-    "webhook",
-    "stream"
+    "stream",
+    "webhook"
   ],
   "documentation": "https://github.com/Nomis91/ha-reolink-direct#readme",
   "integration_type": "device",
@@ -16,5 +16,5 @@
   "requirements": [
     "reolink-aio==0.25.0"
   ],
-  "version": "0.1.0"
+  "version": "0.1.1"
 }

@@ -1,8 +1,10 @@
+<p align="center"><img src="https://raw.githubusercontent.com/Nomis91/ha-reolink-direct/main/custom_components/reolink_direct/brand/logo@2x.png" width="360" alt="Reolink Direct"></p>
+
 # Reolink Direct
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.1.0 · Experimentelle Vorabversion.** Installation und Anmeldung an echten Kameras stehen noch aus. Besonders bei der Argus 3 Pro sind Verbindungsaufbau, Bildabruf und Ereignisse ungeprüft.
+**0.1.1 · Experimentelle Vorabversion.** Installation und Anmeldung an echten Kameras stehen noch aus. Besonders bei der Argus 3 Pro sind Verbindungsaufbau, Bildabruf und Ereignisse ungeprüft.
 
 ## Installation über HACS
 
