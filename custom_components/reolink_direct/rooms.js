@@ -718,7 +718,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0120");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0121");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1232,7 +1232,7 @@ class ReolinkRooms extends HTMLElement {
     if(starting && this.settings && this.startTopic){
       this.guiding=false;
       this.showView(this.startTopic);
-    }else if(this.guiding && previousKey!==this.camera.key && (!this.cameraTabs || !this.currentView)){
+    }else if(this.guiding && previousKey!==this.camera.key && !this.currentView){
       this.showView(this.camera.guide);
     }else if(this.currentView)this.updateTabs();
   }

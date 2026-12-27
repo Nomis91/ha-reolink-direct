@@ -117,10 +117,13 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  assert.equal(p.currentView,"detection");
  await fields.guideBack.onclick();
  assert.equal(p.currentView,"device");
+ p.cameraTabs=false;
+ fields.detectionTab.onclick();
  p.cameras[0].guide="audio";
  fields.camera.value="A";
  fields.camera.onchange();
- assert.equal(p.currentView,"audio");
+ assert.equal(p.currentView,"detection");
+ fields.audioTab.onclick();
  assert.equal(fields.guideHint.textContent,p.t("guideSource"));
  await fields.guideNext.onclick();
  p.settings.dirty=true;
