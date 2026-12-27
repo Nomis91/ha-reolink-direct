@@ -1,0 +1,29 @@
+"""Events from the camera."""
+from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
+from . import CameraEntity
+
+LABELS = {"people": "Person", "vehicle": "Fahrzeug", "dog_cat": "Tier", "face": "Gesicht"}
+
+
+async def async_setup_entry(hass, entry, async_add_entities):
+    coordinator = entry.runtime_data
+    entities = []
+    for channel in coordinator.host.channels:
+        entities.append(Detection(coordinator, channel, "motion", "Bewegung"))
+        for kind in coordinator.host.ai_supported_types(channel):
+            entities.append(Detection(coordinator, channel, kind, LABELS.get(kind, kind)))
+    async_add_entities(entities)
+
+
+class Detection(CameraEntity, BinarySensorEntity):
+    _attr_device_class = BinarySensorDeviceClass.MOTION
+
+    def __init__(self, coordinator, channel, key, name):
+        super().__init__(coordinator, channel, key, name)
+        self.kind = key
+
+    @property
+    def is_on(self):
+        if self.kind == "motion":
+            return self.host.motion_detected(self.channel)
+        return self.host.ai_detected(self.kind, self.channel)

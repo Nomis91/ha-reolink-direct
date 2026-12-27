@@ -1,0 +1,28 @@
+{
+  "title": "Reolink Direct",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Local camera",
+        "description": "Select a discovered camera or enter a local IP address and UID. You can reuse credentials from a configured camera.",
+        "data": {
+          "camera": "Discovered camera",
+          "transport": "Connection (TCP for mains power, UDP for battery)",
+          "host": "Local IPv4 address",
+          "uid": "Camera UID",
+          "credentials": "Copy credentials from",
+          "username": "Username",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Authentication failed",
+      "cannot_connect": "Cannot connect or UID mismatch",
+      "invalid_host": "Provide a private IPv4 address and UID."
+    },
+    "abort": {
+      "already_configured": "Camera already configured"
+    }
+  }
+}

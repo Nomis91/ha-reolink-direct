@@ -1,0 +1,73 @@
+# Reolink Direct
+
+Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
+
+**0.1.0 · Experimentelle Vorabversion.** Installation und Anmeldung an echten Kameras stehen noch aus. Besonders bei der Argus 3 Pro sind Verbindungsaufbau, Bildabruf und Ereignisse ungeprüft.
+
+## Installation über HACS
+
+1. In HACS das Menü oben rechts öffnen und **Benutzerdefinierte Repositories** wählen.
+2. https://github.com/Nomis91/ha-reolink-direct mit Typ **Integration** hinzufügen.
+3. **Reolink Direct** suchen, herunterladen und Home Assistant neu starten.
+4. Unter **Einstellungen → Geräte & Dienste → Integration hinzufügen** nach **Reolink Direct** suchen.
+
+Die Installation über ein benutzerdefiniertes Repository ist noch ungeprüft. [HACS-Anleitung](https://www.hacs.xyz/docs/faq/custom_repositories/)
+
+## Manuelle Installation
+
+Über **Code → Download ZIP** den Quellcode herunterladen und entpacken. Den Unterordner custom_components/reolink_direct vollständig nach /config/custom_components/reolink_direct kopieren. Die Datei /config/custom_components/reolink_direct/manifest.json muss direkt dort liegen. Home Assistant neu starten und Schritt 4 ausführen. Für die Python-Abhängigkeiten muss die Paketquelle erreichbar sein.
+
+## Einrichtung
+
+Pro Einzelkamera den Dialog einmal öffnen. Bei Akkukameras während der Anmeldung die Liveansicht in der Reolink-App kurz öffnen, um die Kamera zu wecken.
+
+| Feld | Verwendung |
+| --- | --- |
+| Gefundene Kamera | Eintrag mit IP und UID auswählen. Die Auswahl hat Vorrang vor den manuellen Feldern. |
+| Lokale IPv4-Adresse | Bei manueller Einrichtung die Adresse aus der App verwenden. Unterstützt werden 10/8, 172.16/12 und 192.168/16. |
+| Kamera-UID | Gerätekennung aus der App. Ohne IP nur verwendbar, wenn die lokale Suche die UID auflösen konnte. |
+| Verbindung | Zuerst auto versuchen. Bei Bedarf tcp für dauerhaft versorgte Kameras, udp für Akkukameras ausprobieren. |
+| Benutzername und Passwort | Lokales Kamerakonto mit den für die gewünschten Funktionen erforderlichen Rechten. |
+| Anmeldung übernehmen | Ab der zweiten Kamera können Benutzername und Passwort aus einem bestehenden Eintrag kopiert werden. Diese Auswahl hat Vorrang vor eingegebenen Anmeldedaten. |
+
+Die Suche sendet eine lokale IPv4-Broadcast-Anfrage an UDP 2015 und wartet drei Sekunden. Zusätzlich ordnet sie vorhandene Reolink-Gerätekennungen über MAC-Adressen den IP-Adressen von device_tracker-Entitäten zu. Ein Suchtreffer kann veraltet sein. Vor dem Anlegen überprüft die Integration die zurückgemeldete UID. Sie speichert die IP im Eintrag. Für stabile Adressen empfiehlt sich eine DHCP-Reservierung. Eine UID-Auflösung über die Cloud fehlt.
+
+## Geräte und Funktionen
+
+Jeder Eintrag erzeugt ein Gerät mit Modell und Firmware. Die Kanäle eines Hosts teilen sich dieses Gerät. Die verfügbaren Entitäten ergeben sich aus den gemeldeten Fähigkeiten der Firmware. Einstellungen wirken direkt auf die Kamera und damit auch auf andere Clients.
+
+| Plattform | Funktion | Voraussetzungen und Grenzen |
+| --- | --- | --- |
+| Kamera | Hauptbild und Vorschau, jeweils als Einzelbild und gegebenenfalls Livevideo | Für Livevideo muss die Kamera RTSP bereits anbieten und aktiviert haben. |
+| Binärsensor | Bewegung, Person, Fahrzeug, Tier, Gesicht und weitere gemeldete Klassen | Die Kamera analysiert das Bild. Ereignisse benötigen eine funktionierende Übertragung. |
+| Sensor | Akkustand in Prozent | Unterstützte Akkumodelle |
+| Schalter | PIR-Sensor, Infrarotlicht, Status-LED | Nur bei gemeldeter Unterstützung |
+| Zahl | PIR- und KI-Empfindlichkeit je verfügbarer Klasse | Bereich 1 bis 100. Vor Änderungen den bisherigen Wert festhalten. |
+| Auswahl | Bildrate und Bitrate für Haupt- und Nebenstream | Die Kamera liefert die zulässigen Werte. Änderungen können laufende Streams unterbrechen. |
+
+Das Gerät zeigt die tatsächlichen Entitäts-IDs unter **Einstellungen → Geräte & Dienste → Reolink Direct**. Für eine Automation als Auslöser die gewünschte Personen- oder Tierentität auswählen und den Wechsel von aus auf ein verwenden. Mit einem realen Ereignis kontrollieren, dass die Entität wieder auf aus wechselt.
+
+## Netzwerk, Datenschutz und Betrieb
+
+Baichuan verwendet standardmäßig TCP 9000 beziehungsweise UDP 2015 für den Verbindungsaufbau. RTSP nutzt den konfigurierten Kameraport. Für lokale Webhooks muss die Kamera die interne Home-Assistant-URL erreichen können. Bei getrennten VLANs die IP manuell angeben und die Erreichbarkeit in beiden Richtungen prüfen. Die Integration registriert den Webhook nur lokal. Der Aktualisierungszyklus von fünf Minuten mit deaktiviertem Aufwecken kann kurze Ereignisse zwischen zwei Abfragen verpassen. Bildabrufe können Akkukameras wecken.
+
+Home Assistant speichert die Anmeldedaten pro Eintrag. Eine Übernahme kopiert sie einmalig. Bei Kennwort- oder IP-Wechsel den betroffenen Eintrag entfernen und neu einrichten. Vorher Entitäts-IDs und Automationen dokumentieren. Zugangsdaten, vollständige UIDs, Webhook-URLs und Kamerabilder aus öffentlichen Fehlerberichten entfernen.
+
+## Fehlerbehebung
+
+- **Keine Suchtreffer** – Kamera wecken, Router-Adresse und UID prüfen und beide manuell eintragen. Broadcasts passieren gewöhnlich keine VLAN-Grenzen.
+- **Anmeldung fehlgeschlagen** – Lokales Gerätekonto in der Reolink-App prüfen. Bei Übernahme die ausgewählte Quelle kontrollieren.
+- **Verbindung fehlgeschlagen** – IP, UID, Transport und Firmware prüfen. Auch eine abweichende UID oder ein fehlender Kamerakanal führt zu diesem Fehler.
+- **Bild vorhanden, Video fehlt** – RTSP-Unterstützung und Port prüfen. Für die allein betriebene Argus 3 Pro ist kein nativer RTSP-Stream dokumentiert. [Reolink FAQ](https://support.reolink.com/articles/9686537602201-FAQs-Argus-3-Pro-Argus-3-2K/)
+- **Ereignisse fehlen** – Erkennung in der App, lokale HA-URL, Erreichbarkeit des Webhooks und Firmware prüfen.
+- **Fehler beim Laden** – Unter Einstellungen → System → Protokolle nach reolink_direct suchen. Bei [Fehlermeldungen](https://github.com/Nomis91/ha-reolink-direct/issues) Modell, Firmware, HA-Version, Transport, reproduzierbare Schritte und bereinigten Logauszug angeben.
+
+## Aktualisieren und Entfernen
+
+Vor dem Update ein Backup anlegen. Über HACS aktualisieren oder nur den Komponentenordner durch die neue Version ersetzen und neu starten. Für die Deinstallation zuerst die Einträge unter Geräte & Dienste entfernen, danach die Integration über HACS oder den manuell kopierten Ordner entfernen und neu starten. Änderungen an Kameraeinstellungen bleiben auf der Kamera gespeichert.
+
+## Prüfstand und Grenzen
+
+Beim lokalen Netztest antworteten sechs Geräte auf TCP 9000. Die Argus 3 Pro antwortete dort nicht. Die UDP-Suche blieb leer. Der Abgleich von Geräte- und Tracker-Daten in Home Assistant ergab sechs Zuordnungen. Python-Syntax, JSON und simulierte UDP-Antworten wurden geprüft. Ein durchgängiger Test von Installation, Anmeldung, Streaming, Erkennung und Einstellungsänderungen fehlt. Es gibt keine bestätigte Mindestversion von Home Assistant und keine allgemeine Modellfreigabe. NVR-Kanäle als separate Geräte, Cloud-Funktionen und vollständige Abdeckung der Hersteller-App sind offen.
+
+Für den Praxistest zunächst eine Kamera hinzufügen, Modell und Firmware abgleichen und beide Bilder prüfen. Dann einen Bewegungs- und einen Personenalarm mit der App vergleichen, Rücksetzung kontrollieren und nach einem Neustart wiederholen. Einstellungsänderungen einzeln prüfen und auf den dokumentierten Ausgangswert zurückstellen. Abschließend eine zweite Kamera mit übernommenen Zugangsdaten hinzufügen und die Zuordnung der Ereignisse kontrollieren.
