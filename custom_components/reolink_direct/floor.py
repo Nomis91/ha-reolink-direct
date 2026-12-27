@@ -68,7 +68,7 @@ def draw_plan(config, results):
     left, top = 480-width*scale/2, 341-depth*scale/2
     right, bottom = 960-left, 682-top
     pen.text((36, 20), config["name"], fill="#193853", font=font(29))
-    pen.text((924, 24), f"{width:g} × {depth:g} m", fill="#435a70", font=font(23), anchor="ra")
+    pen.text((924, 24), f"{width:g} x {depth:g} m", fill="#435a70", font=font(23), anchor="ra")
     pen.rectangle((left, top, right, bottom), fill="white", outline="#385673", width=4)
     for i in range(1, math.ceil(width)):
         pen.line((left+i*scale, top+3, left+i*scale, bottom-3), "#e3eaf0")
