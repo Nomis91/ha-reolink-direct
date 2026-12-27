@@ -6,6 +6,8 @@ import re
 from statistics import median
 import sys
 
+import numpy as np
+
 
 def matches(text, words):
     normalized = re.findall(r"\w+", text.casefold())
@@ -15,14 +17,100 @@ def matches(text, words):
             yield word
 
 
+class Siren:
+    """Track repeated pitch reversals, ignoring silence, noise and steady tones."""
+
+    def __init__(self, min_level, cycles):
+        self.min_level = min_level
+        self.cycles = cycles
+        self.window = np.hanning(800)
+        self.track = deque(maxlen=80)
+
+    def feed(self, samples, level):
+        # Use the last 50 ms for a 20 Hz frequency grid. Reject diffuse spectra.
+        frequency = None
+        if level >= self.min_level:
+            data = np.asarray(samples[-800:], dtype=float)
+            power = np.abs(np.fft.rfft((data - data.mean()) * self.window)) ** 2
+            peak = int(power[18:101].argmax()) + 18
+            total = power[5:].sum()
+            if total > 0 and power[peak-1:peak+2].sum() >= 0.42 * total:
+                frequency = peak * 20
+        self.track.append(frequency)
+        if frequency is None:
+            return False
+
+        # Each excursion must cover at least 180 Hz. A brief dropout is allowed.
+        turns = direction = gap = 0
+        low = high = None
+        for tone in self.track:
+            if tone is None:
+                gap += 1
+                if gap >= 3:
+                    low = high = None
+                    turns = direction = 0
+                continue
+            gap = 0
+            if low is None:
+                low = high = tone
+            low, high = min(low, tone), max(high, tone)
+            if high - low < 180:
+                continue
+            if direction >= 0 and tone <= high - 180:
+                turns += 1
+                direction = -1
+                low = high = tone
+            elif direction <= 0 and tone >= low + 180:
+                turns += 1
+                direction = 1
+                low = high = tone
+        return turns >= self.cycles * 2
+
+
+_VOICE_WINDOW = np.hanning(1600)
+
+
+def voice_like(samples):
+    """Require a pitch and multiple harmonics, without identifying a speaker."""
+    signal = np.asarray(samples, dtype=float)
+    power = np.abs(np.fft.rfft((signal - signal.mean()) * _VOICE_WINDOW)) ** 2
+    total = power[7:400].sum()
+    if not total:
+        return False
+    # Candidate fundamentals 80–550 Hz. Allow for pitch drift across the frame.
+    for index in range(8, 56):
+        if power[index] < 0.015 * total or power[index] < max(power[index-1], power[index+1]):
+            continue
+        harmonics = 0
+        energy = power[index-1:index+2].sum()
+        for multiple in range(2, 7):
+            center = multiple * index
+            span = 1 + multiple // 2
+            band = power[center-span:center+span+1].sum()
+            if band >= 0.035 * total:
+                harmonics += 1
+                energy += band
+        if harmonics >= 2 and energy >= 0.50 * total:
+            return True
+    return False
+
+
 class Detector:
-    def __init__(self, threshold, duration):
+    def __init__(self, threshold, duration, *, rise=10, noise_duration=2, speech=True, siren=None, voice_filter=False):
+        self.rise = rise
+        self.noise_duration = noise_duration
+        self.speech = speech
+        self.voice_filter = voice_filter
+        self.voice_frames = deque(maxlen=duration)
+        self.siren = siren
+        self.siren_detected = False
         self.threshold = threshold
         self.duration = duration
         self.background = deque(maxlen=50)
         self.loud = 0
         self.active = 0
         self.quiet = 0
+        self.voiced = 0
         self.history = deque(maxlen=5)
         self.clip = []
 
@@ -33,18 +121,30 @@ class Detector:
         rms = sqrt(sum(x * x for x in samples) / len(samples))
         level = max(-96, round(20 * log10(max(0.1, rms) / 32768), 1))
         floor = median(self.background) if self.background else -65
-        sound = level >= min(self.threshold, max(-52, floor + 10))
+        sound = level >= max(-52, floor + self.rise)
+        # Keep speech segmentation independent of noise and loud-call preferences.
+        voiced = level >= min(-18, max(-52, floor + 10))
         self.background.append(level)
         self.loud = self.loud + 1 if level >= self.threshold else 0
         self.active = self.active + 1 if sound else 0
-        self.quiet = 0 if sound else self.quiet + 1
+        self.voiced = self.voiced + 1 if voiced else 0
+        self.quiet = 0 if voiced else self.quiet + 1
+        if self.siren is not None:
+            self.siren_detected = self.siren.feed(samples, level)
+        noise = self.active >= self.noise_duration
+        call = self.loud >= self.duration
+        if self.voice_filter:
+            self.voice_frames.append(bool(self.loud) and voice_like(samples))
+            call = call and sum(self.voice_frames) * 2 >= self.duration
+        if not self.speech:
+            return level, noise, call, None
         self.history.append(frame)
         clip = None
         if self.clip:
             self.clip.append(frame)
-        elif self.active >= 2:
+        elif self.voiced >= 2:
             self.clip = list(self.history)
         if self.clip and (self.quiet >= 7 or len(self.clip) >= 70):
             clip = b"".join(self.clip)
             self.clip = []
-        return level, self.active >= 2, self.loud >= self.duration, clip
+        return level, noise, call, clip

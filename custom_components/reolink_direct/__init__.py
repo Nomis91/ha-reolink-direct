@@ -130,7 +130,10 @@ async def async_setup_entry(hass, entry):
         from .audio import Monitor
         coordinator.monitors = {}
         if entry.options.get("listen"):
-            coordinator.monitors = {channel: Monitor(entry, channel) for channel in host.channels}
+            channels = list(host.channels)
+            if entry.options.get("audio_source"):
+                channels = channels[:1]
+            coordinator.monitors = {channel: Monitor(entry, channel) for channel in channels}
         from .scanner import Scanner
         coordinator.scanners = {channel: Scanner(coordinator, channel) for channel in host.channels}
         from .rooms import Room

@@ -3,15 +3,16 @@ import asyncio
 from contextlib import suppress
 
 import logging
+from urllib.parse import urlsplit
 
-from homeassistant.components import ffmpeg, stt
+from homeassistant.components import camera, ffmpeg, stt
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers import entity_registry as er
 
 from . import CameraEntity
-from .detection import Detector, matches
+from .detection import Detector, Siren, matches
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -20,7 +21,10 @@ class Monitor:
     def __init__(self, entry, channel):
         self.entry = entry
         self.channel = channel
-        self.words = entry.options.get("words", [])
+        options = entry.options
+        self.words = options.get("words", []) if options.get("speech", True) else []
+        self.alerts = [key for key, default in (("noise", True), ("call", True), ("siren", False))
+                       if options.get(key, default)]
         self.listeners = {}
         self.level = None
         self.task = None
@@ -46,12 +50,17 @@ class Monitor:
         if not provider:
             raise ConnectionError
 
+        language = self.entry.options["language"]
+        if language not in provider.supported_languages:
+            language = next((code for code in provider.supported_languages
+                             if code.split("-")[0] == language), language)
+
         async def chunks():
             for offset in range(0, len(clip), 3200):
                 yield clip[offset:offset + 3200]
 
         metadata = stt.SpeechMetadata(
-            language=self.entry.options["language"], format=stt.AudioFormats("wav"),
+            language=language, format=stt.AudioFormats("wav"),
             codec=stt.AudioCodecs("pcm"), bit_rate=stt.AudioBitRates(16),
             sample_rate=stt.AudioSampleRates(16000), channel=stt.AudioChannels(1),
         )
@@ -59,7 +68,9 @@ class Monitor:
             result = await provider.internal_async_process_audio_stream(metadata, chunks())
         if result.result != stt.SpeechResultState.SUCCESS:
             raise ConnectionError
-        self.speech_ok = True
+        if not self.speech_ok:
+            self.speech_ok = True
+            self.update(self.level)
         for word in matches(result.text or "", self.words):
             self.trigger("word_" + word)
 
@@ -74,13 +85,25 @@ class Monitor:
     async def read_stream(self):
         coordinator = self.entry.runtime_data
         host = coordinator.host
-        if not host.rtsp_enabled:
+        options = self.entry.options
+        if source := options.get("audio_source"):
+            url = await camera.async_get_stream_source(coordinator.hass, source)
+        elif host.rtsp_enabled:
+            url = await host.get_rtsp_stream_source(self.channel, stream="sub")
+        else:
             raise ConnectionError
-        url = await host.get_rtsp_stream_source(self.channel, stream="sub")
-        if not url:
+        if not url or urlsplit(url).scheme.lower() != "rtsp":
             raise ConnectionError
         binary = ffmpeg.get_ffmpeg_manager(coordinator.hass).binary
-        detector = Detector(self.entry.options["threshold"], self.entry.options["duration"])
+        siren = None
+        if "siren" in self.alerts:
+            siren = Siren(options.get("siren_level", -40), options.get("siren_cycles", 2))
+        detector = Detector(
+            options["threshold"], options["duration"],
+            rise=options.get("noise_rise", 10), noise_duration=options.get("noise_duration", 2),
+            speech=bool(self.words), siren=siren,
+            voice_filter="call" in self.alerts and options.get("voice_filter", False),
+        )
         proc = await asyncio.create_subprocess_exec(
             binary, "-nostdin", "-loglevel", "error", "-rtsp_transport", "tcp",
             "-i", url, "-map", "0:a:0", "-vn", "-ac", "1", "-ar", "16000",
@@ -96,10 +119,12 @@ class Monitor:
                 if count % 10 == 0:
                     self.update(level)
                 count += 1
-                if noise:
+                if noise and "noise" in self.alerts:
                     self.trigger("noise")
-                if call:
+                if call and "call" in self.alerts:
                     self.trigger("call")
+                if detector.siren_detected:
+                    self.trigger("siren")
                 if clip and self.words and (self.speech is None or self.speech.done()):
                     self.speech = coordinator.hass.async_create_task(self.recognize(clip))
         finally:
@@ -113,6 +138,7 @@ class Monitor:
             try:
                 await self.read_stream()
             except Exception:
+                self.speech_ok = False
                 self.update(None)
                 _LOGGER.debug("Kein RTSP-Audio auf Kanal %s", self.channel)
                 await asyncio.sleep(60)
@@ -130,7 +156,7 @@ class AudioEntity(CameraEntity):
     def available(self):
         if self.key.startswith("word_") and not self.monitor.speech_ok:
             return False
-        return super().available and self.monitor.level is not None
+        return self.monitor.level is not None
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()

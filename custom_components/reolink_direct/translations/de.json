@@ -28,22 +28,34 @@
   "options": {
     "step": {
       "init": {
-        "title": "Audio",
-        "description": "Dauerhafter Zugriff auf den Nebenstream. Laute Geräusche können als Ruf gelten. Sprachabschnitte gehen an den ausgewählten Wyoming-Server.",
+        "title": "Geräusche, Rufe und Wörter",
+        "description": "Die Analyse läuft dauerhaft über RTSP mit Ton. Für Kameras ohne RTSP eine andere Kamera im selben Raum als Tonquelle auswählen. Rufe werden am Pegel erkannt, Sirenen am Tonwechsel. Nur bei aktiver Worterkennung gehen kurze Tonabschnitte an Wyoming.",
         "data": {
           "listen": "Audioanalyse aktivieren",
           "threshold": "Rufschwelle (dBFS)",
           "duration": "Mindestdauer (100-ms-Schritte)",
           "words": "Wörter oder Sätze, durch Kommas getrennt",
           "language": "Sprache der Spracherkennung",
-          "engine": "Wyoming-Spracherkennung"
+          "engine": "Wyoming-Spracherkennung",
+          "audio_source": "Andere Tonquelle (optional, Kamera mit RTSP-Ton)",
+          "noise": "Geräusche erkennen",
+          "noise_rise": "Anstieg über Hintergrund (dB, 3–35)",
+          "noise_duration": "Geräuschdauer (100-ms-Schritte, 1–30)",
+          "call": "Laute Rufe nach Pegel erkennen",
+          "siren": "Sirenen mit wechselnder Tonhöhe erkennen",
+          "siren_level": "Mindestpegel der Sirene (dBFS, −70 bis −5)",
+          "siren_cycles": "Tonwechselzyklen in 8 Sekunden (1–5)",
+          "speech": "Wörter und Sätze erkennen (Wyoming erforderlich)",
+          "voice_filter": "Rufe auf stimmähnliche Klänge beschränken"
         }
       }
     },
     "error": {
       "missing_engine": "Für Wörter eine verfügbare Wyoming-STT-Entität wählen.",
       "invalid_words": "Bis zu 20 Begriffe mit je 1 bis 60 Zeichen verwenden.",
-      "no_rtsp": "Die Kamera meldet kein aktives RTSP."
+      "no_rtsp": "Diese Kamera bietet kein aktives RTSP. Wähle eine andere Kamera mit RTSP-Ton als Tonquelle.",
+      "choose_detector": "Mindestens eine Erkennung aktivieren.",
+      "invalid_source": "Wähle eine streamfähige Kamera mit RTSP-Ton. Eine andere Tonquelle ist nur bei Einzelkameras möglich."
     }
   },
   "entity": {
@@ -77,6 +89,9 @@
       },
       "keyword": {
         "name": "Schlüsselwort {word}"
+      },
+      "siren": {
+        "name": "Sirene (Tonwechsel)"
       }
     },
     "number": {

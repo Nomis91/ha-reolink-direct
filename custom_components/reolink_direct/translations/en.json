@@ -28,22 +28,34 @@
   "options": {
     "step": {
       "init": {
-        "title": "Audio",
-        "description": "Continuously reads the substream. Loud sounds can trigger calls. Speech clips go to the selected Wyoming server.",
+        "title": "Sounds, calls and keywords",
+        "description": "Continuously reads RTSP audio. For cameras without RTSP, select another camera in the same room as the audio source. Calls use volume and sirens use pitch changes. Only keyword detection sends audio clips to Wyoming.",
         "data": {
           "listen": "Enable audio analysis",
           "threshold": "Call threshold (dBFS)",
           "duration": "Minimum duration (100 ms steps)",
           "words": "Words or phrases separated by commas",
           "language": "Speech recognition language",
-          "engine": "Wyoming speech recognition"
+          "engine": "Wyoming speech recognition",
+          "audio_source": "Alternative audio source (optional camera with RTSP audio)",
+          "noise": "Detect sounds",
+          "noise_rise": "Rise above background (dB, 3–35)",
+          "noise_duration": "Sound duration (100 ms steps, 1–30)",
+          "call": "Detect loud calls by level",
+          "siren": "Detect sirens with changing pitch",
+          "siren_level": "Minimum siren level (dBFS, −70 to −5)",
+          "siren_cycles": "Pitch cycles in 8 seconds (1–5)",
+          "speech": "Detect words and phrases (requires Wyoming)",
+          "voice_filter": "Restrict calls to voice-like sounds"
         }
       }
     },
     "error": {
       "missing_engine": "Select an available Wyoming STT entity for keywords.",
       "invalid_words": "Use up to 20 terms of 1 to 60 characters.",
-      "no_rtsp": "Camera reports RTSP is disabled."
+      "no_rtsp": "RTSP is disabled on this camera. Select another camera with RTSP audio.",
+      "choose_detector": "Enable at least one detector.",
+      "invalid_source": "Select a streaming camera with RTSP audio. An alternative source requires a single-channel device."
     }
   },
   "entity": {
@@ -77,6 +89,9 @@
       },
       "keyword": {
         "name": "Keyword {word}"
+      },
+      "siren": {
+        "name": "Siren (pitch changes)"
       }
     },
     "number": {

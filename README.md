@@ -11,7 +11,7 @@ Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Mark
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.5.1 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
+**0.6.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
 
 **Deutsch** – Unter **Reolink Direct** öffnet sich die Raumeinmessung. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
 
@@ -138,22 +138,28 @@ Beim lokalen Netztest antworteten sechs Geräte auf TCP 9000. Die Argus 3 Pro an
 
 Für den Praxistest zunächst eine Kamera hinzufügen, Modell und Firmware abgleichen und beide Bilder prüfen. Dann einen Bewegungs- und einen Personenalarm mit der App vergleichen, Rücksetzung kontrollieren und nach einem Neustart wiederholen. Einstellungsänderungen einzeln prüfen und auf den dokumentierten Ausgangswert zurückstellen. Abschließend eine zweite Kamera mit übernommenen Zugangsdaten hinzufügen und die Zuordnung der Ereignisse kontrollieren.
 
-## Audioanalyse ab 0.2.0
+## Geräusche, Rufe und Wörter
 
-Unter **Einstellungen → Geräte & Dienste → Reolink Direct → Konfigurieren** pro Kamera aktivieren. Die Analyse ist bei der Installation aus. Sie hält den RTSP-Nebenstream per TCP offen und benötigt einen Audiokanal und FFmpeg. Prüfe zuerst, ob du den Nebenstream mit Ton abspielen kannst. Ohne Ton bleiben die Sensoren unverfügbar. Nach einem Verbindungsfehler folgt nach 60 Sekunden ein neuer Versuch. Bei einer eigenständig betriebenen Argus 3 Pro ohne RTSP steht diese Funktion nicht zur Verfügung.
+Unter **Einstellungen → Geräte & Dienste → Reolink Direct → Konfigurieren** die Audioanalyse pro Gerät einschalten und die gewünschten Melder aktivieren. Der Hauptschalter ist bei der Installation aus. Beim Abschalten bleiben die Einstellungen erhalten. Ein Treffer schaltet den jeweiligen Binärsensor für fünf Sekunden ein, weitere Treffer verlängern die Zeit. Für Automationen den Wechsel von **Aus** auf **Ein** verwenden.
 
-- **Geräusch** reagiert ab 200 ms auf einen Anstieg gegenüber dem Hintergrund der letzten fünf Sekunden.
-- **Lauter Ruf (Pegel)** reagiert ab 400 ms durchgehend über −18 dBFS. Das ist eine Lautstärkeheuristik. Auch ein bellender Hund oder ein Motor kann auslösen. Eine menschliche Stimme wird damit nicht nachgewiesen.
-- **Audiopegel** lässt sich auf der Geräteseite zusätzlich aktivieren. Der Wert ist relativ zum digitalen Maximalpegel. Bei Fehlalarmen die Schwelle beispielsweise von −18 auf −12 erhöhen oder die Dauer von 4 auf 6 Schritte verlängern. Bei zu wenigen Treffern die Schwelle senken.
-- **Wörter und Sätze** benötigen eine Wyoming-STT-Entität. [Whisper](https://www.home-assistant.io/integrations/whisper/) lokal installieren, über [Wyoming](https://www.home-assistant.io/integrations/wyoming/) einrichten und in den Kameraoptionen auswählen. Sprache de und beispielsweise **Hilfe, Mama, komm bitte** eintragen. Bis zu 20 kommagetrennte Begriffe mit jeweils höchstens 60 Zeichen. Ausgewertet werden vollständige Wörter, unabhängig von Großschreibung und Satzzeichen. Nachhilfe löst Hilfe nicht aus. Ohne Suchbegriffe wird kein Ton an die Spracherkennung gesendet.
+**Tonquelle:** Standardmäßig liest FFmpeg den RTSP-Nebenstream der Kamera per TCP mit Ton. Die Argus 3 Pro liefert im Einzelbetrieb nur Bilder. Bei Einzelkameras kannst du unter **Andere Tonquelle** eine zweite Kamera im selben Raum auswählen. Diese muss Home Assistant einen RTSP-Stream mit Ton bereitstellen. Alle Audiomelder des Geräts beziehen sich dann auf diese Quelle. Der Stream bleibt bei aktiver Analyse geöffnet. Nach einem Verbindungsfehler werden die Sensoren unverfügbar und die Integration versucht es nach 60 Sekunden erneut.
 
-Die Integration verarbeitet PCM im Arbeitsspeicher. Bei eingetragenen Wörtern sendet sie Geräuschabschnitte einschließlich kurzem Vorlauf bis maximal sieben Sekunden an den gewählten Wyoming-Server. Auch andere Geräusche können enthalten sein. Verwende dafür einen vertrauenswürdigen lokalen Server. Während einer laufenden Erkennung können weitere Abschnitte entfallen. Die Integration speichert keine Audiodateien oder vollständigen Transkripte. Suchbegriffe sind in den Entitätsnamen sichtbar. Beim Abschalten werden die Audiooptionen zurückgesetzt.
+| Melder | Startwerte und Bedeutung |
+| --- | --- |
+| Geräusch | 10 dB Anstieg über den typischen Hintergrund der letzten fünf Sekunden, mindestens −52 dBFS, für 200 ms. Für kurze Geräusche die Dauer auf 1 Schritt reduzieren. |
+| Lauter Ruf | Mindestens −18 dBFS für 400 ms. Bei Fehlalarmen z. B. −12 dBFS oder 6 Schritte einstellen. Mit Stimmfilter müssen in mindestens der Hälfte der Messschritte ein Grundton und zwei passende Obertöne auftreten. Auch Musik kann auslösen. |
+| Sirene | Ab −40 dBFS, zwei Zyklen in acht Sekunden. Die lokale Frequenzanalyse sucht wiederholt wechselnde Töne zwischen 360 und 2000 Hz mit mindestens 180 Hz Abstand. Ein gleichbleibender Warnton löst diesen Melder nicht aus. |
+| Wörter und Sätze | [Whisper](https://www.home-assistant.io/integrations/whisper/) und [Wyoming](https://www.home-assistant.io/integrations/wyoming/) einrichten. Worterkennung aktivieren, Dienst und gesprochene Sprache wählen. Bis zu 20 Begriffe à 60 Zeichen, z. B. **Hilfe, Mama, komm bitte**. Jeder Begriff erhält einen Sensor. **Nachhilfe** löst **Hilfe** nicht aus. |
 
-Die Wortmelder werden nach der ersten erfolgreichen Transkription verfügbar. Jeder Treffer hält den zugehörigen Binärsensor fünf Sekunden aktiv. Wiederholungen verlängern die Zeit. Für eine Benachrichtigung unter **Automationen** den Wechsel des gewünschten Sensors auf **Ein** als Auslöser wählen und eine Benachrichtigung an das eigene Mobilgerät hinzufügen. Die Erkennung kann Treffer verpassen und Fehlalarme auslösen.
+Der **Audiopegel** lässt sich auf der Geräteseite aktivieren. dBFS bezeichnet den digitalen Pegel, 0 ist Vollaussteuerung. Ein Dauerschritt entspricht 100 ms. Die Sprachwahl für die Erkennung ist unabhängig von der Oberfläche.
 
-### Prüfung der Audiofunktionen
+Die Analyse verarbeitet Ton im RAM. Nur die aktive Worterkennung sendet Tonabschnitte mit kurzem Vorlauf von höchstens sieben Sekunden Gesamtlänge an den gewählten Wyoming-Dienst. Während einer laufenden Anfrage können weitere Abschnitte entfallen. Die Integration speichert keine Audiodateien oder vollständigen Transkripte. Suchbegriffe sind in den Einstellungen und Entitätsnamen sichtbar. Wortmelder werden nach der ersten erfolgreichen Transkription verfügbar. Die Erkennung kann Treffer verpassen oder Fehlalarme auslösen.
 
-Mit Python im Repository **python -B -m unittest discover -s tests -v** ausführen. Die Tests verwenden künstliche PCM-Signale und vorgegebene Texte. Für einen Praxistest den Pegel bei Ruhe und beim Rufen vergleichen, kurz klatschen, länger rufen und anschließend ein Suchwort und ein ähnlich klingendes anderes Wort sprechen. Die Ergebnisse im Verlauf prüfen. Die Live-Verbindung zu RTSP und Whisper ist noch offen.
+**Funktionsprüfung:** Den Pegel bei Raumruhe prüfen. Kurz klatschen, einmal länger laut rufen und ein Suchwort sowie ein ähnlich klingendes anderes Wort sprechen. Für die Sirene einen leisen Testton mit wechselnder Tonhöhe verwenden. Die Sensoren anschließend im Verlauf vergleichen.
+
+### Audio setup
+
+Select **Settings → Devices & services → Reolink Direct → Configure**. Enable audio analysis and select each detector separately. The camera substream needs RTSP audio over TCP. For a standalone Argus, choose another Home Assistant camera with RTSP audio in the same room as the alternative source. Detection then uses that microphone. The optional voice filter looks for harmonics in at least half the loud frames. Music can also trigger it. Siren detection looks for repeated pitch changes. Only keyword detection sends clips (up to seven seconds) to the selected Wyoming STT service. Select the spoken language and enter up to 20 comma-separated keywords or phrases. Each sensor stays on for five seconds after its most recent match. Disabling analysis stops the stream and retains the settings.
 
 ## Automatische Personenzählung pro Kamera (0.2.4)
 

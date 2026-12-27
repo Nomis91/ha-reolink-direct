@@ -17,8 +17,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
 
     entities = []
     for monitor in coordinator.monitors.values():
-        entities.append(Alert(monitor, "noise", None))
-        entities.append(Alert(monitor, "call", None))
+        for key in monitor.alerts:
+            entities.append(Alert(monitor, key, None))
         for word in monitor.words:
             alert = Alert(monitor, "word_" + word, None)
             alert._attr_translation_key = "keyword"

@@ -6,6 +6,7 @@ from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.components import webhook
 from homeassistant.helpers.selector import (
+    EntitySelector, EntitySelectorConfig,
     SelectSelector, SelectSelectorConfig, SelectSelectorMode,
     TextSelector, TextSelectorConfig, TextSelectorType,
 )
@@ -87,6 +88,7 @@ class AudioOptions(config_entries.OptionsFlow):
     """Configure sound and speech independently for each camera."""
 
     async def async_step_init(self, user_input=None):
+        from homeassistant.components.camera import CameraEntityFeature
         from homeassistant.helpers import entity_registry as er
 
         options = self.config_entry.options
@@ -97,25 +99,55 @@ class AudioOptions(config_entries.OptionsFlow):
         }
         errors = {}
         if user_input is not None:
-            if not user_input["listen"]:
-                return self.async_create_entry(title="", data={"listen": False})
+            source = user_input.get("audio_source")
+            state = self.hass.states.get(source) if source else None
             words = list(dict.fromkeys(
                 term.strip().casefold() for term in user_input.get("words", "").split(",")
                 if term.strip()
             ))
-            if words and user_input.get("engine") not in engines:
+            settings = {**user_input, "words": words}
+            if not user_input["listen"]:
+                return self.async_create_entry(title="", data=settings)
+            if not any(user_input[key] for key in ("noise", "call", "siren", "speech")):
+                errors["base"] = "choose_detector"
+            elif user_input["speech"] and not words:
+                errors["base"] = "invalid_words"
+            elif user_input["speech"] and user_input.get("engine") not in engines:
                 errors["base"] = "missing_engine"
             elif len(words) > 20 or any(len(word) > 60 or not any(c.isalnum() for c in word) for word in words):
                 errors["base"] = "invalid_words"
-            elif not self.config_entry.runtime_data.host.rtsp_enabled:
+            elif source and (
+                not state or not state.attributes.get("supported_features", 0) & CameraEntityFeature.STREAM
+                or len(self.config_entry.runtime_data.host.channels) != 1
+            ):
+                errors["base"] = "invalid_source"
+            elif not source and not self.config_entry.runtime_data.host.rtsp_enabled:
                 errors["base"] = "no_rtsp"
             else:
-                return self.async_create_entry(title="", data={**user_input, "words": words})
+                return self.async_create_entry(title="", data=settings)
 
         fields = {
             vol.Required("listen", default=options.get("listen", False)): bool,
+            vol.Optional("audio_source"): EntitySelector(EntitySelectorConfig(domain="camera")),
+            vol.Required("noise", default=options.get("noise", True)): bool,
+            vol.Required("noise_rise", default=options.get("noise_rise", 10)): vol.All(
+                vol.Coerce(int), vol.Range(min=3, max=35)
+            ),
+            vol.Required("noise_duration", default=options.get("noise_duration", 2)): vol.All(
+                vol.Coerce(int), vol.Range(min=1, max=30)
+            ),
+            vol.Required("call", default=options.get("call", True)): bool,
+            vol.Required("voice_filter", default=options.get("voice_filter", "listen" not in options)): bool,
             vol.Required("threshold", default=options.get("threshold", -18)): vol.All(vol.Coerce(int), vol.Range(min=-60, max=-1)),
             vol.Required("duration", default=options.get("duration", 4)): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
+            vol.Required("siren", default=options.get("siren", False)): bool,
+            vol.Required("siren_level", default=options.get("siren_level", -40)): vol.All(
+                vol.Coerce(int), vol.Range(min=-70, max=-5)
+            ),
+            vol.Required("siren_cycles", default=options.get("siren_cycles", 2)): vol.All(
+                vol.Coerce(int), vol.Range(min=1, max=5)
+            ),
+            vol.Required("speech", default=options.get("speech", bool(options.get("words")))): bool,
             vol.Optional("words", default=", ".join(options.get("words", []))): str,
             vol.Required("language", default=options.get("language", "de")): SelectSelector(
                 SelectSelectorConfig(options=["de", "en", "fr", "it", "es"], translation_key="speech_language", mode=SelectSelectorMode.DROPDOWN)
@@ -124,4 +156,6 @@ class AudioOptions(config_entries.OptionsFlow):
         if engines:
             field = vol.Optional("engine", default=options["engine"]) if options.get("engine") in engines else vol.Optional("engine")
             fields[field] = vol.In(engines)
-        return self.async_show_form(step_id="init", data_schema=vol.Schema(fields), errors=errors)
+        defaults = user_input if user_input is not None else {"audio_source": options.get("audio_source")}
+        schema = self.add_suggested_values_to_schema(vol.Schema(fields), {k: v for k, v in defaults.items() if v is not None})
+        return self.async_show_form(step_id="init", data_schema=schema, errors=errors)
