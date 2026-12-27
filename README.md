@@ -11,7 +11,7 @@ Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Mark
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.10.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
+**0.11.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
 
 **Deutsch** – Unter **Reolink Direct** öffnet sich die Kameraauswahl mit den Tabs **Kamera**, **Erkennung**, **Streams**, **Audio** und **Räume einmessen**. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
 
@@ -88,6 +88,15 @@ Die Installation über ein benutzerdefiniertes Repository ist noch ungeprüft. [
 **Allgemein → Was sollen die Tabs anzeigen?** Wähle **Themen** (Standard) für eine Kamera mit Themen-Tabs oder **Kameras** für ein Thema mit einem Tab pro Kamera bzw. Kanal. Über **Zurück zu den Einstellungen** kehrst du zur bisherigen Auswahl zurück. Beim Wechsel der Kamera fragt das Panel vor dem Verwerfen offener Änderungen nach. Das Profil speichert die Ansicht lokal in diesem Browser, bei gesperrtem Browserspeicher gilt sie für die Sitzung.
 
 **General → What should the tabs show?** Choose **Topics** (default) to select a camera and browse its topics, or **Cameras** to select a topic and switch between channels. **Back to settings** returns to the current camera and topic. The preference is stored per Home Assistant profile in this browser, or for this session if storage is blocked.
+
+**Allgemein → Start und Reihenfolge** · Lege fest, mit welcher Kamera und welchem Thema sich das Panel öffnet. Standardmäßig setzt es den Einrichtungsassistenten fort und zeigt bei abgeschlossener Einrichtung den Tab Kamera. Eine nicht mehr geladene Startkamera wird durch den ersten Listeneintrag ersetzt. Die Sortierung nach Name oder Modell gilt sofort für Auswahlfeld, Tabs und Übersicht.
+
+In der **Kameraübersicht** siehst du die geladenen Kameras und Kanäle, Modell, gespeicherten Assistentenschritt und eingemessene Räume mit Zonenanzahl. **Abgeschlossen** bezieht sich auf den Assistenten. Über **Öffnen** wechselst du zur Kamera. Die Übersicht verwendet die beim Öffnen geladenen Daten und die in diesem Panel gespeicherten Änderungen. Für Änderungen aus einer anderen Sitzung das Panel neu laden.
+
+**Systeminformationen** zeigt die Versionen von Reolink Direct und Home Assistant sowie die Sprache des Panels. **Ansicht zurücksetzen** stellt die Themen-Tabs und die Standardauswahl für dein Profil in diesem Browser wieder her. Kameraeinstellungen, offene Eingaben, Raumdaten und Einrichtungsfortschritt bleiben erhalten.
+
+**General → Startup and order** · Choose the camera and topic for the next panel visit. The default resumes setup or shows Camera when setup is complete. If the selected camera is missing, the first available camera opens. Sort by name or model to immediately reorder tabs, the camera picker and the overview. **Camera overview** shows loaded channels, model, saved setup progress and calibrated rooms with zone counts. Reload for updates from other sessions. **System information** shows both versions and the panel language. **Reset view** resets this profile’s local display preferences and keeps camera settings, drafts, saved rooms and setup progress.
+
 
 Nach der Anmeldung als Administrator **Reolink Direct** öffnen und oben die Kamera und gegebenenfalls den Kanal auswählen. Die Auswahl gilt für alle Bereiche.
 

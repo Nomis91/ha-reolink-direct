@@ -8,6 +8,7 @@ import voluptuous as vol
 from homeassistant.components import panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.helpers.storage import Store
+from homeassistant.loader import async_get_integration
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
@@ -138,7 +139,9 @@ async def room_command(hass, connection, msg):
             cameras[scanner.room.key] = (entry, channel, scanner)
     action = msg["action"]
     if action == "list":
+        integration = await async_get_integration(hass, DOMAIN)
         connection.send_result(msg["id"], {
+            "version": integration.version,
             "classes": CLASSES, "profiles": profiles(),
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
                          "guide": e.data.get("setup_steps", {}).get(str(ch), "device"),
@@ -240,5 +243,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=0100", require_admin=True,
+        module_url=url + "?v=0110", require_admin=True,
     )
