@@ -1,5 +1,7 @@
 """Local standalone Reolink cameras."""
+import asyncio
 import logging
+from time import monotonic
 from datetime import timedelta
 
 from homeassistant.components import webhook
@@ -26,10 +28,43 @@ class CameraCoordinator(DataUpdateCoordinator):
                          update_interval=timedelta(minutes=5))
         self.host = host
 
+        self.direct_events = False
+        self.last_alarm = {}
+        self.last_request = None
+        self.expiry = None
+
+    def receive_alarm(self, channel):
+        """Only report fresh alarm data, never a subscription acknowledgement."""
+        if not self.host.motion_detected(channel) and not any(
+            self.host.ai_detected(kind, channel) for kind in self.host.ai_supported_types(channel)
+        ):
+            self.last_alarm.pop(channel, None)
+        else:
+            self.last_alarm[channel] = monotonic()
+        self.async_set_updated_data(self.host)
+        if self.expiry:
+            self.expiry.cancel()
+        self.expiry = self.hass.loop.call_later(30, self.async_set_updated_data, self.host)
+
+    async def request_events(self):
+        """Request native Baichuan events on the existing local connection."""
+        if self.last_request is not None and monotonic() - self.last_request < 15:
+            return
+        self.last_request = monotonic()
+        try:
+            async with asyncio.timeout(10):
+                await self.host.baichuan.send(cmd_id=31, ch_id=251, retry=1)
+        except (ReolinkError, OSError, TimeoutError) as err:
+            _LOGGER.warning("Direct event request failed (%s)", type(err).__name__)
+
     async def _async_update_data(self):
         try:
             await self.host.get_states(wake=False)
-            await self.host.baichuan.check_subscribe_events()
+            if self.direct_events:
+                if any(not self.host.sleeping(ch) for ch in self.host.channels):
+                    await self.request_events()
+            else:
+                await self.host.baichuan.check_subscribe_events()
         except CredentialsInvalidError as err:
             raise ConfigEntryAuthFailed from err
         except (ReolinkError, OSError, TimeoutError) as err:
@@ -63,10 +98,19 @@ async def async_setup_entry(hass, entry):
 
     try:
         await host.get_host_data()
+        coordinator.direct_events = host.is_battery and not host.baichuan.supported(None, "bc_webhook")
         webhook.async_register(hass, DOMAIN, entry.title, hook, receive, local_only=True)
         entry.async_on_unload(lambda: webhook.async_unregister(hass, hook))
         host.baichuan.register_callback(entry.entry_id, lambda: coordinator.async_set_updated_data(host))
-        await host.baichuan.subscribe_events(webhook.async_generate_url(hass, hook, prefer_external=False))
+        if coordinator.direct_events:
+            for channel in host.channels:
+                host.baichuan.register_callback(
+                    entry.entry_id, lambda ch=channel: coordinator.receive_alarm(ch),
+                    cmd_id=33, channel=channel,
+                )
+            await coordinator.request_events()
+        else:
+            await host.baichuan.subscribe_events(webhook.async_generate_url(hass, hook, prefer_external=False))
         await coordinator.async_config_entry_first_refresh()
         from .audio import Monitor
         coordinator.monitors = {}
@@ -94,6 +138,8 @@ async def reload_audio(hass, entry):
 async def async_unload_entry(hass, entry):
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
+    if entry.runtime_data.expiry:
+        entry.runtime_data.expiry.cancel()
     host = entry.runtime_data.host
     host.baichuan.unregister_callback(entry.entry_id)
     try:

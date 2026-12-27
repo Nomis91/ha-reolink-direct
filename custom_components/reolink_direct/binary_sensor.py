@@ -1,4 +1,5 @@
 """Events from the camera."""
+from time import monotonic
 from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
 from . import CameraEntity
 
@@ -31,10 +32,16 @@ class Detection(CameraEntity, BinarySensorEntity):
 
     @property
     def available(self):
-        # Battery models without webhook support cannot deliver motion or AI events.
-        return super().available and (
-            not self.host.is_battery or self.host.baichuan.supported(None, "bc_webhook")
-        )
+        if self.coordinator.direct_events:
+            received = self.coordinator.last_alarm.get(self.channel)
+            if received is None or monotonic() - received >= 30:
+                return False
+        return super().available
+
+    async def async_update(self):
+        if self.coordinator.direct_events:
+            await self.coordinator.request_events()
+        await super().async_update()
 
     @property
     def is_on(self):
