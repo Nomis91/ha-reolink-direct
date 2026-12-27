@@ -1,6 +1,12 @@
 // Configuration stays within its own shadow root so calibration can keep its draft.
 const labels = {
   de: {
+    motion:"Bewegungssensor",
+    lights:"Beleuchtung und Status",
+    autoCheck:"Automatische Bildprüfung",
+    aiSensitivity:"KI-Empfindlichkeit",
+    mainStream:"Hauptstream",
+    subStream:"Nebenstream",
     camera:"Kamera", audio:"Audio", empty:"Die Kamera meldet keine einstellbaren Werte.",
     hardware:"Bewegung und Licht", detection:"Personen und KI", streams:"Videostreams",
     loading:"Einstellungen werden geladen …", loadFailed:"Einstellungen konnten nicht geladen werden.",
@@ -21,6 +27,12 @@ const labels = {
     speechHint:"Die gesprochene Sprache ist unabhängig von der Sprache der Oberfläche."
   },
   en: {
+    motion:"Motion sensor",
+    lights:"Lighting and status",
+    autoCheck:"Automatic image checks",
+    aiSensitivity:"AI sensitivity",
+    mainStream:"Main stream",
+    subStream:"Substream",
     camera:"Camera", audio:"Audio", empty:"The camera reported no adjustable controls.",
     hardware:"Motion and lighting", detection:"People and AI", streams:"Video streams",
     loading:"Loading settings …", loadFailed:"Could not load settings.",
@@ -41,6 +53,19 @@ const labels = {
     speechHint:"The spoken language is independent of the interface language."
   }
 };
+
+// Group by stable capability keys, independent of HA language or entity renames.
+function category(domain, key){
+  if(domain==="select"){
+    if(/^(main_|high_)/.test(key))return ["streams","mainStream"];
+    if(/^(sub_|low_)/.test(key))return ["streams","subStream"];
+    return ["streams","streams"];
+  }
+  if(key.endsWith("_interval"))return ["detection","autoCheck"];
+  if(/^(ai_|ki_)/.test(key))return ["detection","aiSensitivity"];
+  if(domain==="switch" && !/^(pir|motion)/.test(key))return ["device","lights"];
+  return ["device","motion"];
+}
 
 const groups = {
   sound:["listen","audio_source"],
@@ -89,8 +114,13 @@ const style = `
   :host{display:block;color:var(--primary-text-color)}
   *{box-sizing:border-box}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px;align-items:start}
-  section,footer{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,14px);padding:16px;min-width:0}
-  h2{margin:0 0 12px;font-size:18px;font-weight:500}
+  details,footer{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,14px);padding:16px;min-width:0}
+  summary{display:flex;align-items:center;gap:12px;min-height:44px;list-style:none;cursor:pointer;font-size:17px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(45deg);margin-right:5px;flex-shrink:0;color:var(--secondary-text-color)}
+  details[open]>summary::after{transform:rotate(225deg);color:var(--primary-color)}
+  details[open]>summary{margin-bottom:8px}
+  summary:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px;border-radius:4px}
   p,small{color:var(--secondary-text-color);line-height:1.55;overflow-wrap:anywhere}
   p{margin:6px 0 14px}
   .control,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -107,7 +137,7 @@ const style = `
   footer{margin-top:14px;position:sticky;bottom:6px;padding:12px;z-index:1}
   [role=status]{flex:1;min-width:140px;overflow-wrap:anywhere}
   [role=alert]{color:var(--error-color);flex-basis:100%}
-  @media(max-width:540px){section{padding:13px}footer{bottom:0;gap:8px}footer button{flex:auto}}
+  @media(max-width:540px){details{padding:13px}footer{bottom:0;gap:8px}footer button{flex:auto}}
 `;
 
 export class CameraSettings {
@@ -117,6 +147,8 @@ export class CameraSettings {
     this.edits=new Map();
     this.request=0;
     this.view="device";
+    this.expanded=new Map();
+    this.cards=new Map();
     this.ui={};
   }
 
@@ -155,7 +187,7 @@ export class CameraSettings {
     if(!this.data)return;
     try{
       if(!this.ui[lang]){
-        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=070",{cache:"no-cache"});
+        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=071",{cache:"no-cache"});
         if(!response.ok)throw Error();
         this.ui[lang]=await response.json();
       }
@@ -174,6 +206,9 @@ export class CameraSettings {
   }
 
   render(){
+    // Capture open flags before replacing translated controls, even before a toggle event.
+    for(const [key,card] of this.cards)this.expanded.set(key,card.open);
+    this.cards.clear();
     this.root.host.lang=this.language;
     this.strings=this.ui[this.language];
     this.controls=new Map();
@@ -210,9 +245,11 @@ export class CameraSettings {
     this.message.textContent=key?this.t(key):"";
   }
 
-  section(title){
-    const card=node("section");
-    card.append(node("h2",this.t(title)));
+  section(title,expanded=true){
+    const card=node("details");
+    card.open=this.expanded.get(title) ?? expanded;
+    card.append(node("summary",this.t(title)));
+    this.cards.set(title,card);
     this.grid.append(card);
     return card;
   }
@@ -227,14 +264,14 @@ export class CameraSettings {
   }
 
   renderCamera(){
-    const cards=new Map();
     this.root.prepend(node("p",this.t("available")));
     for(const item of this.data.controls){
       const domain=item.id.split(".")[0];
       if(domain==="sensor")continue;
-      const group=domain==="select"?"streams":domain==="number"&&/^(ai_|.*interval$)/.test(item.key)?"detection":"hardware";
-      if(!cards.has(group))cards.set(group,this.section(group));
-      const card=cards.get(group), state=this.ha.states[item.id];
+      const [tab,group]=category(domain,item.key);
+      if(tab!==this.view)continue;
+      const card=this.cards.get(group) ?? this.section(group);
+      const state=this.ha.states[item.id];
       const translation=this.strings.entity[domain]?.[item.key]?.name;
       const title=translation ?? state?.attributes.friendly_name ?? item.key;
       const attrs=state?.attributes||{};
@@ -254,7 +291,7 @@ export class CameraSettings {
       };
       if(item.key.endsWith("_interval"))card.append(node("small",this.t("interval")));
     }
-    if(!cards.size)this.grid.append(node("p",this.t("empty")));
+    if(!this.cards.size)this.grid.append(node("p",this.t("empty")));
   }
 
   sync(){
@@ -279,7 +316,12 @@ export class CameraSettings {
 
   async apply(id){
     const {domain,input}=this.controls.get(id);
-    if(this.saving||input.disabled||!input.reportValidity()||!this.edits.has(id))return;
+    if(this.saving||input.disabled||!this.edits.has(id))return;
+    if(!input.checkValidity()){
+      input.closest("details").open=true;
+      input.reportValidity();
+      return;
+    }
     const value=this.edits.get(id);
     const service=domain==="switch"?"turn_"+value:domain==="select"?"select_option":"set_value";
     const data=domain==="switch"?{}:domain==="select"?{option:value}:{value:Number(value)};
@@ -299,7 +341,7 @@ export class CameraSettings {
     this.root.prepend(node("p",config.description));
     this.fields=new Map();
     for(const [section,keys] of Object.entries(groups)){
-      const card=this.section(section);
+      const card=this.section(section,section==="sound" || Boolean(this.audio.listen && this.audio[keys[0]]));
       if(section==="sound" && this.data.shared)card.append(node("p",this.t("shared")));
       for(const key of keys){
         const value=this.audio[key];
@@ -369,7 +411,14 @@ export class CameraSettings {
     if(this.saving || !this.audioDirty)return;
     const audio={...this.audio};
     for(const [key,input] of this.fields){
-      if(!input.reportValidity()){this.feedback("invalid",true);return;}
+      if(!input.checkValidity()){
+        const card=input.closest("details");
+        if(card)card.open=true;
+        this.feedback("invalid",true);
+        input.focus();
+        input.reportValidity();
+        return;
+      }
       if(this.data.limits[key])audio[key]=Number(input.value);
     }
     this.saving=true;

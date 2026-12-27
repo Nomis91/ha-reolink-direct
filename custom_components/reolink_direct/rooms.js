@@ -1,5 +1,10 @@
 // Values sent by the camera service stay stable across language changes.
+const VIEWS = ["device","detection","streams","audio","room"];
 const PANEL_TEXT = {
+  detectionTab: {"de":"Erkennung","en":"Detection"},
+  streamsTab: {"de":"Streams","en":"Streams"},
+  topicNav: {"de":"Kameraeinstellungen","en":"Camera settings"},
+  zonesTitle: {"de":"Zonen","en":"Zones"},
   title: {"de":"Reolink Direct","en":"Reolink Direct"},
   deviceTab: {"de":"Kamera","en":"Camera"},
   audioTab: {"de":"Audio","en":"Audio"},
@@ -250,29 +255,45 @@ class ReolinkRooms extends HTMLElement {
         #cameraBar{padding-block:12px}
         #cameraBar .row{gap:14px}
         #cameraBar label{max-width:460px}
-        #navigation{display:flex;flex-wrap:wrap;gap:4px;padding-block:4px}
+        #navigation{display:flex;max-width:100%;gap:4px;padding-block:4px;overflow-x:auto;scrollbar-width:thin}
+        #navigation button{flex:none;white-space:nowrap;min-height:44px}
         #navigation button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--secondary-text-color);padding:10px 12px}
-        #navigation button[aria-pressed=true]{color:var(--primary-color);border-bottom-color:currentColor;background:var(--secondary-background-color)}
+        #navigation button[aria-selected=true]{font-weight:600;color:var(--primary-color);border-bottom-color:currentColor;background:var(--secondary-background-color)}
         #navigation button:focus-visible{outline:2px solid var(--primary-color)}
         #calibration{display:contents}
+        .roomStack{display:grid;min-width:0;gap:16px}
+        .roomCard{margin:0;min-width:0;padding:16px;border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,14px);background:var(--card-background-color)}
+        .roomCard>summary{display:flex;align-items:center;gap:12px;min-height:44px;list-style:none;color:var(--primary-text-color);font-size:17px;font-weight:500;cursor:pointer}
+        .roomCard>summary::-webkit-details-marker{display:none}
+        .roomCard>summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(45deg);margin-right:5px;color:var(--secondary-text-color);flex:none}
+        .roomCard[open]>summary::after{transform:rotate(225deg);color:var(--primary-color)}
+        .roomCard[open]>summary{margin-bottom:8px}
+        .roomCard>summary:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px;border-radius:4px}
+        @media(max-width:540px){.roomCard{padding:13px}}
         #configHost{min-width:0}
-        @media(max-width:650px){#cameraBar label{flex-basis:100%}#navigation{width:100%}#navigation button{flex:auto;padding-inline:5px}}
+        @media(max-width:650px){
+          #cameraBar label{flex-basis:100%}
+          #navigation{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+          #navigation button{grid-column:span 2;padding:8px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+          #navigation button:nth-child(n+4){grid-column:span 3}
+        }
       </style>
       <header><ha-menu-button></ha-menu-button><span data-label="title"></span><img id="wordmark" width="154" height="54"></header>
       <main>
         <section id="cameraBar" class="wide"><div class="row"><label><span data-label="camera"></span><select id="camera"></select></label>
-        <nav id="navigation">
-          <button id="deviceTab"><span data-label="deviceTab"></span></button>
-          <button id="audioTab"><span data-label="audioTab"></span></button>
-          <button id="roomTab"><span data-label="roomTab"></span></button>
+        <nav id="navigation" role="tablist" data-aria-label="topicNav">
+          <button type="button" role="tab" aria-controls="configHost" id="deviceTab"><span data-label="deviceTab"></span></button>
+          <button type="button" role="tab" aria-controls="configHost" id="detectionTab"><span data-label="detectionTab"></span></button>
+          <button type="button" role="tab" aria-controls="configHost" id="streamsTab"><span data-label="streamsTab"></span></button>
+          <button type="button" role="tab" aria-controls="configHost" id="audioTab"><span data-label="audioTab"></span></button>
+          <button type="button" role="tab" aria-controls="calibration" id="roomTab"><span data-label="roomTab"></span></button>
         </nav></div></section>
-        <div id="configHost" class="wide" hidden></div>
-        <div id="calibration">
+        <div id="configHost" class="wide" role="tabpanel" hidden></div>
+        <div id="calibration" role="tabpanel" aria-labelledby="roomTab">
         <section class="wide"><div class="row">
         <button id="auto" class="primary"><span data-label="auto"></span></button><button id="load"><span data-label="load"></span></button><button id="scan"><span data-label="scan"></span></button></div>
         <p id="status" role="status"><span data-label="loading"></span></p></section>
-        <section class="wide">
-          <h2><span data-label="optics"></span></h2>
+        <details class="roomCard wide" open><summary><span data-label="optics"></span></summary>
           <div class="row"><label><span data-label="preset"></span><select id="profile"></select></label>
             <label><span data-label="height"></span><input id="height" type="number" step="0.01" min="0.1" max="30" data-placeholder="heightHelp"></label>
             <label><span data-label="tilt"></span><input id="tilt" type="number" min="0" max="90" step="0.1" data-placeholder="tiltHelp"></label>
@@ -301,29 +322,38 @@ class ReolinkRooms extends HTMLElement {
               <li><span data-label="ptzTip"></span></li>
             </ol>
           </details>
-        </section>
-        <section><h2><span data-label="floor"></span></h2>
-          <div id="empty"><span data-label="empty"></span></div>
-          <canvas id="photo" hidden></canvas>
-          <p id="hint"></p>
-          <div class="row" id="corners" hidden></div>
-          <div class="row"><button id="undo"><span data-label="undo"></span></button><button id="reset"><span data-label="reset"></span></button><button id="revert"><span data-label="revert"></span></button></div>
-          <p><span data-label="cornersHelp"></span></p>
-          <h2><span data-label="recognition"></span></h2><div id="types"></div>
-        </section>
-        <section><h2><span data-label="plan"></span></h2>
-          <label><span data-label="name"></span><input id="name" maxlength="34"></label>
-          <label><input id="relative" type="checkbox"> <span data-label="relative"></span></label>
-          <p id="unitHint"></p>
-          <div class="row" id="metres"><label><span data-label="width"></span><input id="width" type="number" step="0.01" min="0.25" max="100"></label>
-          <label><span data-label="depth"></span><input id="depth" type="number" step="0.01" min="0.25" max="100"></label></div>
-          <canvas id="plan" width="700" height="480" data-aria-label="planLabel"></canvas>
-          <p><span data-label="zoneHelp"></span></p>
-          <div class="row"><label><span data-label="zone"></span><input id="zone" data-placeholder="zoneExample" maxlength="34"></label>
-          <label><span data-label="radius"></span><span id="unit">m</span>)<input type="number" id="radius" value="0.75" min="0.1" max="100" step="0.05"></label></div>
-          <div id="zones"></div>
-          <div class="row"><button id="save" class="primary"><span data-label="save"></span></button><button id="remove"><span data-label="clear"></span></button></div>
-        </section>
+        </details>
+        <div class="roomStack">
+          <details class="roomCard" open><summary><span data-label="floor"></span></summary>
+            <div id="empty"><span data-label="empty"></span></div>
+            <canvas id="photo" hidden></canvas>
+            <p id="hint"></p>
+            <div class="row" id="corners" hidden></div>
+            <div class="row"><button id="undo"><span data-label="undo"></span></button><button id="reset"><span data-label="reset"></span></button><button id="revert"><span data-label="revert"></span></button></div>
+            <p><span data-label="cornersHelp"></span></p>
+          </details>
+          <details class="roomCard" open><summary><span data-label="recognition"></span></summary>
+            <div id="types"></div>
+          </details>
+        </div>
+        <div class="roomStack">
+          <details class="roomCard" open><summary><span data-label="plan"></span></summary>
+            <label><span data-label="name"></span><input id="name" maxlength="34"></label>
+            <label><input id="relative" type="checkbox"> <span data-label="relative"></span></label>
+            <p id="unitHint"></p>
+            <div class="row" id="metres"><label><span data-label="width"></span><input id="width" type="number" step="0.01" min="0.25" max="100"></label>
+            <label><span data-label="depth"></span><input id="depth" type="number" step="0.01" min="0.25" max="100"></label></div>
+            <canvas id="plan" width="700" height="480" data-aria-label="planLabel"></canvas>
+          </details>
+          <details class="roomCard" open><summary><span data-label="zonesTitle"></span></summary>
+            <p><span data-label="zoneHelp"></span></p>
+            <div class="row"><label><span data-label="zone"></span><input id="zone" data-placeholder="zoneExample" maxlength="34"></label>
+            <label><span data-label="radius"></span><span id="unit">m</span>)<input type="number" id="radius" value="0.75" min="0.1" max="100" step="0.05"></label></div>
+            <div id="zones"></div>
+          </details>
+            <section>
+            <div class="row"><button id="save" class="primary"><span data-label="save"></span></button><button id="remove"><span data-label="clear"></span></button></div>
+            </section>
         </div>
       </main>`;
     this.el = id => root.getElementById(id);
@@ -333,8 +363,10 @@ class ReolinkRooms extends HTMLElement {
     this.updateBrand();
     const el = this.el;
     el("camera").onchange = () => this.choose();
-    for(const view of ["device","audio","room"]){
-      el(view+"Tab").onclick=()=>this.showView(view);
+    for(const view of VIEWS){
+      const tab=el(view+"Tab");
+      tab.onclick=()=>this.showView(view);
+      tab.onkeydown=event=>this.navigate(event,view);
     }
     el("profile").onchange = () => {this.profileEdited=true;this.applyProfile(el("profile").value);this.opticsChanged();};
     for (const id of ["height","tilt","roll","radial","hfov","vfov"]) {
@@ -467,11 +499,11 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=070");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=071");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
-            el("deviceTab").hidden=el("audioTab").hidden=true;
+            for(const view of VIEWS)el(view+"Tab").hidden=view!=="room";
             el("roomTab").title=this.t("viewError");
             const issue=document.createElement("p");
             issue.setAttribute("role","alert");
@@ -564,16 +596,33 @@ class ReolinkRooms extends HTMLElement {
     return [(event.clientX-box.left)/box.width,(event.clientY-box.top)/box.height];
   }
 
+  navigate(event,current){
+    if(!this.settings || this.settings.saving || this.busy)return;
+    const index=VIEWS.indexOf(current);
+    const targets={Home:0,End:VIEWS.length-1,ArrowRight:(index+1)%VIEWS.length,
+      ArrowLeft:(index+VIEWS.length-1)%VIEWS.length};
+    if(!Object.hasOwn(targets,event.key))return;
+    event.preventDefault();
+    const view=VIEWS[targets[event.key]];
+    this.showView(view);
+    this.el(view+"Tab").focus();
+  }
+
   showView(view){
-    if(!this.settings || this.settings.saving)return;
+    if(this.settings?.saving || !VIEWS.includes(view))return;
     const rooms=view==="room";
     this.el("calibration").hidden=!rooms;
     this.el("configHost").hidden=rooms;
-    for(const name of ["device","audio","room"]){
-      this.el(name+"Tab").setAttribute("aria-pressed",String(name===view));
+    for(const name of VIEWS){
+      const tab=this.el(name+"Tab");
+      tab.setAttribute("aria-selected",String(name===view));
+      tab.tabIndex=name===view?0:-1;
     }
     if(rooms)this.paint();
-    else this.settings?.show(view);
+    else {
+      this.el("configHost").setAttribute("aria-labelledby",view+"Tab");
+      this.settings?.show(view);
+    }
   }
 
   choose(){

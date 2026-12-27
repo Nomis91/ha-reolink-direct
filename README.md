@@ -11,11 +11,11 @@ Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Mark
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.7.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
+**0.7.1 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
 
-**Deutsch** – Unter **Reolink Direct** öffnet sich die Kameraauswahl mit den Bereichen **Kamera**, **Audio** und **Räume einmessen**. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
+**Deutsch** – Unter **Reolink Direct** öffnet sich die Kameraauswahl mit den Tabs **Kamera**, **Erkennung**, **Streams**, **Audio** und **Räume einmessen**. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
 
-**English** – Open **Reolink Direct** in the sidebar for camera settings, audio and room calibration. The panel follows your Home Assistant profile language and theme without clearing edits. German includes de-AT and de-CH. The panel automatically falls back to English if the language is missing or unsupported. Speech recognition has its own language setting.
+**English** – Open **Reolink Direct** in the sidebar for the **Camera**, **Detection**, **Streams**, **Audio** and **Room calibration** tabs. The panel follows your Home Assistant profile language and theme without clearing edits. German includes de-AT and de-CH. The panel automatically falls back to English if the language is missing or unsupported. Speech recognition has its own language setting.
 
 Home Assistant verwendet für alle Profile denselben Seitenleisteneintrag und dasselbe allgemeine Markenbild. Für den gemeinsam gespeicherten Grundriss und automatisch erzeugte Entitätsnamen gilt die Systemsprache. Eigene Namen und bestehende Automationen bleiben erhalten.
 
@@ -87,13 +87,17 @@ Die Installation über ein benutzerdefiniertes Repository ist noch ungeprüft. [
 
 Nach der Anmeldung als Administrator **Reolink Direct** öffnen und oben die Kamera und gegebenenfalls den Kanal auswählen. Die Auswahl gilt für alle Bereiche.
 
-- **Kamera** zeigt je nach Modell das Prüfintervall, die KI-Empfindlichkeiten, PIR, Beleuchtung und die vom Gerät angebotenen Streamwerte. Die Änderung der einzelnen Einstellung mit **Übernehmen** bestätigen. Ein Intervall von 0 Sekunden deaktiviert die automatische Bildprüfung.
+Klicke auf eine Rubrik, um sie einzeln zu öffnen oder zu schließen. Der Klappzustand bleibt während der Sitzung im Panel erhalten. Mit den Pfeiltasten wechselst du zwischen den Tabs, mit Pos1 und Ende zum ersten oder letzten Tab. Zum Öffnen oder Schließen einer fokussierten Rubrik drückst du Enter oder die Leertaste. Das Zuklappen ändert weder aktive Funktionen noch gespeicherte Werte.
+
+- **Kamera** enthält je nach Modell Bewegungssensor, Empfindlichkeit, Licht und Status-LED.
+- **Erkennung** enthält das automatische Prüfintervall und unterstützte KI-Empfindlichkeiten. 0 Sekunden deaktiviert die automatische Bildprüfung.
+- **Streams** zeigt die vom Gerät angebotenen Einstellungen für Haupt- und Nebenstream. Änderungen in diesen drei Tabs jeweils mit **Übernehmen** bestätigen.
 - **Audio** enthält Tonquelle, Pegelanzeige, Geräusch-, Ruf-, Sirenen- und Worterkennung. **Audio speichern** gilt für das ausgewählte Gerät und bei mehreren Kanälen für alle seine Kanäle. Der Eintrag wird bei geänderten Audiooptionen kurz neu geladen. Gespeicherte Audiooptionen älterer Versionen werden übernommen.
 - **Räume einmessen** enthält Kamerabild, Optik, Maße, Ecken, Objektklassen, Zonen und Grundriss.
 
 Unter **Einstellungen → Geräte & Dienste** eine Kamera hinzufügen oder über **Neu konfigurieren** die IP-Adresse, Verbindungsart und Anmeldedaten derselben Kamera ändern. Die bisherige UID wird beim Anmelden geprüft. Bestehende Entitäts-IDs und Automationen bleiben erhalten. Die Konfigurationsentitäten können weiterhin in Automationen genutzt werden.
 
-**English** – Open **Reolink Direct** in the sidebar and select a camera. Use **Camera** for detection, lighting and stream controls, **Audio** for the audio source and detectors, and **Room calibration** for geometry and zones. Apply hardware controls individually. Saving changes to audio reloads that device and affects all its channels. Home Assistant's integration page handles adding cameras and updating their network connection or credentials.
+**English** – Open **Reolink Direct** in the sidebar and select a camera. Switch between **Camera**, **Detection**, **Streams**, **Audio** and **Room calibration**. Click each heading to expand or collapse that section. Drafts and expanded sections are retained while switching tabs and languages. Use the arrow keys to navigate tabs and Enter or Space to toggle a section. Apply individual controls separately. Saving audio reloads that device and affects all its channels. Manage sign-in and connection details under **Devices & services**.
 
 ## Einrichtung
 

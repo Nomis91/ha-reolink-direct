@@ -5,6 +5,7 @@ function field(){
   return {children:[],options:[],style:{},dataset:{},add(option){this.options.push(option);},
     replaceChildren(...items){this.children=items;},append(...items){this.children.push(...items);},
     prepend(...items){this.children.unshift(...items);},setAttribute(key,v){this[key]=v;},
+    checkValidity(){return this.reportValidity();},
     reportValidity(){return this.type!=="number" || (this.value!=="" && +this.value>=this.min && +this.value<=this.max);}};
 }
 const context={
@@ -43,12 +44,35 @@ const host={attachShadow(){return {...field(),host:this};}};
 (async()=>{
  const page=new Settings(panel,host);
  await page.load();
- assert.equal(page.controls.size,3);
+ assert.equal(page.controls.size,1);
+ assert.ok(page.controls.has("switch.light"));
+ const hardware=page.cards.get("lights");
+ assert.equal(hardware.open,true);
+ hardware.open=false;
+ page.show("detection");
+ assert.equal(page.controls.size,1);
+ assert.ok(page.controls.has("number.renamed"));
+ page.show("streams");
+ assert.equal(page.controls.size,1);
+ assert.ok(page.controls.has("select.encoder"));
+ page.show("device");
+ assert.equal(page.cards.get("lights").open,false);
  assert.equal(services.length,0);
  for(const [id,value] of [["number.renamed","120"],["switch.light",true],["select.encoder","10"]]){
+   page.show({number:"detection", switch:"device", select:"streams"}[id.split(".")[0]]);
+   assert.equal(page.controls.size,1);
    const {input}=page.controls.get(id);
+   input.closest=()=>page.cards.values().next().value;
    if(input.type==="checkbox")input.checked=value;else input.value=value;
    input.oninput();
+   if(id.startsWith("number.")){
+     page.cards.get("autoCheck").open=false;
+     page.show("audio");
+     page.show("detection");
+     assert.equal(page.cards.get("autoCheck").open,false);
+     assert.equal(String(page.controls.get(id).input.value),value);
+     page.cards.get("autoCheck").open=true;
+   }
    await page.apply(id);
  }
  assert.equal(services[0][2].entity_id,"number.renamed");
@@ -58,6 +82,11 @@ const host={attachShadow(){return {...field(),host:this};}};
  page.show("audio");
  assert.equal(page.fields.size,Object.keys(audio).length);
  assert.equal(page.dirty,false);
+ assert.equal(page.cards.size,5);
+ assert.equal(page.cards.get("sound").open,true);
+ assert.equal(page.cards.get("speech").open,false);
+ page.cards.get("speech").open=true;
+ page.cards.get("sound").open=false;
  const words=page.fields.get("words");
  words.value="Hilfe, Komm bitte";
  words.oninput();
@@ -66,8 +95,25 @@ const host={attachShadow(){return {...field(),host:this};}};
  await page.localize();
  page.show("audio");
  assert.equal(page.fields.get("words").value,words.value);
+ assert.equal(page.cards.get("sound").open,false);
+ assert.equal(page.cards.get("speech").open,true);
+ assert.equal(page.cards.get("speech").children[0].textContent,page.t("speech"));
  assert.equal(page.audio.language,"de");
  assert.equal(writes.length,0);
+ // Invalid values must be revealed before the browser tries to focus a hidden field.
+ const bad=page.fields.get("threshold"),call=page.cards.get("call");
+ const original=bad.value;
+ call.open=false;
+ bad.value=999;
+ bad.oninput();
+ bad.closest=()=>call;
+ let focused=false;
+ bad.focus=()=>{focused=call.open;};
+ await page.saveAudio();
+ assert.equal(focused,true);
+ assert.equal(writes.length,0);
+ bad.value=original;
+ bad.oninput();
  await page.saveAudio();
  assert.equal(writes[0].previous.words,"");
  assert.equal(writes[0].audio.words,words.value);
@@ -83,5 +129,5 @@ const host={attachShadow(){return {...field(),host:this};}};
  delayed[0]({...snapshot,audio:{...audio,words:"A"}});
  await first;
  assert.equal(page.audio.words,"B");
- console.log("Settings: per-entity controls, drafts, localization, audio save and camera race OK");
+ console.log("Settings: topic tabs, independent disclosure, hidden validation, per-entity controls, drafts, localization, audio save and camera race OK");
 })().catch(err=>{console.error(err);process.exitCode=1;});

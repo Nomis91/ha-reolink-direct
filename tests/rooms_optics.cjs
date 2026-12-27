@@ -65,10 +65,23 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  assert.deepEqual(p.points,draft);
  const views=[];
  p.settings={show:view=>views.push(view),key:p.camera.key,dirty:true,load:()=>views.push("reload")};
+ const focused=[];
+ for(const id of ["deviceTab","detectionTab","streamsTab","audioTab","roomTab"]){
+   fields[id].focus=()=>focused.push(id);
+ }
+ fields.deviceTab.onclick();
+ fields.deviceTab.onkeydown({key:"ArrowRight",preventDefault(){}});
+ assert.equal(fields.detectionTab["aria-selected"],"true");
+ assert.equal(fields.deviceTab.tabIndex,-1);
+ assert.equal(fields.detectionTab.tabIndex,0);
+ assert.equal(fields.configHost["aria-labelledby"],"detectionTab");
+ fields.detectionTab.onkeydown({key:"ArrowRight",preventDefault(){}});
+ assert.deepEqual(focused,["detectionTab","streamsTab"]);
  fields.audioTab.onclick();
  assert.equal(fields.calibration.hidden,true);
  assert.equal(fields.configHost.hidden,false);
- fields.roomTab.onclick();
+ fields.audioTab.onkeydown({key:"End",preventDefault(){}});
+ assert.equal(fields.roomTab["aria-selected"],"true");
  assert.equal(fields.calibration.hidden,false);
  assert.deepEqual(p.points,draft);
  context.confirm=()=>false;
@@ -80,7 +93,7 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  fields.camera.value="B";
  fields.camera.onchange();
  assert.equal(p.camera.key,"B");
- assert.deepEqual(views,["audio","reload"]);
+ assert.deepEqual(views,["device","detection","streams","audio","reload"]);
  console.log('Automatic language selection and English fallback OK');
  console.log('Auto, profile detection, tilt, metric calculation, save, camera switch, retained control measurement OK');
 })().catch(err=>{console.error(err);process.exitCode=1;});
