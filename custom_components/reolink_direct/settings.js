@@ -242,6 +242,7 @@ export class CameraSettings {
   async load(){
     const token=++this.request;
     this.data=null;
+    this.panel.updateGuide?.();
     this.message=null;
     this.edits.clear();
     this.audioDirty=false;
@@ -250,6 +251,7 @@ export class CameraSettings {
       const data=await this.panel.api("settings");
       if(token!==this.request)return;
       this.data=data;
+      this.panel.updateGuide?.();
       this.audio={...data.audio};
       this.notice=null;
       await this.localize();
@@ -267,7 +269,7 @@ export class CameraSettings {
     if(!this.data)return;
     try{
       if(!this.ui[lang]){
-        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=080",{cache:"no-cache"});
+        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=090",{cache:"no-cache"});
         if(!response.ok)throw Error();
         this.ui[lang]=await response.json();
       }

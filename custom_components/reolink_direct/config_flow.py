@@ -26,12 +26,13 @@ class DirectFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 self.cameras = await discover(self.hass)
             except (OSError, TimeoutError, ReolinkError):
                 self.cameras = {}
-        entries = {item.entry_id: item for item in self._async_current_entries()}
         errors = {}
+        configured = {entry.unique_id for entry in self._async_current_entries()}
+        available = {uid: f"{ip} ({uid})" for uid, ip in self.cameras.items() if uid not in configured}
         if user_input is not None:
-            uid = user_input.get("camera") or user_input.get("uid", "").strip()
-            uid = uid.upper()
-            address = self.cameras.get(uid) or user_input.get("host", "").strip()
+            camera = user_input.get("camera")
+            uid = (camera or user_input.get("uid", "")).strip().upper()
+            address = self.cameras.get(camera) if camera else user_input.get("host", "").strip()
             try:
                 ip = IPv4Address(address)
                 if not uid or not any(ip in network for network in LAN):
@@ -41,30 +42,48 @@ class DirectFlow(config_entries.ConfigFlow, domain=DOMAIN):
             else:
                 await self.async_set_unique_id(uid)
                 self._abort_if_unique_id_configured()
-                source = entries.get(user_input.get("credentials"))
-                auth = source.data if source else user_input
-                if not auth.get("password"):
-                    errors["base"] = "invalid_auth"
-                else:
-                    data = {"transport": user_input["transport"], "host": str(ip), "uid": uid, "username": auth["username"],
-                            "password": auth["password"], "webhook_id": webhook.async_generate_id()}
-                    error, title = await self._validate_connection(data)
-                    if error:
-                        errors["base"] = error
-                    else:
-                        return self.async_create_entry(title=title, data=data)
+                self.target = {"uid": uid, "host": str(ip)}
+                return await self.async_step_login()
 
         fields = {}
-        if self.cameras:
-            fields[vol.Optional("camera")] = vol.In({uid: f"{ip} ({uid})" for uid, ip in self.cameras.items()})
-        fields.update(self._transport("auto"))
+        if available:
+            fields[vol.Optional("camera")] = vol.In(available)
         fields[vol.Optional("host")] = str
         fields[vol.Optional("uid")] = str
+        return self.async_show_form(
+            step_id="user", data_schema=vol.Schema(fields), errors=errors,
+            description_placeholders={"count": str(len(available))},
+        )
+
+    async def async_step_login(self, user_input=None):
+        """Check the selected device before creating an entry."""
+        entries = {item.entry_id: item for item in self._async_current_entries()}
+        errors = {}
+        if user_input is not None:
+            source = entries.get(user_input.get("credentials"))
+            auth = source.data if source else user_input
+            if not auth.get("password"):
+                errors["base"] = "invalid_auth"
+            else:
+                data = {
+                    **self.target, "transport": user_input["transport"],
+                    "username": auth["username"], "password": auth["password"],
+                    "webhook_id": webhook.async_generate_id(),
+                }
+                error, title = await self._validate_connection(data)
+                if not error:
+                    return self.async_create_entry(title=title, data=data)
+                errors["base"] = error
+
+        fields = self._transport("auto")
         if entries:
             fields[vol.Optional("credentials")] = vol.In({key: value.title for key, value in entries.items()})
         fields[vol.Required("username", default="admin")] = str
         fields[vol.Optional("password")] = TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD))
-        return self.async_show_form(step_id="user", data_schema=vol.Schema(fields), errors=errors)
+        return self.async_show_form(
+            step_id="login", data_schema=vol.Schema(fields), errors=errors,
+            description_placeholders={"address": self.target["host"]},
+        )
 
     @staticmethod
     def _transport(default):

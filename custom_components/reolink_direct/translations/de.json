@@ -3,16 +3,12 @@
   "config": {
     "step": {
       "user": {
-        "title": "Kamera hinzufügen",
-        "description": "Wähle eine gefundene Kamera oder gib die lokale IP-Adresse und die UID ein. Weitere Einstellungen findest du nach dem Hinzufügen in der Seitenleiste unter Reolink Direct.",
+        "title": "1/2 · Kamera auswählen",
+        "description": "Neue Kameras im lokalen Netzwerk: {count}. Wähle eine Kamera aus der Liste oder gib IP-Adresse und UID aus den Geräteinformationen der Reolink-App ein. Wecke eine Akkukamera bei Bedarf über die App auf.",
         "data": {
-          "transport": "Verbindung (TCP für Netzbetrieb, UDP für Akku)",
           "camera": "Gefundene Kamera",
           "host": "Lokale IPv4-Adresse",
-          "uid": "Kamera-UID",
-          "credentials": "Zugangsdaten übernehmen von",
-          "username": "Benutzername",
-          "password": "Passwort"
+          "uid": "Kamera-UID"
         }
       },
       "reconfigure": {
@@ -24,11 +20,21 @@
           "username": "Benutzername",
           "password": "Passwort"
         }
+      },
+      "login": {
+        "title": "2/2 · Verbindung prüfen",
+        "description": "Kamera unter {address}. Lass die Verbindung zunächst auf Automatisch. Verwende die lokale Kameraanmeldung oder übernimm die Zugangsdaten einer eingerichteten Kamera. Öffne anschließend **Reolink Direct** in der Seitenleiste für den Kamera-Assistenten.",
+        "data": {
+          "transport": "Verbindung (TCP für Netzbetrieb, UDP für Akku)",
+          "credentials": "Zugangsdaten übernehmen von",
+          "username": "Benutzername",
+          "password": "Passwort"
+        }
       }
     },
     "error": {
       "invalid_auth": "Anmeldung fehlgeschlagen",
-      "cannot_connect": "Kamera nicht erreichbar",
+      "cannot_connect": "Prüfe IP und UID, wecke die Kamera auf oder versuche UDP bei Akku und TCP bei Netzbetrieb.",
       "invalid_host": "Bitte eine private IPv4-Adresse und UID angeben."
     },
     "abort": {

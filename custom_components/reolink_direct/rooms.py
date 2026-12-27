@@ -114,13 +114,14 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
+    vol.Required("action"): vol.In(["list", "guide", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
     vol.Optional("control"): vol.All(str, vol.Length(min=1, max=48)),
     vol.Optional("desired"): vol.Any(bool, int, str),
     vol.Optional("expected"): vol.Any(None, bool, int, float, str),
     vol.Optional("confirmed", default=False): bool,
     vol.Optional("audio"): settings.AUDIO,
     vol.Optional("previous"): settings.AUDIO,
+    vol.Optional("step"): vol.In(["device", "detection", "streams", "audio", "room", "done"]),
     vol.Optional("key"): str,
     vol.Optional("room"): ROOM,
     vol.Optional("optics"): OPTICS,
@@ -140,6 +141,7 @@ async def room_command(hass, connection, msg):
         connection.send_result(msg["id"], {
             "classes": CLASSES, "profiles": profiles(),
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
+                         "guide": e.data.get("setup_steps", {}).get(str(ch), "device"),
                          "room": sc.room.config, "camera": camera_info(sc.host, ch)} for k, (e, ch, sc) in cameras.items()],
         })
         return
@@ -147,6 +149,14 @@ async def room_command(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Kamera nicht geladen.")
         return
     entry, channel, scanner = cameras[msg["key"]]
+    if action == "guide":
+        if "step" not in msg:
+            connection.send_error(msg["id"], "invalid_step", "Missing setup step")
+            return
+        steps = {**entry.data.get("setup_steps", {}), str(channel): msg["step"]}
+        hass.config_entries.async_update_entry(entry, data={**entry.data, "setup_steps": steps})
+        connection.send_result(msg["id"], msg["step"])
+        return
     if action == "control":
         if not {"control", "desired", "expected"} <= msg.keys():
             connection.send_error(msg["id"], "unsupported_control", "unsupported_control")
@@ -230,5 +240,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=080", require_admin=True,
+        module_url=url + "?v=090", require_admin=True,
     )

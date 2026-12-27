@@ -3,16 +3,12 @@
   "config": {
     "step": {
       "user": {
-        "title": "Local camera",
-        "description": "Select a discovered camera or enter a local IP address and UID. You can reuse credentials from a configured camera. After setup, open Reolink Direct in the sidebar for all other settings.",
+        "title": "1/2 · Choose a camera",
+        "description": "New cameras on your network: {count}. Select a camera or enter its IP address and UID from Device Information in the Reolink app. Wake a battery camera in the app if needed.",
         "data": {
           "camera": "Discovered camera",
-          "transport": "Connection (TCP for mains power, UDP for battery)",
           "host": "Local IPv4 address",
-          "uid": "Camera UID",
-          "credentials": "Copy credentials from",
-          "username": "Username",
-          "password": "Password"
+          "uid": "Camera UID"
         }
       },
       "reconfigure": {
@@ -24,11 +20,21 @@
           "username": "Username",
           "password": "Password"
         }
+      },
+      "login": {
+        "title": "2/2 · Check connection",
+        "description": "Camera at {address}. Start with Automatic. Enter the local camera login or reuse credentials from an existing camera. Then open **Reolink Direct** in the sidebar for the camera wizard.",
+        "data": {
+          "transport": "Connection (TCP for mains power, UDP for battery)",
+          "credentials": "Copy credentials from",
+          "username": "Username",
+          "password": "Password"
+        }
       }
     },
     "error": {
       "invalid_auth": "Authentication failed",
-      "cannot_connect": "Cannot connect or UID mismatch",
+      "cannot_connect": "Check the address and UID, wake the camera or try UDP for battery and TCP for mains power.",
       "invalid_host": "Provide a private IPv4 address and UID."
     },
     "abort": {

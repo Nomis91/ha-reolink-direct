@@ -1,6 +1,24 @@
 // Values sent by the camera service stay stable across language changes.
 const VIEWS = ["device","detection","streams","audio","room"];
 const PANEL_TEXT = {
+  startGuide: {"de": "Einrichtung fortsetzen", "en": "Resume setup"},
+  pauseGuide: {"de": "Später", "en": "Later"},
+  restartGuide: {"de": "Assistent starten", "en": "Start wizard"},
+  finishGuide: {"de": "Abschließen", "en": "Finish"},
+  nextGuide: {"de": "Weiter", "en": "Next"},
+  backGuide: {"de": "Zurück", "en": "Back"},
+  guideDone: {"de": "Einrichtung abgeschlossen. Wähle oben eine weitere Kamera oder starte den Assistenten erneut.", "en": "Setup complete. Choose another camera above or restart the wizard."},
+  guidePending: {"de": "Speichere oder verwirf zuerst die offenen Änderungen im jeweiligen Tab.", "en": "Save or discard pending changes in the relevant tab first."},
+  guideError: {"de": "Fortschritt konnte nicht gespeichert werden. Versuche es erneut.", "en": "Could not save your progress. Try again."},
+  guideBattery: {"de": "Prüfe den PIR-Sensor. Häufige Bildabfragen belasten den Akku. Behalte die Vorgaben bei, wenn du unsicher bist.", "en": "Check the PIR sensor. Frequent image checks use more battery. Keep the current values if unsure."},
+  guideDevice: {"de": "Prüfe Modell und Bildmodus. Änderungen an der Kamera gelten auch in der Reolink-App. Du kannst jeden Schritt unverändert übernehmen.", "en": "Check the model and image mode. Camera changes also apply in the Reolink app. You can leave each step unchanged."},
+  guideAI: {"de": "Prüfe die Empfindlichkeit für Personen. Erhöhe die Verzögerung, wenn kurze Bewegungen häufig Fehlalarme auslösen.", "en": "Check person sensitivity. Increase the delay if brief movements cause false alarms."},
+  guideLocal: {"de": "Prüfe das Intervall für die lokale Personenerkennung. Kürzere Abstände liefern schneller Ergebnisse und erhöhen die Last.", "en": "Check the local person detection interval. Shorter intervals give faster results and increase load."},
+  guideVideo: {"de": "Prüfe Bildrate und Bitrate. Für eine flüssige Vorschau bei schwachem WLAN kannst du die Bitrate des Nebenstreams senken.", "en": "Check frame rate and bit rate. Lower the substream bit rate for a smoother preview on weak Wi-Fi."},
+  guideSound: {"de": "Optional: Wähle die Tonquelle und aktiviere nur die gewünschten Erkennungen. Speichere Änderungen unten im Audio-Tab.", "en": "Optional: Choose a sound source and enable the detections you want. Save changes at the bottom of the Audio tab."},
+  guideSource: {"de": "Für die optionale Audioanalyse brauchst du eine Tonquelle mit RTSP. Wähle bei Bedarf eine Kamera im gleichen Raum und speichere die Auswahl.", "en": "Optional audio analysis needs an RTSP audio source. If needed, choose a camera in the same room and save your selection."},
+  guideMapped: {"de": "Der Raum ist eingemessen. Prüfe die Zonen, falls sich die Kameraposition geändert hat.", "en": "Room calibrated. Check the zones if the camera has moved."},
+  guideRoom: {"de": "Optional: Lade ein Bild, prüfe das Objektiv und trage Höhe und Neigung ein. Kontrolliere die vier Bodenpunkte vor dem Speichern. Ohne Grundriss kannst du direkt abschließen.", "en": "Optional: Load a frame, check the lens and enter height and tilt. Check the four floor points before saving. Finish now if you do not need a floor plan."},
   detectionTab: {"de":"Erkennung","en":"Detection"},
   streamsTab: {"de":"Streams","en":"Streams"},
   topicNav: {"de":"Kameraeinstellungen","en":"Camera settings"},
@@ -277,10 +295,27 @@ class ReolinkRooms extends HTMLElement {
           #navigation button{grid-column:span 2;padding:8px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
           #navigation button:nth-child(n+4){grid-column:span 3}
         }
+        #guide{border-inline-start:3px solid var(--primary-color);padding:4px 14px;margin:12px 0}
+        #guide h2{margin:0;font-size:16px}
+        #guide progress{width:100%;height:6px;accent-color:var(--primary-color)}
+        #guide p{margin:6px 0 12px;max-width:76ch}
+        #guideFeedback{color:var(--error-color)}
+        #guideNext{margin-inline-start:auto;background:var(--primary-color);color:var(--text-primary-color,#fff)}
       </style>
       <header><ha-menu-button></ha-menu-button><span data-label="title"></span><img id="wordmark" width="154" height="54"></header>
       <main>
         <section id="cameraBar" class="wide"><div class="row"><label><span data-label="camera"></span><select id="camera"></select></label>
+          <button type="button" id="guideToggle" aria-controls="guide" hidden></button></div>
+          <div id="guide" hidden>
+            <h2 id="guideTitle" aria-live="polite"></h2>
+            <progress id="guideProgress" max="5" aria-labelledby="guideTitle"></progress>
+            <p id="guideHint"></p>
+            <div class="row">
+              <button type="button" id="guideBack" data-label="backGuide"></button>
+              <span role="alert" id="guideFeedback"></span>
+              <button type="button" id="guideNext"></button>
+            </div>
+          </div><div class="row">
         <nav id="navigation" role="tablist" data-aria-label="topicNav">
           <button type="button" role="tab" aria-controls="configHost" id="deviceTab"><span data-label="deviceTab"></span></button>
           <button type="button" role="tab" aria-controls="configHost" id="detectionTab"><span data-label="detectionTab"></span></button>
@@ -362,6 +397,15 @@ class ReolinkRooms extends HTMLElement {
     this.localize();
     this.updateBrand();
     const el = this.el;
+    el("guideToggle").onclick=()=>{
+      if(this.guideBusy || this.busy || this.settings?.saving)return;
+      this.guiding=!this.guiding;
+      const step=this.camera.guide;
+      if(this.guiding)this.showView(VIEWS.includes(step)?step:"device");
+      this.updateGuide();
+    };
+    el("guideBack").onclick=()=>this.advanceGuide(-1);
+    el("guideNext").onclick=()=>this.advanceGuide(1);
     el("camera").onchange = () => this.choose();
     for(const view of VIEWS){
       const tab=el(view+"Tab");
@@ -499,7 +543,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=080");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=090");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -513,7 +557,7 @@ class ReolinkRooms extends HTMLElement {
           }
         }
         this.choose();
-        this.showView(this.settings?"device":"room");
+        if(!this.settings || !this.currentView)this.showView(this.settings?"device":"room");
       }
       else this.status(()=>this.t("noCamera"));
     });
@@ -552,6 +596,7 @@ class ReolinkRooms extends HTMLElement {
 
   localize(){
     this.lang=this.language;
+    this.updateGuide();
     const root=this.shadowRoot;
     root.querySelectorAll("[data-label]").forEach(node=>node.textContent=this.t(node.dataset.label));
     for(const attr of ["aria-label","placeholder"]){
@@ -608,8 +653,69 @@ class ReolinkRooms extends HTMLElement {
     this.el(view+"Tab").focus();
   }
 
+  updateGuide(){
+    const el=this.el;
+    const cam=this.camera;
+    if(!cam || !this.settings || !this.currentView)return;
+    const open=!!this.guiding;
+    el("guide").hidden=!open;
+    el("guideToggle").textContent=this.t(open?"pauseGuide":cam.guide==="done"?"restartGuide":"startGuide");
+    el("guideToggle").setAttribute("aria-expanded",String(open));
+    if(!open)return;
+    const i=VIEWS.indexOf(this.currentView);
+    const data=this.settings.data;
+    const has=key=>data?.controls?.some(item=>item.key===key);
+    const tips={
+      device:has("pir")?"guideBattery":"guideDevice",
+      detection:has("ai_people") || has("ai_person")?"guideAI":"guideLocal",
+      streams:"guideVideo",
+      audio:data?.rtsp?"guideSound":"guideSource",
+      room:cam.room?"guideMapped":"guideRoom"
+    };
+    el("guideTitle").textContent=[cam.camera.model,(i+1)+" / "+VIEWS.length,this.t(this.currentView+"Tab")].filter(Boolean).join(" · ");
+    el("guideProgress").value=i+1;
+    el("guideHint").textContent=this.t(tips[this.currentView]);
+    el("guideBack").disabled=i===0 || this.guideBusy;
+    el("guideNext").textContent=this.t(i===VIEWS.length-1?"finishGuide":"nextGuide");
+    el("guideNext").disabled=!!this.guideBusy;
+    el("guideToggle").disabled=!!this.guideBusy;
+  }
+
+  async advanceGuide(delta){
+    if(this.guideBusy || this.busy || this.settings.saving || !this.guiding)return;
+    const i=VIEWS.indexOf(this.currentView);
+    const step=VIEWS[i+delta] || "done";
+    if(delta<0 && i===0)return;
+    if(step==="done" && (this.settings.dirty || this.edited)){
+      this.el("guideFeedback").textContent=this.t("guidePending");
+      return;
+    }
+    const cam=this.camera;
+    this.guideBusy=true;
+    this.updateGuide();
+    try{
+      await this.api("guide",{step});
+      cam.guide=step;
+      this.guiding=step!=="done";
+      if(this.guiding)this.showView(step);
+      else {
+        this.status(()=>this.t("guideDone"));
+        this.el("guideToggle").focus();
+      }
+    }catch{
+      this.el("guideFeedback").textContent=this.t("guideError");
+    }finally{
+      this.guideBusy=false;
+      this.updateGuide();
+    }
+  }
+
   showView(view){
     if(this.settings?.saving || !VIEWS.includes(view))return;
+    if(this.guideBusy && view!==this.camera.guide)return;
+    this.currentView=view;
+    this.el("guideFeedback").textContent="";
+    this.updateGuide();
     const rooms=view==="room";
     this.el("calibration").hidden=!rooms;
     this.el("configHost").hidden=rooms;
@@ -618,7 +724,7 @@ class ReolinkRooms extends HTMLElement {
       tab.setAttribute("aria-selected",String(name===view));
       tab.tabIndex=name===view?0:-1;
     }
-    if(rooms)this.paint();
+    if(rooms){if(this.points)this.paint();}
     else {
       this.el("configHost").setAttribute("aria-labelledby",view+"Tab");
       this.settings?.show(view);
@@ -628,15 +734,20 @@ class ReolinkRooms extends HTMLElement {
   choose(){
     const el=this.el;
     if(this.camera && this.camera.key!==el("camera").value){
-      if(this.settings?.saving || ((this.edited || this.settings?.dirty) && !confirm(this.t("discardConfirm")))){
+      if(this.guideBusy || this.settings?.saving || ((this.edited || this.settings?.dirty) && !confirm(this.t("discardConfirm")))){
         el("camera").value=this.camera.key;
         return;
       }
     }
+    const previousKey=this.camera?.key;
     this.camera=this.cameras.find(c=>c.key===el("camera").value);
     if(this.settings && this.settings.key!==this.camera.key){
       this.settings.key=this.camera.key;
       this.settings.load();
+    }
+    if(this.settings && previousKey!==this.camera.key){
+      el("guideToggle").hidden=false;
+      this.guiding=VIEWS.includes(this.camera.guide);
     }
     const room=structuredClone(this.camera.room);
     this.profiles=this.catalog;
@@ -673,6 +784,8 @@ class ReolinkRooms extends HTMLElement {
     }
     this.status(()=>room?this.t("restored"):this.t("fresh"));
     this.paint();
+    if(this.guiding && previousKey!==this.camera.key)this.showView(this.camera.guide);
+    this.updateGuide();
   }
 
   async usePhoto(data){
