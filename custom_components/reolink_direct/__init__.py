@@ -13,7 +13,7 @@ from reolink_aio.enums import ConnectionEnum
 from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
 
 DOMAIN = "reolink_direct"
-PLATFORMS = ["camera", "binary_sensor", "sensor", "switch", "number", "select"]
+PLATFORMS = ["button", "camera", "binary_sensor", "sensor", "switch", "number", "select"]
 _LOGGER = logging.getLogger(__name__)
 
 

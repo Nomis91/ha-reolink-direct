@@ -1,0 +1,69 @@
+"""On-device COCO person detection for cameras without event delivery."""
+from hashlib import sha256
+from io import BytesIO
+from pathlib import Path
+from urllib.request import urlopen
+
+MODEL_URL = "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/object_detection_yolox/object_detection_yolox_2022nov.onnx"
+DIGEST = "c5c2d13e59ae883e6af3b45daea64af4833a4951c92d116ec270d9ddbe998063"
+
+
+def load_model(directory):
+    """Run on a worker. Only model weights, never camera data, cross the network."""
+    import onnxruntime as ort
+
+    path = Path(directory) / "yolox-2022nov.onnx"
+    if not path.exists():
+        with urlopen(MODEL_URL, timeout=45) as response:
+            data = response.read(35858003)
+        if sha256(data).hexdigest() != DIGEST:
+            raise ValueError("Unexpected YOLOX model checksum")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        temp = path.with_suffix(".tmp")
+        temp.write_bytes(data)
+        temp.replace(path)
+    elif sha256(path.read_bytes()).hexdigest() != DIGEST:
+        raise ValueError("Invalid cached YOLOX model checksum")
+    settings = ort.SessionOptions()
+    settings.intra_op_num_threads = 2
+    settings.inter_op_num_threads = 1
+    return ort.InferenceSession(str(path), settings, providers=["CPUExecutionProvider"])
+
+
+def count_people(model, jpeg):
+    """Decode OpenCV Zoo YOLOX outputs and suppress overlapping person boxes."""
+    import numpy as np
+    from PIL import Image
+
+    with Image.open(BytesIO(jpeg)) as image:
+        ratio = 640 / max(image.size)
+        size = tuple(max(1, int(n * ratio)) for n in image.size)
+        resized = image.convert("RGB").resize(size, Image.Resampling.BILINEAR)
+    canvas = np.full((640, 640, 3), 114, dtype=np.float32)
+    canvas[:size[1], :size[0]] = np.asarray(resized)
+    tensor = np.ascontiguousarray(canvas.transpose(2, 0, 1)[None])
+    outputs = model.run(None, {model.get_inputs()[0].name: tensor})[0][0]
+    scores = outputs[:, 4] * outputs[:, 5]
+    candidates = []
+    offset = 0
+    for stride in (8, 16, 32):
+        side = 640 // stride
+        for index in np.flatnonzero(scores[offset:offset + side * side] >= 0.35):
+            row = outputs[offset + index]
+            x = (index % side + row[0]) * stride
+            y = (index // side + row[1]) * stride
+            if not (0 <= x < size[0] and 0 <= y < size[1]):
+                continue
+            w, h = np.exp(row[2:4]) * stride
+            candidates.append((scores[offset + index], x-w/2, y-h/2, x+w/2, y+h/2))
+        offset += side * side
+    kept = []
+    for _, left, top, right, bottom in sorted(candidates, reverse=True):
+        area = (right-left) * (bottom-top)
+        for a, b, c, d in kept:
+            overlap = max(0, min(right, c)-max(left, a)) * max(0, min(bottom, d)-max(top, b))
+            if overlap > 0.45 * (area + (c-a)*(d-b) - overlap):
+                break
+        else:
+            kept.append((left, top, right, bottom))
+    return len(kept)

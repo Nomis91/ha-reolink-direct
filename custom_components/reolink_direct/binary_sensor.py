@@ -2,12 +2,18 @@
 from time import monotonic
 from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
 from . import CameraEntity
+from .vision_entity import VisionResult
 
 LABELS = {"people": "Person", "vehicle": "Fahrzeug", "dog_cat": "Tier", "face": "Gesicht"}
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
+    if coordinator.direct_events:
+        async_add_entities(
+            Presence(coordinator, channel, "local_person", "Person im Bild")
+            for channel in coordinator.host.channels
+        )
     from .audio import Alert
 
     entities = []
@@ -49,3 +55,12 @@ class Detection(CameraEntity, BinarySensorEntity):
             return self.host.motion_detected(self.channel)
         return self.host.ai_detected(self.kind, self.channel)
 
+
+
+
+class Presence(VisionResult, BinarySensorEntity):
+    _attr_device_class = BinarySensorDeviceClass.OCCUPANCY
+
+    @property
+    def is_on(self):
+        return None if self.count is None else self.count > 0

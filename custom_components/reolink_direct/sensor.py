@@ -2,12 +2,18 @@
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import PERCENTAGE
 from . import CameraEntity
+from .vision_entity import VisionResult
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     from .audio import Level
 
     coordinator = entry.runtime_data
+    if coordinator.direct_events:
+        async_add_entities(
+            PeopleCount(coordinator, channel, "people_count", "Personen im Bild")
+            for channel in coordinator.host.channels
+        )
     async_add_entities(
         Level(monitor, channel, "audio_level", "Audiopegel")
         for channel, monitor in coordinator.monitors.items()
@@ -26,3 +32,10 @@ class Battery(CameraEntity, SensorEntity):
     @property
     def native_value(self):
         return self.host.battery_percentage(self.channel)
+
+
+
+class PeopleCount(VisionResult, SensorEntity):
+    @property
+    def native_value(self):
+        return self.count

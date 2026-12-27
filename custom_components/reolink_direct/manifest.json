@@ -16,7 +16,8 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/Nomis91/ha-reolink-direct/issues",
   "requirements": [
+    "onnxruntime>=1.24.4",
     "reolink-aio>=0.23.4"
   ],
-  "version": "0.2.1"
+  "version": "0.2.2"
 }
