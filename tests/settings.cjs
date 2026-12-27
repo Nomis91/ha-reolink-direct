@@ -21,20 +21,26 @@ const limits={noise_rise:[10,3,35],noise_duration:[2,1,30],threshold:[-18,-60,-1
 const audio={listen:false,noise:true,call:true,siren:false,voice_filter:true,speech:false,
   audio_source:"",language:"de",words:"",engine:"",...Object.fromEntries(Object.entries(limits).map(([k,v])=>[k,v[0]]))};
 const snapshot={
-  controls:[{id:"number.renamed",key:"people_interval"},{id:"switch.light",key:"power_led"},
-    {id:"select.encoder",key:"main_frame_rate"}],
+  controls:[
+    {key:"people_interval",type:"number",min:0,max:86400,step:10,value:60},
+    {key:"power_led",type:"switch",value:false},
+    {key:"main_frame_rate",type:"select",value:"15",options:["10","15"]}
+  ],
   limits,audio,sources:{"camera.other":"Alternative camera"},engines:{},rtsp:false,shared:false
 };
-const writes=[],services=[];
+const writes=[],changes=[];
 const panel={
   language:"de",
-  ha:{states:{
-    "number.renamed":{state:"60",attributes:{min:0,max:86400,step:10}},
-    "switch.light":{state:"off",attributes:{}},
-    "select.encoder":{state:"15",attributes:{options:["10","15"]}}
-  },callService:async(...args)=>services.push(args)},
+  ha:{},
   api:async(action,body)=>{
     if(action==="settings")return structuredClone(snapshot);
+    if(action==="control"){
+      changes.push(body);
+      const item=snapshot.controls.find(c=>c.key===body.control);
+      assert.equal(item.value,body.expected);
+      item.value=body.desired;
+      return structuredClone(snapshot.controls);
+    }
     assert.equal(action,"save_audio");
     writes.push(body);
     return {...body.audio};
@@ -43,46 +49,73 @@ const panel={
 const host={attachShadow(){return {...field(),host:this};}};
 (async()=>{
  const page=new Settings(panel,host);
+ assert.ok(!code.includes("callService("));
+ assert.ok(!code.includes("this.ha.states["));
+ assert.ok(!code.includes("config/entity_registry/update"));
  await page.load();
  assert.equal(page.controls.size,1);
- assert.ok(page.controls.has("switch.light"));
- const hardware=page.cards.get("lights");
- assert.equal(hardware.open,true);
- hardware.open=false;
+ assert.ok(page.controls.has("power_led"));
+ const card=page.cards.values().next().value;
+ assert.equal(card.open,true);
+ card.open=false;
  page.show("detection");
  assert.equal(page.controls.size,1);
- assert.ok(page.controls.has("number.renamed"));
+ assert.ok(page.controls.has("people_interval"));
  page.show("streams");
  assert.equal(page.controls.size,1);
- assert.ok(page.controls.has("select.encoder"));
+ assert.ok(page.controls.has("main_frame_rate"));
  page.show("device");
- assert.equal(page.cards.get("lights").open,false);
- assert.equal(services.length,0);
- for(const [id,value] of [["number.renamed","120"],["switch.light",true],["select.encoder","10"]]){
-   page.show({number:"detection", switch:"device", select:"streams"}[id.split(".")[0]]);
-   assert.equal(page.controls.size,1);
+ assert.equal(page.cards.values().next().value.open,false);
+ assert.equal(changes.length,0);
+ for(const [tab,id,value] of [["detection","people_interval","120"],["device","power_led",true],["streams","main_frame_rate","10"]]){
+   page.show(tab);
    const {input}=page.controls.get(id);
-   input.closest=()=>page.cards.values().next().value;
    if(input.type==="checkbox")input.checked=value;else input.value=value;
    input.oninput();
-   if(id.startsWith("number.")){
+   if(tab==="detection"){
      page.cards.get("autoCheck").open=false;
      page.show("audio");
-     page.show("detection");
+     page.show(tab);
      assert.equal(page.cards.get("autoCheck").open,false);
      assert.equal(String(page.controls.get(id).input.value),value);
      page.cards.get("autoCheck").open=true;
    }
    await page.apply(id);
  }
- assert.equal(services[0][2].entity_id,"number.renamed");
- assert.equal(services[0][2].value,120);
- assert.equal(services[1][1],"turn_on");
- assert.equal(services[2][2].option,"10");
+ assert.equal(changes[0].control,"people_interval");
+ assert.equal(changes[0].desired,120);
+ assert.equal(changes[0].expected,60);
+ assert.equal(changes[1].desired,true);
+ assert.equal(changes[2].desired,"10");
+ assert.equal(changes.length,3);
+ assert.ok(changes.every(change=>!("entity_id" in change)));
+ snapshot.controls.push(
+   {key:"guard_here",type:"button",value:null,confirm:true},
+   {key:"firmware",type:"info",value:"v1.0.0"},
+   {key:"delay_people",type:"number",value:0,min:0,max:8,step:1,unit:"s"},
+   {key:"baby",type:"number",value:5,min:1,max:5,step:1},
+   {key:"record_audio",type:"switch",value:false,confirm:true}
+ );
+ await page.load();
+ page.show("device");
+ assert.ok(page.controls.has("guard_here"));
+ assert.equal(page.controls.get("firmware").input,undefined);
+ let consent=0;
+ context.confirm=()=>{consent++;return false;};
+ await page.apply("guard_here");
+ assert.equal(consent,1);
+ assert.equal(changes.length,3);
+ page.show("detection");
+ assert.equal(String(page.controls.get("delay_people").input.value),"0");
+ assert.equal(+page.controls.get("baby").input.max,5);
+ assert.equal(page.controls.has("guard_here"),false);
+ assert.ok(!page.title("delay_people").includes("delay_"));
  page.show("audio");
+ assert.ok(page.controls.has("record_audio"));
+ assert.equal(page.controls.has("baby"),false);
  assert.equal(page.fields.size,Object.keys(audio).length);
  assert.equal(page.dirty,false);
- assert.equal(page.cards.size,5);
+ assert.equal(page.cards.size,6);
  assert.equal(page.cards.get("sound").open,true);
  assert.equal(page.cards.get("speech").open,false);
  page.cards.get("speech").open=true;
@@ -129,5 +162,5 @@ const host={attachShadow(){return {...field(),host:this};}};
  delayed[0]({...snapshot,audio:{...audio,words:"A"}});
  await first;
  assert.equal(page.audio.words,"B");
- console.log("Settings: topic tabs, independent disclosure, hidden validation, per-entity controls, drafts, localization, audio save and camera race OK");
+ console.log("Settings: topic tabs, independent disclosure, hidden validation, direct per-camera settings, drafts, localization, audio save and camera race OK");
 })().catch(err=>{console.error(err);process.exitCode=1;});

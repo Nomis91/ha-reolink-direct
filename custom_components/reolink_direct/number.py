@@ -96,24 +96,24 @@ class Interval(CameraEntity, RestoreNumber):
     _attr_native_max_value = 86400
     _attr_native_step = 10
     _attr_mode = NumberMode.BOX
-    _attr_native_value = 0
+    @property
+    def native_value(self):
+        return self.coordinator.scanners[self.channel].interval
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        if str(self.channel) in self.coordinator.config_entry.options.get("scan_intervals", {}):
+            return
         previous = await self.async_get_last_number_data()
         if previous is not None and previous.native_value is not None:
-            self._attr_native_value = int(previous.native_value)
-        self.coordinator.scanners[self.channel].configure(self._attr_native_value)
+            self.coordinator.scanners[self.channel].configure(int(previous.native_value))
 
     async def async_set_native_value(self, value):
         if not 0 <= value <= 86400 or value % 10:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="invalid_interval",
             )
-        self._attr_native_value = int(value)
-        self.coordinator.scanners[self.channel].configure(self._attr_native_value)
-        self.async_write_ha_state()
+        from .camera_controls import Catalog
 
-    async def async_will_remove_from_hass(self):
-        self.coordinator.scanners[self.channel].configure(0)
-        await super().async_will_remove_from_hass()
+        await Catalog(self.coordinator, self.channel).configure_interval(int(value))
+        self.async_write_ha_state()

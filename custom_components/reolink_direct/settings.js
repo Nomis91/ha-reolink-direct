@@ -1,4 +1,4 @@
-// Configuration stays within its own shadow root so calibration can keep its draft.
+// Per-camera controls in their own shadow root; calibration drafts stay untouched.
 const labels = {
   de: {
     motion:"Bewegungssensor",
@@ -55,17 +55,97 @@ const labels = {
 };
 
 // Group by stable capability keys, independent of HA language or entity renames.
-function category(domain, key){
-  if(domain==="select"){
-    if(/^(main_|high_)/.test(key))return ["streams","mainStream"];
-    if(/^(sub_|low_)/.test(key))return ["streams","subStream"];
-    return ["streams","streams"];
+// Keys identify capabilities reported for a channel. Neither names nor HA entity IDs are used for writes.
+const topics = {
+  movement:["device","movement","pir sensitivity"],
+  lights:["device","lights","ir_lights power_led spotlight brightness_light"],
+  picture:["device","picture","mode night_threshold flicker image_brightness image_contrast image_saturation image_sharpness image_hue"],
+  lens:["device","lens","autofocus zoom focus"],
+  ptz:["device","ptz","tracking tracking_disappear_time tracking_stop_time guard guard_time guard_here calibrate"],
+  record:["device","record","recording post_record"],
+  alerts:["device","alerts","email ftp push siren_event"],
+  maintain:["device","maintain","model firmware update_available sync_time reboot"],
+  private:["device","private","privacy"],
+  interval:["detection","autoCheck","people_interval motion"],
+  detection:["detection","aiSensitivity","baby"],
+  mic:["audio","mic","record_audio volume"]
+};
+function cameraGroup(key){
+  if(key.startsWith("ai_"))return ["detection","aiSensitivity"];
+  if(key.startsWith("delay_"))return ["detection","delay"];
+  if(key.startsWith("main_"))return ["streams","mainStream"];
+  if(key.startsWith("sub_"))return ["streams","subStream"];
+  for(const [tab,section,keys] of Object.values(topics)){
+    if(keys.split(" ").includes(key))return [tab,section];
   }
-  if(key.endsWith("_interval"))return ["detection","autoCheck"];
-  if(/^(ai_|ki_)/.test(key))return ["detection","aiSensitivity"];
-  if(domain==="switch" && !/^(pir|motion)/.test(key))return ["device","lights"];
-  return ["device","motion"];
+  return ["device","hardware"];
 }
+
+const nativeLabels={
+  movement:["Passiv-Infrarot (PIR)","Passive infrared (PIR)"],
+  hardware:["Geräteeinstellungen","Device settings"],
+  streams:["Videostreams","Video streams"],
+  detection:["Erkennung","Detection"],
+  aiSensitivity:["KI und Erkennungsarten","AI and detection types"],
+  save_action:["Übernehmen","Apply"],
+  empty:["Hier meldet diese Kamera keine weiteren Einstellungen.","This camera reports no settings for this tab."],
+  pending:["Noch nicht übernommen","Pending changes"],
+  applied:["Änderung bestätigt","Change confirmed"],
+  invalid:["Eingabe prüfen","Check the value"],
+  interval:["0 s deaktiviert die Bildprüfung. 10-Sekunden-Schritte. Häufiges Prüfen verkürzt die Akkulaufzeit.","0 s disables checks. Use 10-second steps. Frequent checks reduce battery life."],
+  picture:["Bild und Nachtsicht","Image and night vision"],
+  lens:["Fokus und Zoom","Focus and zoom"],ptz:["Tracking und Startposition","Tracking and home position"],
+  record:["Aufzeichnung","Recording"],alerts:["Ereignisaktionen","Event actions"],
+  maintain:["Geräteinformationen und Wartung","Device information and maintenance"],
+  private:["Privatsphäre","Privacy"],mic:["Kameramikrofon und Lautsprecher","Camera microphone and speaker"],
+  delay:["KI-Verzögerungen","AI detection delays"],
+  pir:["PIR-Bewegungssensor","PIR motion sensor"],sensitivity:["PIR-Empfindlichkeit","PIR sensitivity"],
+  motion:["Bewegungsempfindlichkeit","Motion sensitivity"],baby:["Babyschrei-Empfindlichkeit","Baby crying sensitivity"],
+  ir_lights:["Infrarotlicht bei Nacht","Infrared lights at night"],power_led:["Status-LED","Status LED"],
+  spotlight:["Scheinwerfer","Spotlight"],brightness_light:["Helligkeit des Scheinwerfers","Spotlight brightness"],
+  mode:["Tag-Nacht-Modus","Day/night mode"],flicker:["Anti-Flimmern","Anti-flicker"],
+  night_threshold:["Schwelle für Tag-Nacht-Umschaltung","Day/night switching threshold"],
+  image_brightness:["Bildhelligkeit","Brightness"],image_contrast:["Bildkontrast","Contrast"],
+  image_saturation:["Farbsättigung","Saturation"],image_sharpness:["Bildschärfe","Sharpness"],image_hue:["Farbton","Hue"],
+  autofocus:["Autofokus","Autofocus"],focus:["Manueller Fokus","Manual focus"],zoom:["Optischer Zoom","Optical zoom"],
+  tracking:["Automatisches Tracking","Automatic tracking"],
+  tracking_disappear_time:["Rückkehr nach Verschwinden","Return after target disappears"],
+  tracking_stop_time:["Rückkehr bei Stillstand","Return when target stops"],
+  guard:["Automatisch zur Startposition","Return to home position automatically"],
+  guard_time:["Rückkehrzeit zur Startposition","Home position return time"],
+  guard_here:["Aktuelle Position als Startposition setzen","Set current position as home"],
+  calibrate:["PTZ kalibrieren","Calibrate PTZ"],privacy:["Privatsphäre-Modus","Privacy mode"],
+  recording:["Aufzeichnung bei Ereignis","Event recording"],post_record:["Nachaufzeichnungszeit","Post-recording duration"],
+  record_audio:["Audio aufnehmen","Record audio"],email:["E-Mail bei Ereignis","Email on event"],
+  ftp:["FTP-Upload","FTP upload"],push:["Push-Benachrichtigungen","Push notifications"],
+  siren_event:["Sirene bei Ereignis","Siren on event"],volume:["Lautstärke","Volume"],
+  model:["Modell","Model"],firmware:["Installierte Firmware","Installed firmware"],update_available:["Verfügbare Firmware","Available firmware"],
+  sync_time:["Uhrzeit mit NTP synchronisieren","Sync time with NTP"],reboot:["Neu starten","Restart camera"],
+  people_interval:["Intervall der lokalen Personenprüfung","Local person scan interval"],
+  main_bit_rate:["Bitrate Hauptstream","Main stream bit rate"],sub_bit_rate:["Bitrate Nebenstream","Substream bit rate"],
+  main_frame_rate:["Bildrate Hauptstream","Main stream frame rate"],sub_frame_rate:["Bildrate Nebenstream","Substream frame rate"],
+  people:["Person","Person"],vehicle:["Fahrzeug","Vehicle"],dog_cat:["Haustier","Pet"],animal:["Tier","Animal"],
+  non_motor:["Zweirad","Non-motor vehicle"],face:["Gesicht","Face"],package:["Paket","Package"],
+  aiTitle:["Empfindlichkeit","Sensitivity"],delayTitle:["Verzögerung","Delay"],
+  perform:["Ausführen","Run"],done:["Befehl gesendet","Command sent"],
+  direct:["Diese Werte stammen direkt von der gewählten Kamera. Nur gemeldete Funktionen werden angezeigt.",
+          "Settings come directly from the selected camera. Only reported features are shown."],
+  ask:["Für diese Kamera wirklich ausführen?","Apply to this camera?"],
+  permission:["Die Kamera hat den Zugriff verweigert.","The camera denied access."],
+  unsupported_control:["Die Kamera bietet diese Einstellung aktuell nicht an oder der Wert ist ungültig.","This setting is unavailable or the value is invalid."],
+  control_conflict:["Der Wert hat sich geändert. Einstellungen erneut laden.","The value changed. Reload the settings."],
+  control_failed:["Die Kamera konnte den Befehl nicht ausführen.","The camera could not process the request."],
+  not_confirmed:["Änderung nicht bestätigt. Bitte vor einem neuen Versuch den Stand erneut laden.","Change unconfirmed. Reload the settings before trying again."],
+  confirm_control:["Bitte den Befehl bestätigen.","Confirm the command."],
+  guardWarning:["Die bisherige Startposition wird überschrieben.","This replaces the previous home position."],
+  ptzWarning:["Die Kamera bewegt sich. Die Einmessung danach prüfen.","The camera will move. Check the room calibration afterwards."],
+  rebootWarning:["Bild und Erkennung werden vorübergehend unterbrochen.","Video and detection will be interrupted temporarily."],
+  privacyWarning:["Der Zugriff auf das Kamerabild kann unterbrochen werden.","The camera feed may become unavailable."],
+  levelValue:["Aktueller Pegel","Current level"],
+  Auto:["Automatisch","Automatic"],Color:["Farbe","Color"],"Black&White":["Schwarz-Weiß","Black and white"],
+  Off:["Aus","Off"],Other:["Sonstige","Other"],"50HZ":["50 Hz","50 Hz"],"60HZ":["60 Hz","60 Hz"]
+};
+
 
 const groups = {
   sound:["listen","audio_source"],
@@ -152,10 +232,10 @@ export class CameraSettings {
     this.ui={};
   }
 
-  get ha(){return this.panel.ha;}
   get language(){return this.panel.language;}
   get dirty(){return this.edits.size>0 || this.audioDirty;}
   t(key){
+    if(Object.hasOwn(nativeLabels,key))return nativeLabels[key][this.language==="de"?0:1];
     return labels[this.language][key] ?? this.ui[this.language]?.options.error[key] ?? labels.en[key] ?? key;
   }
 
@@ -187,7 +267,7 @@ export class CameraSettings {
     if(!this.data)return;
     try{
       if(!this.ui[lang]){
-        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=071",{cache:"no-cache"});
+        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=080",{cache:"no-cache"});
         if(!response.ok)throw Error();
         this.ui[lang]=await response.json();
       }
@@ -263,35 +343,56 @@ export class CameraSettings {
     return row;
   }
 
+  title(key){
+    const match=/^(ai|delay)_(.+)$/.exec(key);
+    if(match)return this.t(match[1]+"Title")+" · "+this.t(match[2]);
+    return this.t(key);
+  }
+
   renderCamera(){
-    this.root.prepend(node("p",this.t("available")));
+    const model=this.data.controls.find(item=>item.key==="model")?.value;
+    this.root.prepend(node("p",(model?model+" · ":"")+this.t("direct")));
+    this.deviceControls();
+    if(!this.controls.size)this.grid.append(node("p",this.t("empty")));
+  }
+
+  deviceControls(){
     for(const item of this.data.controls){
-      const domain=item.id.split(".")[0];
-      if(domain==="sensor")continue;
-      const [tab,group]=category(domain,item.key);
+      const [tab,group]=cameraGroup(item.key);
       if(tab!==this.view)continue;
       const card=this.cards.get(group) ?? this.section(group);
-      const state=this.ha.states[item.id];
-      const translation=this.strings.entity[domain]?.[item.key]?.name;
-      const title=translation ?? state?.attributes.friendly_name ?? item.key;
-      const attrs=state?.attributes||{};
-      const current=this.edits.get(item.id) ?? state?.state;
-      let input;
-      if(domain==="switch")input=toggle(current==="on");
-      else if(domain==="select")input=choices(Object.fromEntries((attrs.options||[]).map(k=>[k,k])),current);
-      else input=numeric(Number.isFinite(Number(current))?current:"",attrs.min,attrs.max,attrs.step||1);
-      const row=this.row(card,title+(attrs.unit_of_measurement?" ("+attrs.unit_of_measurement+")":""),input);
-      const apply=button(this.t("apply"),()=>this.apply(item.id));
-      row.append(apply);
-      this.controls.set(item.id,{input,apply,domain});
-      input.oninput=()=>{
-        this.edits.set(item.id,input.type==="checkbox"?(input.checked?"on":"off"):input.value);
-        this.feedback("pending");
-        this.sync();
-      };
+      const title=this.title(item.key)+(item.unit?" ("+item.unit+")":"");
+      if(item.type==="info"){
+        this.row(card,title,node("output",String(item.value)));
+        this.controls.set(item.key,{item});
+        continue;
+      }
+      const draft=this.edits.get(item.key);
+      const value=draft?.value ?? item.value;
+      let input,apply;
+      if(item.type==="button"){
+        input=button(this.t("perform"),()=>this.apply(item.key));
+        this.row(card,title,input);
+      }else{
+        if(item.type==="switch")input=toggle(value);
+        else if(item.type==="select"){
+          input=choices(Object.fromEntries(item.options.map(k=>[k,nativeLabels[k]?this.t(k):k])),value);
+        }else input=numeric(value,item.min,item.max,item.step);
+        const row=this.row(card,title,input);
+        apply=button(this.t("save_action"),()=>this.apply(item.key));
+        row.append(apply);
+        input.oninput=()=>{
+          const next=input.type==="checkbox"?input.checked:input.value;
+          if(String(next)===String(item.value))this.edits.delete(item.key);
+          else this.edits.set(item.key,{value:next,previous:draft?.previous ?? item.value});
+          this.feedback(this.dirty?"pending":null);
+          this.sync();
+        };
+      }
+      if(apply)apply.setAttribute("aria-label",this.t("apply")+": "+title);
+      this.controls.set(item.key,{input,apply,item});
       if(item.key.endsWith("_interval"))card.append(node("small",this.t("interval")));
     }
-    if(!this.cards.size)this.grid.append(node("p",this.t("empty")));
   }
 
   sync(){
@@ -299,45 +400,57 @@ export class CameraSettings {
     this.grid.inert=!!this.saving;
     if(this.view==="audio"){
       this.save.disabled=this.revert.disabled=!!this.saving || !this.audioDirty;
-      return;
     }
-    for(const [id,{input,apply,domain}] of this.controls){
-      const state=this.ha.states[id];
-      const offline=!state || state.state==="unavailable" || state.state==="unknown";
-      if(!this.edits.has(id) && state){
-        if(domain==="switch")input.checked=state.state==="on";
-        else if(input.value!==state.state)input.value=offline?"":state.state;
-      }
-      input.disabled=offline||!!this.saving;
-      apply.disabled=input.disabled||!this.edits.has(id);
-      apply.textContent=this.t(offline?"offline":"apply");
+    for(const [key,{apply}] of this.controls){
+      if(apply)apply.disabled=!!this.saving||!this.edits.has(key);
     }
   }
 
-  async apply(id){
-    const {domain,input}=this.controls.get(id);
-    if(this.saving||input.disabled||!this.edits.has(id))return;
-    if(!input.checkValidity()){
+  async apply(key){
+    const control=this.controls.get(key);
+    if(this.saving||!control?.input)return;
+    const {item,input}=control;
+    const action=item.type==="button";
+    const draft=this.edits.get(key);
+    if(!action && !draft)return;
+    if(!action && !input.checkValidity()){
       input.closest("details").open=true;
       input.reportValidity();
       return;
     }
-    const value=this.edits.get(id);
-    const service=domain==="switch"?"turn_"+value:domain==="select"?"select_option":"set_value";
-    const data=domain==="switch"?{}:domain==="select"?{option:value}:{value:Number(value)};
+    const value=action?true:item.type==="number"?Number(draft.value):draft.value;
+    let confirmed=false;
+    if(item.confirm){
+      const warning={guard_here:"guardWarning",calibrate:"ptzWarning",reboot:"rebootWarning",privacy:"privacyWarning"}[key];
+      const name=this.panel.camera?.name || "";
+      confirmed=confirm([name,this.title(key),warning?this.t(warning):"",this.t("ask")].filter(Boolean).join("\n"));
+      if(!confirmed)return;
+    }
     this.saving=true;
     this.sync();
+    const token=this.request;
     try{
-      await this.ha.callService(domain,service,{...data,entity_id:id});
-      this.edits.delete(id);
-      this.feedback("applied");
-    }catch(error){this.feedback("failed",true);}
-    finally{this.saving=false;this.sync();}
+      const updated=await this.panel.api("control",{control:key,desired:value,
+        expected:action?null:draft.previous,confirmed});
+      if(token!==this.request)return;
+      this.data.controls=updated;
+      const supported=new Set(updated.map(entry=>entry.key));
+      for(const field of this.edits.keys()){
+        if(!supported.has(field))this.edits.delete(field);
+      }
+      this.edits.delete(key);
+      this.notice=action?"done":"applied";
+      this.render();
+    }catch(error){
+      if(token!==this.request)return;
+      const code=error?.code;
+      this.feedback(Object.hasOwn(nativeLabels,code)?code:"control_failed",true);
+    }finally{this.saving=false;this.sync();}
   }
 
   renderAudio(){
     const config=this.strings.options.step.init;
-    const active=this.data.controls.find(item=>item.key==="audio_level");
+    this.deviceControls();
     this.root.prepend(node("p",config.description));
     this.fields=new Map();
     for(const [section,keys] of Object.entries(groups)){
@@ -374,11 +487,8 @@ export class CameraSettings {
       }
       if(section==="sound"){
         if(!this.data.rtsp && !this.data.shared)card.append(node("p",this.t("noSource")));
-        if(active){
-          const level=toggle(active.enabled);
-          this.row(card,this.t("level"),level);
-          level.onchange=()=>this.setLevel(active,level);
-          card.append(node("small",this.t("levelHint")));
+        if(Number.isFinite(this.data.level)){
+          card.append(node("p",this.t("levelValue")+": "+this.data.level+" dBFS"));
         }
       }
       if(section==="speech"){
@@ -386,25 +496,6 @@ export class CameraSettings {
         card.append(node("small",this.t("speechHint")));
       }
     }
-  }
-
-  async setLevel(item,input){
-    if(this.saving){
-      input.checked=item.enabled;
-      return;
-    }
-    const requested=input.checked;
-    this.saving=true;
-    this.sync();
-    try{
-      await this.ha.callWS({type:"config/entity_registry/update",entity_id:item.id,
-        disabled_by:requested?null:"user"});
-      item.enabled=requested;
-      this.feedback("applied");
-    }catch(error){
-      input.checked=item.enabled;
-      this.feedback("failed",true);
-    }finally{this.saving=false;this.sync();}
   }
 
   async saveAudio(){

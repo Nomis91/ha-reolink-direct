@@ -4,7 +4,7 @@ import voluptuous as vol
 from homeassistant.components.camera import CameraEntityFeature
 from homeassistant.helpers import entity_registry as er
 
-from . import DOMAIN
+from . import camera_controls
 
 FLAGS = {
     "listen": False,
@@ -48,22 +48,6 @@ def current_audio(options):
     return values
 
 
-def controls(hass, entry, channel):
-    """Resolve renamed entities only within this integration, entry and channel."""
-    registry = er.async_get(hass)
-    prefix = f"{entry.unique_id}_{channel}_"
-    result = []
-    for item in er.async_entries_for_config_entry(registry, entry.entry_id):
-        if item.platform != DOMAIN or not item.unique_id.startswith(prefix):
-            continue
-        key = item.unique_id[len(prefix):].lower()
-        if item.domain == "sensor" and key == "audio_level":
-            result.append({"id": item.entity_id, "key": key, "enabled": item.disabled_by is None})
-        elif item.domain in ("switch", "number", "select") and item.disabled_by is None:
-            result.append({"id": item.entity_id, "key": key})
-    return result
-
-
 def sources(hass, entry):
     registry = er.async_get(hass)
     engines = {
@@ -81,8 +65,10 @@ def sources(hass, entry):
 
 def snapshot(hass, entry, channel):
     cameras, engines = sources(hass, entry)
+    monitor = entry.runtime_data.monitors.get(channel)
     return {
-        "controls": controls(hass, entry, channel),
+        "controls": camera_controls.describe(entry.runtime_data, channel),
+        "level": monitor.level if monitor else None,
         "audio": current_audio(entry.options),
         "limits": LIMITS,
         "languages": LANGUAGES,

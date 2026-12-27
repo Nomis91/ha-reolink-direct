@@ -12,7 +12,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
-from . import settings
+from . import camera_controls, settings
 from .calibration import suggest
 from .optics import PROFILES, camera_info, profiles, profile, correct, fit_rectangle
 from .floor import CLASSES, transform, project, draw_plan
@@ -114,7 +114,11 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio"]),
+    vol.Required("action"): vol.In(["list", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
+    vol.Optional("control"): vol.All(str, vol.Length(min=1, max=48)),
+    vol.Optional("desired"): vol.Any(bool, int, str),
+    vol.Optional("expected"): vol.Any(None, bool, int, float, str),
+    vol.Optional("confirmed", default=False): bool,
     vol.Optional("audio"): settings.AUDIO,
     vol.Optional("previous"): settings.AUDIO,
     vol.Optional("key"): str,
@@ -143,6 +147,20 @@ async def room_command(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Kamera nicht geladen.")
         return
     entry, channel, scanner = cameras[msg["key"]]
+    if action == "control":
+        if not {"control", "desired", "expected"} <= msg.keys():
+            connection.send_error(msg["id"], "unsupported_control", "unsupported_control")
+            return
+        try:
+            controls = await camera_controls.change(
+                entry.runtime_data, channel, msg["control"], msg["desired"],
+                msg["expected"], msg["confirmed"],
+            )
+        except camera_controls.ControlError as exc:
+            connection.send_error(msg["id"], str(exc), str(exc))
+            return
+        connection.send_result(msg["id"], controls)
+        return
     if action == "settings":
         connection.send_result(msg["id"], settings.snapshot(hass, entry, channel))
         return
@@ -212,5 +230,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=071", require_admin=True,
+        module_url=url + "?v=080", require_admin=True,
     )

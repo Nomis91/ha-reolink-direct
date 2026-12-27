@@ -27,6 +27,7 @@ class CameraCoordinator(DataUpdateCoordinator):
         super().__init__(hass, _LOGGER, name=entry.title, config_entry=entry,
                          update_interval=timedelta(minutes=5))
         self.host = host
+        self.control_lock = asyncio.Lock()
 
         self.direct_events = False
         self.last_alarm = {}
@@ -137,7 +138,10 @@ async def async_setup_entry(hass, entry):
         from .scanner import Scanner
         coordinator.scanners = {channel: Scanner(coordinator, channel) for channel in host.channels}
         from .rooms import Room
+        intervals = entry.options.get("scan_intervals", {})
         for channel, scanner in coordinator.scanners.items():
+            if str(channel) in intervals:
+                scanner.configure(intervals[str(channel)])
             scanner.room = Room(hass, entry, channel)
             scanner.room.config = await scanner.room.store.async_load()
             if scanner.room.config:
@@ -159,7 +163,12 @@ async def async_setup_entry(hass, entry):
 
 
 async def reload_audio(hass, entry):
-    if entry.runtime_data.audio_settings != entry.options:
+    before = dict(entry.runtime_data.audio_settings)
+    current = dict(entry.options)
+    # Changing the local scan interval must not disconnect the camera.
+    for opts in (before, current):
+        opts.pop("scan_intervals", None)
+    if before != current:
         await hass.config_entries.async_reload(entry.entry_id)
 
 

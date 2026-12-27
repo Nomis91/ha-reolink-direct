@@ -13,6 +13,7 @@ class PanelTest(unittest.TestCase):
             "panel_test", "homeassistant.components.camera", "homeassistant.helpers",
         )}
         modules["panel_test"].DOMAIN = "reolink_direct"
+        modules["panel_test"].camera_controls = Mock()
         modules["homeassistant.components.camera"].CameraEntityFeature = SimpleNamespace(STREAM=2)
         modules["homeassistant.helpers"].entity_registry = Mock()
         # The test targets entry isolation and persistence below the HA websocket schema.
@@ -28,24 +29,18 @@ class PanelTest(unittest.TestCase):
         self.entry = SimpleNamespace(
             entry_id="test", unique_id="device", data={"password": "do-not-export"},
             options={"words": ["hilfe"], "room_metadata": "keep"},
-            runtime_data=SimpleNamespace(host=SimpleNamespace(channels=[0], rtsp_enabled=False)),
+            runtime_data=SimpleNamespace(monitors={},host=SimpleNamespace(channels=[0], rtsp_enabled=False)),
         )
         self.old = self.module.current_audio(self.entry.options)
         self.hass.config_entries.async_update_entry.side_effect = lambda entry, options: setattr(entry, "options", options)
 
-    def test_existing_settings_and_renamed_entities(self):
-        def entity(channel, suffix, name, platform="reolink_direct"):
-            return SimpleNamespace(
-                platform=platform, domain="number", entity_id="number."+name, disabled_by=None,
-                unique_id=f"device_{channel}_{suffix}",
-            )
-        self.module.er.async_entries_for_config_entry.return_value = [
-            entity(1, "people_interval", "test"),
-            entity(10, "people_interval", "other_channel"),
-            entity(1, "sensitivity", "another_platform", "other"),
-        ]
+    def test_settings_use_only_the_selected_channel(self):
+        controls = self.module.camera_controls
+        controls.describe.return_value = [{"key":"pir","type":"switch","value":True}]
         data = self.module.snapshot(self.hass, self.entry, 1)
-        self.assertEqual([item["id"] for item in data["controls"]], ["number.test"])
+        controls.describe.assert_called_once_with(self.entry.runtime_data, 1)
+        self.module.er.async_entries_for_config_entry.assert_not_called()
+        self.assertEqual(data["controls"], controls.describe.return_value)
         self.assertNotIn("do-not-export", str(data))
         self.assertNotIn("room_metadata", data["audio"])
         self.assertFalse(data["audio"]["listen"])

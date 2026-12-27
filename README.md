@@ -11,7 +11,7 @@ Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Mark
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.7.1 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
+**0.8.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
 
 **Deutsch** – Unter **Reolink Direct** öffnet sich die Kameraauswahl mit den Tabs **Kamera**, **Erkennung**, **Streams**, **Audio** und **Räume einmessen**. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Deutsch gilt auch für de-AT und de-CH. Bei fehlender oder nicht unterstützter Profilsprache verwendet das Panel automatisch Englisch. Die Spracherkennung hat eine eigene Einstellung.
 
@@ -89,7 +89,7 @@ Nach der Anmeldung als Administrator **Reolink Direct** öffnen und oben die Kam
 
 Klicke auf eine Rubrik, um sie einzeln zu öffnen oder zu schließen. Der Klappzustand bleibt während der Sitzung im Panel erhalten. Mit den Pfeiltasten wechselst du zwischen den Tabs, mit Pos1 und Ende zum ersten oder letzten Tab. Zum Öffnen oder Schließen einer fokussierten Rubrik drückst du Enter oder die Leertaste. Das Zuklappen ändert weder aktive Funktionen noch gespeicherte Werte.
 
-- **Kamera** enthält je nach Modell Bewegungssensor, Empfindlichkeit, Licht und Status-LED.
+- **Kamera** enthält je nach Modell Bewegungsmelder, Bild, Licht, Objektiv, Aufzeichnung, Benachrichtigungen, PTZ und Wartung.
 - **Erkennung** enthält das automatische Prüfintervall und unterstützte KI-Empfindlichkeiten. 0 Sekunden deaktiviert die automatische Bildprüfung.
 - **Streams** zeigt die vom Gerät angebotenen Einstellungen für Haupt- und Nebenstream. Änderungen in diesen drei Tabs jeweils mit **Übernehmen** bestätigen.
 - **Audio** enthält Tonquelle, Pegelanzeige, Geräusch-, Ruf-, Sirenen- und Worterkennung. **Audio speichern** gilt für das ausgewählte Gerät und bei mehreren Kanälen für alle seine Kanäle. Der Eintrag wird bei geänderten Audiooptionen kurz neu geladen. Gespeicherte Audiooptionen älterer Versionen werden übernommen.
@@ -98,6 +98,30 @@ Klicke auf eine Rubrik, um sie einzeln zu öffnen oder zu schließen. Der Klappz
 Unter **Einstellungen → Geräte & Dienste** eine Kamera hinzufügen oder über **Neu konfigurieren** die IP-Adresse, Verbindungsart und Anmeldedaten derselben Kamera ändern. Die bisherige UID wird beim Anmelden geprüft. Bestehende Entitäts-IDs und Automationen bleiben erhalten. Die Konfigurationsentitäten können weiterhin in Automationen genutzt werden.
 
 **English** – Open **Reolink Direct** in the sidebar and select a camera. Switch between **Camera**, **Detection**, **Streams**, **Audio** and **Room calibration**. Click each heading to expand or collapse that section. Drafts and expanded sections are retained while switching tabs and languages. Use the arrow keys to navigate tabs and Enter or Space to toggle a section. Apply individual controls separately. Saving audio reloads that device and affects all its channels. Manage sign-in and connection details under **Devices & services**.
+
+### Modellabhängige Kamerasteuerung ab 0.8.0
+
+**Seitenleiste → Reolink Direct → Kamera wählen**. Das Panel liest pro Gerät und Kanal die gemeldeten Fähigkeiten, aktuellen Werte und angebotenen Auswahllisten über den Reolink-Client. Das Modell dient der Anzeige. Welche Felder erscheinen, hängt von Hardware, Firmware, Kanal und den Berechtigungen des Kamerakontos ab. Aufklappen oder Wechseln der Tabs sendet keinen Stellbefehl.
+
+Das Panel benötigt für Kameraeinstellungen keine Home-Assistant-Entitäten. Es funktioniert unabhängig davon, ob vorhandene Regler in Home Assistant aktiviert sind oder umbenannt wurden. Bestehende Entitäten für Automationen bleiben erhalten. Nur die lokale Personenprüfung und die lokale Audioanalyse gehören zur Integration selbst. Die Auswahllisten für externe Tonquellen und Wyoming-Dienste beziehen sich weiterhin auf die dafür eingerichteten Quellen in Home Assistant.
+
+| Tab | Beispiele, falls vom jeweiligen Kanal gemeldet |
+| --- | --- |
+| Kamera | PIR, Status-LED, IR, Licht, Tag/Nacht, Umschaltschwelle, Anti-Flimmern, Bildwerte, Autofokus, optischer Zoom und Fokus |
+| Kamera mit PTZ | Automatische Rückkehr, Startposition und Wartezeit, Kalibrierung, automatische Verfolgung und Rückkehr nach Stillstand oder Verschwinden |
+| Erkennung | Bewegungs- und PIR-Empfindlichkeit, native Babyschrei-Empfindlichkeit, KI-Empfindlichkeit und Auslöseverzögerung je unterstützter Klasse |
+| Streams | Die tatsächlich gemeldeten Bitraten und Bildraten für Hauptstream und Nebenstream |
+| Audio | Mikrofon für Aufzeichnungen, Lautstärke und separat die lokale Tonanalyse von Reolink Direct |
+| Aufzeichnung und Ereignisse im Tab Kamera | Ereignisaufzeichnung, Nachlaufzeit, E-Mail, FTP, Push und Sirene bei Ereignissen |
+| Wartung im Tab Kamera | Modell und installierte Firmware, ggf. bekannter Updatehinweis, Neustart und Zeitsynchronisation bei Einzelgeräten |
+
+**Übernehmen** sendet einen einzelnen zulässigen Wert über den lokalen Kamerazugang. Die Integration prüft Kameraschlüssel, Kanal, Funktion, bisherigen Wert, Grenzen und Auswahlmöglichkeiten. Fehlerhafte Eingaben, veraltete Werte und nicht unterstützte Befehle werden zurückgewiesen. Für Aktionen wie Kalibrieren, Neustart und das Überschreiben der Startposition ist eine Bestätigung erforderlich. Die Firmwareanzeige stößt weder eine Internetabfrage noch eine Installation an.
+
+**Erneut laden** liest den aktuellen Stand des Reolink-Clients. Das Öffnen des Panels löst keine zusätzliche Abfrageschleife für Akkukameras aus. Für eine Erkennung mit Wert 0 gilt der von der Kamera gemeldete Wert. Ein fehlender Wert wird nicht als 0 angezeigt. Die lokale Personenprüfung arbeitet auch bei deaktiviertem Zahlenregler direkt mit dem Scanner. Die Pegelanzeige im Audiobereich liest den aktuellen Messwert direkt aus der laufenden Analyse.
+
+Ein Beispiel für zwei mögliche Profile: Eine Argus mit PIR meldet Bewegungs- und Akkuoptionen. Eine E1 Zoom mit Schwenk- und Neigefunktion kann zusätzlich ihre PTZ- und Tracking-Funktionen anbieten. Das Bild in den Kamera-Apps und der lokale Funktionsumfang können sich unterscheiden. Für eine bisher nur über die offizielle Reolink-Integration verbundene Kamera ist eine eigene Anmeldung bei Reolink Direct erforderlich. Prüfe bei PTZ-Kameras nach dem Schwenken die Ausrichtung der Raumeinmessung.
+
+**English** – Select a camera in **Reolink Direct**. Each channel supplies its own controls and valid values via the local Reolink API. Supported settings can include recording, optics, PIR, per-class AI sensitivity and delays, native crying detection, tracking, guard position, image settings, stream rates and device maintenance. The panel works without enabling hidden Home Assistant controls. Existing entities remain usable for automations. Changing views does not issue camera commands. Confirm individual changes and review the response before trying again. Firmware information is read locally. Cameras connected only to another integration need their own Reolink Direct entry.
 
 ## Einrichtung
 
@@ -167,7 +191,7 @@ Unter **Seitenleiste → Reolink Direct → Audio** die Audioanalyse pro Gerät 
 | Sirene | Ab −40 dBFS, zwei Zyklen in acht Sekunden. Die lokale Frequenzanalyse sucht wiederholt wechselnde Töne zwischen 360 und 2000 Hz mit mindestens 180 Hz Abstand. Ein gleichbleibender Warnton löst diesen Melder nicht aus. |
 | Wörter und Sätze | [Whisper](https://www.home-assistant.io/integrations/whisper/) und [Wyoming](https://www.home-assistant.io/integrations/wyoming/) einrichten. Worterkennung aktivieren, Dienst und gesprochene Sprache wählen. Bis zu 20 Begriffe à 60 Zeichen, z. B. **Hilfe, Mama, komm bitte**. Jeder Begriff erhält einen Sensor. **Nachhilfe** löst **Hilfe** nicht aus. |
 
-Der **Audiopegel** lässt sich im Bereich **Audio** aktivieren. dBFS bezeichnet den digitalen Pegel, 0 ist Vollaussteuerung. Ein Dauerschritt entspricht 100 ms. Die Sprachwahl für die Erkennung ist unabhängig von der Oberfläche.
+Der **Audiopegel** ist bei laufender Analyse direkt im Tab **Audio** sichtbar. dBFS bezeichnet den digitalen Pegel, 0 ist Vollaussteuerung. Ein Dauerschritt entspricht 100 ms. Die Sprachwahl für die Erkennung ist unabhängig von der Oberfläche.
 
 Die Analyse verarbeitet Ton im RAM. Nur die aktive Worterkennung sendet Tonabschnitte mit kurzem Vorlauf von höchstens sieben Sekunden Gesamtlänge an den gewählten Wyoming-Dienst. Während einer laufenden Anfrage können weitere Abschnitte entfallen. Die Integration speichert keine Audiodateien oder vollständigen Transkripte. Suchbegriffe sind in den Einstellungen und Entitätsnamen sichtbar. Wortmelder werden nach der ersten erfolgreichen Transkription verfügbar. Die Erkennung kann Treffer verpassen oder Fehlalarme auslösen.
 
