@@ -1,0 +1,38 @@
+const fs=require("fs"),vm=require("vm"),assert=require("node:assert/strict");
+const fields={}, field=()=>({value:"",style:{},min:-100,max:165,checkValidity(){return true},replaceChildren(){this.value=""},querySelectorAll(){return [{value:'0'}]},append(){},add(o){if(!this.value)this.value=o.value;}});
+let Panel;
+const context={HTMLElement:class{attachShadow(){return this.shadowRoot={getElementById(id){return fields[id]??=field()},querySelector(){return field()},querySelectorAll(){return []}}}},Option:class{constructor(t,v){this.value=v}},customElements:{get(){},define(k,c){Panel=c}},document:{createElement:field,createTextNode:v=>v},Image:class{async decode(){}},structuredClone,confirm:()=>true};
+vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","utf8"),context);
+(async()=>{
+ const p=new Panel(),calls=[];
+ p.paint=()=>{};
+ let points=[[.25,.25],[.75,.25],[1,1],[0,1]];
+ const profiles={manual:{title:'manual'},argus4:{title:'4',hfov:115,vfov:82},cx:{title:'CX',hfov:89,vfov:46}};
+ p.ha={callWS:async data=>{
+  calls.push(data);
+  if(data.action==="list")return {profiles,classes:{0:"Person"},cameras:[{name:"A",key:"A",camera:{model:"Argus 3 Pro",preset:"manual"},room:null},{name:"B",key:"B",camera:{model:'CX410',preset:'cx'},room:null}]};
+  if(data.action==="auto"||data.action==="frame")return {points:structuredClone(points),picture:"test",resolution:[2560,1440],preset:"argus4",profiles};
+  if(data.action==="optical")return {width:2.5,depth:2.8,edges:[2.5,2.8,2.5,2.8],points,mismatch:0,tilt_effect:.1,hints:[]};
+ }};
+ await p.start();
+ fields.height.value='2';fields.height.oninput();
+ fields.distance.value="2";fields.derive.onclick();
+ assert.equal(+fields.tilt.value,45);
+ await fields.auto.onclick();
+ assert.equal(calls.at(-1).action,"optical",fields.status.textContent);
+ assert.equal(calls.at(-1).optics.hfov,115);
+ assert.equal(+fields.width.value,2.5);
+ assert.equal(fields.relative.checked,false);
+ await fields.save.onclick();
+ assert.equal(calls.at(-1).room.optics.tilt,45);
+ fields.camera.value="B";fields.camera.onchange();
+ assert.equal(fields.height.value,"");
+ assert.equal(+fields.hfov.value,89);
+ fields.camera.value="A";fields.camera.onchange();
+ assert.equal(+fields.height.value,2);
+ fields.width.value=3;
+ await fields.checkLens.onclick();
+ assert.equal(+fields.width.value,3);
+ assert.ok(fields.advice.textContent.includes("10 %"),fields.status.textContent);
+ console.log('Auto, profile detection, tilt, metric calculation, save, camera switch, retained control measurement OK');
+})().catch(err=>{console.error(err);process.exitCode=1;});

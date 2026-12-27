@@ -13,17 +13,31 @@ from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
 from .calibration import suggest
+from .optics import PROFILES, camera_info, profiles, profile, correct, fit_rectangle
 from .floor import CLASSES, transform, project, draw_plan
 
 METRES = vol.All(vol.Coerce(float), vol.Range(min=0.25, max=100))
 COORD = vol.All(vol.Coerce(float), vol.Range(min=0, max=100))
 LABEL = vol.All(str, lambda value: value.strip(), vol.Length(min=1, max=34))
+ANGLE = vol.All(vol.Coerce(float), vol.Range(min=5, max=165))
+OPTICS = vol.Schema({
+    vol.Required("profile"): vol.In(PROFILES),
+    vol.Required("hfov"): ANGLE,
+    vol.Required("vfov"): ANGLE,
+    vol.Required("height"): vol.All(vol.Coerce(float), vol.Range(min=0.1, max=30)),
+    vol.Required("tilt"): vol.All(vol.Coerce(float), vol.Range(min=0, max=90)),
+    vol.Optional("roll", default=0): vol.All(vol.Coerce(float), vol.Range(min=-45, max=45)),
+    vol.Optional("radial", default=0): vol.All(vol.Coerce(float), vol.Range(min=-0.08, max=0.15)),
+    vol.Optional("aspect", default=16/9): vol.All(vol.Coerce(float), vol.Range(min=0.5, max=2.5)),
+})
+POINTS = vol.All([vol.All([vol.Coerce(float)], vol.Length(min=2, max=2))], vol.Length(min=4, max=4))
 ROOM = vol.Schema({
+    vol.Optional("optics"): OPTICS,
     vol.Required("name"): LABEL,
     vol.Optional("relative", default=False): bool,
     vol.Required("width"): METRES,
     vol.Required("depth"): METRES,
-    vol.Required("points"): vol.All([vol.All([vol.Coerce(float)], vol.Length(min=2, max=2))], vol.Length(min=4, max=4)),
+    vol.Required("points"): POINTS,
     vol.Required("classes"): vol.All([vol.In(CLASSES)], vol.Length(min=1, max=len(CLASSES))),
     vol.Required("zones"): vol.All([{
         vol.Required("name"): LABEL, vol.Required("x"): COORD, vol.Required("y"): COORD,
@@ -36,6 +50,11 @@ def validate(config):
     if config.get("relative") and (config["width"] != 100 or config["depth"] != 100):
         raise ValueError("Relative Grundrisse verwenden 100 x 100 Prozent.")
     transform(config["points"], config["width"], config["depth"])
+    if "optics" in config:
+        from .optics import floor_point
+        for pt in config["points"]:
+            floor_point(pt, config["optics"])
+        transform([correct(pt, config["optics"]) for pt in config["points"]], config["width"], config["depth"])
     names = set()
     for zone in config["zones"]:
         if zone["x"] > config["width"] or zone["y"] > config["depth"]:
@@ -48,10 +67,11 @@ def validate(config):
 def preview(data):
     from PIL import Image
     with Image.open(BytesIO(data)) as im:
+        resolution = im.size
         im.thumbnail((1280, 960))
         buffer = BytesIO()
         im.convert("RGB").save(buffer, "JPEG", quality=88)
-        return b64encode(buffer.getvalue()).decode("ascii")
+        return b64encode(buffer.getvalue()).decode("ascii"), resolution
 
 
 class Room:
@@ -93,9 +113,11 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "picture", "auto", "save", "clear", "scan"]),
+    vol.Required("action"): vol.In(["list", "picture", "frame", "optical", "auto", "save", "clear", "scan"]),
     vol.Optional("key"): str,
     vol.Optional("room"): ROOM,
+    vol.Optional("optics"): OPTICS,
+    vol.Optional("points"): POINTS,
 })
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -109,9 +131,9 @@ async def room_command(hass, connection, msg):
     action = msg["action"]
     if action == "list":
         connection.send_result(msg["id"], {
-            "classes": CLASSES,
+            "classes": CLASSES, "profiles": profiles(),
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
-                         "room": sc.room.config} for k, (e, ch, sc) in cameras.items()],
+                         "room": sc.room.config, "camera": camera_info(sc.host, ch)} for k, (e, ch, sc) in cameras.items()],
         })
         return
     if msg.get("key") not in cameras:
@@ -120,17 +142,26 @@ async def room_command(hass, connection, msg):
     entry, channel, scanner = cameras[msg["key"]]
     result = None
     try:
-        if action in ("picture", "auto"):
+        if action in ("picture", "frame", "auto"):
             async with asyncio.timeout(35):
                 frame = await scanner.host.get_snapshot(channel, stream="main")
             if not frame:
                 raise ValueError("Kein Kamerabild empfangen.")
-            result = await hass.async_add_executor_job(preview, frame)
-            if action == "auto":
-                points = await hass.async_add_executor_job(suggest, frame)
-                if points:
-                    await hass.async_add_executor_job(transform, points, 100, 100)
-                result = {"picture": result, "points": points}
+            result, (w,h) = await hass.async_add_executor_job(preview, frame)
+            if action == "picture":
+                connection.send_result(msg["id"], result)
+                return
+            points = await hass.async_add_executor_job(suggest, frame) if action == "auto" else []
+            if points:
+                await hass.async_add_executor_job(transform, points, 100, 100)
+            info = camera_info(scanner.host, channel)
+            result = {"picture": result, "points": points, "resolution": [w,h],
+                      "preset": info["preset"] if info["zoom"] else profile(info["model"], w, h),
+                      "profiles": profiles(w/h), "zoom": info["zoom"]}
+        elif action == "optical":
+            if "optics" not in msg or "points" not in msg:
+                raise ValueError("Kameraparameter und Eckpunkte fehlen.")
+            result = await hass.async_add_executor_job(fit_rectangle, msg["points"], msg["optics"])
         elif action == "scan":
             await scanner.scan()
             result = scanner.room.results
@@ -159,5 +190,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Räume einmessen", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=031", require_admin=True,
+        module_url=url + "?v=040", require_admin=True,
     )

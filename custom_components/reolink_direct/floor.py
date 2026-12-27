@@ -36,11 +36,18 @@ def transform(points, width, depth):
 def project(config, detections):
     """Do not extrapolate beyond the measured floor."""
     width, depth = config["width"], config["depth"]
-    matrix = transform(config["points"], width, depth)
+    options = config.get("optics")
+    points = config["points"]
+    if options and options.get("radial"):
+        from .optics import correct
+        points = [correct(p, options) for p in points]
+    matrix = transform(points, width, depth)
     results = []
     for kind, score, x, y in detections:
         if kind not in config["classes"]:
             continue
+        if options and options.get("radial"):
+            x, y = correct((x, y), options)
         a, b, scale = matrix @ [x, y, 1]
         if abs(scale) < 1e-8:
             continue

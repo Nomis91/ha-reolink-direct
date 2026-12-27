@@ -4,11 +4,26 @@
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.3.2 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
+**0.4.0 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
 
 ## Räume einmessen und Treffer auf dem Grundriss anzeigen
 
 Als Administrator **Räume einmessen** in der Seitenleiste öffnen. Bei Bedarf nach dem Update den Browser neu laden. Jede in Reolink Direct eingerichtete Kamera hat eine eigene Einmessung. Bei mehreren Kanälen den passenden Kanal auswählen.
+
+### Objektiv und Montage pro Kamera
+
+In **Räume einmessen** die Kamera auswählen und **Kamerabild laden**. Modell und Hardware kommen vom Gerät. Der Hauptbildabruf liefert die tatsächliche Auflösung. Der Profilvorschlag verwendet lokal hinterlegte Herstellerangaben. Bitte vor der Übernahme die genaue Variante, die Blickrichtung und den Bildausschnitt prüfen. Alle Werte bleiben ein Entwurf, bis die Einmessung gespeichert wird.
+
+1. **Höhe der Linse** senkrecht vom Boden bis zur Objektivmitte in Metern messen. Die **Neigung nach unten** bezieht sich auf die waagerechte Blickrichtung (0°), direkt nach unten sind es 90°. Alternativ den Abstand vom Lot unter der Kamera zum Bodenpunkt am mittleren Fadenkreuz messen. **Neigung übernehmen** berechnet den Winkel mit atan2(Höhe, horizontalem Abstand). Das funktioniert nur bei sichtbarem Boden in der Bildmitte.
+2. **Automatisch einmessen** schlägt wie bisher vier Punkte vor. Mit Höhe, Neigung und beiden Bildwinkeln schneidet die Software die Sehstrahlen mit der Bodenebene und passt ein Rechteck innerhalb der vorgeschlagenen Bodenfläche ein. Die vier neu projizierten Ecken und die geschätzten Seiten in Metern vor dem Speichern kontrollieren. Dasselbe funktioniert über **Maße aus vier Ecken schätzen** mit manuell gesetzten Punkten. Ohne Montageangaben bleiben relative Einmessungen und gemessene Seiten möglich.
+3. **Maße vergleichen**: Die vier Ecken eines abgemessenen Rechtecks auf dem Boden markieren. Breite 1–2 und Tiefe 2–3 eintragen und vergleichen. Der Vergleich lässt die gemessenen Maße stehen. Diese haben für die Positionsberechnung auf dem Plan Vorrang. Zusätzlich eine unabhängige Bodenmarkierung im Grundriss kontrollieren. Ein geometrisch stimmiges Rechteck allein beweist keine richtige Skalierung.
+4. **Speichern** hält Objektivprofil, Bildwinkel, Höhe, Neigung, Drehung und Randkorrektur je Kamera und Kanal fest. Frühere Grundrisse sind weiterhin ohne Montageangaben nutzbar. Es werden keine Zoom- oder Motoreinstellungen der Kamera verändert.
+
+**Herstellerprofile** (horizontal × vertikal): [RLC-830A](https://reolink.com/product/rlc-830a/) 88° × 46°, [CX410](https://reolink.com/product/cx410/) und [CX410W](https://reolink.com/product/cx410w/) 89° × 46°, [RLC-811A](https://reolink.com/product/rlc-811a/) 105° × 55° bis 31° × 17°, [E1 Zoom 5 MP](https://cdn.reolink.com/files/docs/specs/E1-Zoom-IP-Camera-Specifications.pdf) 98° × 75° bis 48° × 37°. Für die E1 Zoom mit abweichenden Datenblättern das eigene Profil nutzen. Bei Zoom prüft die Integration verfügbare Motorpositionen an den Endpunkten. Zwischenpositionen erfordern eigene Bildwinkel, da Motorstellung und Brennweite nicht zwingend linear zusammenhängen.
+
+Die [Argus 3 Pro mit 4 MP](https://reolink.com/blog/argus-3-ultra-vs-argus-3-pro/) ist mit 122° diagonal angegeben. Das Profil leitet die beiden Winkel mit einer Lochkamera-Näherung für quadratische Pixel aus dem Seitenverhältnis ab. Die [5-MP-Variante](https://reolink.com/product/argus-3-pro/) hat 105° × 55°. Die aktuelle Auflösung ist ein Hinweis auf die Variante. Unbekannte Objektive, Zwischenzooms und abweichende Zuschnitte können über **Eigene Bildwinkel** eingetragen werden. Die Brennweite allein reicht ohne aktive Sensorgröße und Beschnitt für die Projektion nicht aus.
+
+**Genauigkeit verbessern:** Große Rechtecke auf ebenem Boden nahe der Bildmitte bevorzugen. Kamera möglichst gerade montieren und nicht über den Horizont hinaus markieren. Die Anzeige nennt die Abweichung gegenüberliegender Kanten, die Wirkung von 1° weniger Neigung und Hinweise zu Bildrand, Zoom und PTZ. Eine hohe Empfindlichkeit gegenüber dem Winkel spricht für nähere Punkte. Die Randkorrektur ist ein optionaler, dimensionsloser radialer Näherungswert; erst anhand mehrerer bekannter Strecken anpassen. Sie wird auf Ecken und Treffer gleichermaßen angewendet. Verdeckungen, Verzeichnung und Perspektive begrenzen die Genauigkeit. Nach Schwenken, Zoom oder Änderung der Montage neu einmessen.
 
 ### Automatisch einmessen
 
