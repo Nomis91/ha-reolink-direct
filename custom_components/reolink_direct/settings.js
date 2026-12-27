@@ -1,6 +1,7 @@
 // Per-camera controls in their own shadow root; calibration drafts stay untouched.
 const labels = {
   de: {
+    findSetting:"In diesem Tab suchen", noMatch:"Keine passende Einstellung in diesem Tab.",
     motion:"Bewegungssensor",
     lights:"Beleuchtung und Status",
     autoCheck:"Automatische Bildprüfung",
@@ -27,6 +28,7 @@ const labels = {
     speechHint:"Die gesprochene Sprache ist unabhängig von der Sprache der Oberfläche."
   },
   en: {
+    findSetting:"Search this tab", noMatch:"No matching settings in this tab.",
     motion:"Motion sensor",
     lights:"Lighting and status",
     autoCheck:"Automatic image checks",
@@ -193,6 +195,8 @@ function toggle(value) {
 const style = `
   :host{display:block;color:var(--primary-text-color)}
   *{box-sizing:border-box}
+  .filterSettings{display:block;width:100%;max-width:460px;margin:0 0 14px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color)}
+  [hidden]{display:none!important}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px;align-items:start}
   details,footer{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,14px);padding:16px;min-width:0}
   summary{display:flex;align-items:center;gap:12px;min-height:44px;list-style:none;cursor:pointer;font-size:17px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
@@ -242,6 +246,7 @@ export class CameraSettings {
   async load(){
     const token=++this.request;
     this.data=null;
+    this.query="";
     this.panel.updateGuide?.();
     this.message=null;
     this.edits.clear();
@@ -269,7 +274,7 @@ export class CameraSettings {
     if(!this.data)return;
     try{
       if(!this.ui[lang]){
-        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=0110",{cache:"no-cache"});
+        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=0120",{cache:"no-cache"});
         if(!response.ok)throw Error();
         this.ui[lang]=await response.json();
       }
@@ -281,6 +286,7 @@ export class CameraSettings {
 
   show(view){
     if(this.view!==view){
+      this.query="";
       this.view=view;
       this.notice=(view==="audio"?this.audioDirty:this.edits.size)?"pending":null;
     }
@@ -289,7 +295,11 @@ export class CameraSettings {
 
   render(){
     // Capture open flags before replacing translated controls, even before a toggle event.
-    for(const [key,card] of this.cards)this.expanded.set(key,card.open);
+    if(!this.filterActive){
+      for(const [key,card] of this.cards)this.expanded.set(key,card.open);
+    }
+    this.filterActive=false;
+    this.searchRows=[];
     this.cards.clear();
     this.root.host.lang=this.language;
     this.strings=this.ui[this.language];
@@ -342,6 +352,10 @@ export class CameraSettings {
     else label.append(node("span",title),input);
     row.append(label);
     card.append(row);
+    if(this.view!=="audio"){
+      const group=card.children[0].textContent;
+      this.searchRows.push({card,row,label:(group+" "+title).toLocaleLowerCase(this.language)});
+    }
     return row;
   }
 
@@ -355,7 +369,47 @@ export class CameraSettings {
     const model=this.data.controls.find(item=>item.key==="model")?.value;
     this.root.prepend(node("p",(model?model+" · ":"")+this.t("direct")));
     this.deviceControls();
+    if(this.searchRows.length>=4 || this.query)this.addSearch();
     if(!this.controls.size)this.grid.append(node("p",this.t("empty")));
+  }
+
+  addSearch(){
+    const input=node("input",undefined,"filterSettings");
+    input.type="search";
+    input.placeholder=this.t("findSetting");
+    input.setAttribute("aria-label",input.placeholder);
+    input.value=this.query || "";
+    const empty=node("p",this.t("noMatch"));
+    empty.setAttribute("role","status");
+    this.grid.before(input,empty);
+    input.oninput=()=>{
+      this.query=input.value;
+      const terms=this.query.trim().toLocaleLowerCase(this.language).split(/\s+/).filter(Boolean);
+      if(!this.filterActive && terms.length){
+        for(const [group,card] of this.cards)this.expanded.set(group,card.open);
+      }
+      const matches=new Set();
+      for(const {card,row,label} of this.searchRows){
+        row.hidden=!terms.every(term=>label.includes(term));
+        if(!row.hidden)matches.add(card);
+      }
+      for(const [group,card] of this.cards){
+        card.hidden=!matches.has(card);
+        if(terms.length)card.open=!card.hidden;
+        else if(this.filterActive)card.open=this.expanded.get(group) ?? true;
+      }
+      this.filterActive=terms.length>0;
+      empty.hidden=matches.size>0;
+    };
+    input.onkeydown=event=>{
+      if(event.key==="Escape" && input.value){
+        event.preventDefault();
+        event.stopPropagation();
+        input.value="";
+        input.oninput();
+      }
+    };
+    input.oninput();
   }
 
   deviceControls(){
@@ -383,6 +437,7 @@ export class CameraSettings {
         const row=this.row(card,title,input);
         apply=button(this.t("save_action"),()=>this.apply(item.key));
         row.append(apply);
+        if(item.key.endsWith("_interval"))row.append(node("small",this.t("interval")));
         input.oninput=()=>{
           const next=input.type==="checkbox"?input.checked:input.value;
           if(String(next)===String(item.value))this.edits.delete(item.key);
@@ -393,7 +448,6 @@ export class CameraSettings {
       }
       if(apply)apply.setAttribute("aria-label",this.t("apply")+": "+title);
       this.controls.set(item.key,{input,apply,item});
-      if(item.key.endsWith("_interval"))card.append(node("small",this.t("interval")));
     }
   }
 

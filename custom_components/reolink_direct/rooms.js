@@ -1,6 +1,17 @@
 // Values sent by the camera service stay stable across language changes.
 const VIEWS = ["device","detection","streams","audio","room"];
 const PANEL_TEXT = {
+  pinCam: {"de": "Als Favorit markieren", "en": "Add to favorites"},
+  unpinCam: {"de": "Aus Favoriten entfernen", "en": "Remove from favorites"},
+  searchCams: {"de": "Name, Modell oder Raum", "en": "Name, model or room"},
+  filterCams: {"de": "Kameras filtern", "en": "Filter cameras"},
+  allCams: {"de": "Alle Kameras", "en": "All cameras"},
+  markedCams: {"de": "Favoriten", "en": "Favorites"},
+  guideMissing: {"de": "Einrichtung offen", "en": "Setup incomplete"},
+  mapMissing: {"de": "Ohne Einmessung", "en": "Not calibrated"},
+  noneFound: {"de": "Keine passende Kamera gefunden.", "en": "No matching cameras."},
+  clearFilter: {"de": "Filter löschen", "en": "Clear filters"},
+  favoriteHint: {"de": "Mit dem Stern setzt du Kameras an den Anfang der Liste und der Tabs.", "en": "Use the star to move cameras to the front of the list and tabs."},
   generalTab: {"de": "Allgemein", "en": "General"},
   startSection: {"de": "Start und Reihenfolge", "en": "Startup and order"},
   firstCamera: {"de": "Startkamera", "en": "Startup camera"},
@@ -318,6 +329,13 @@ class ReolinkRooms extends HTMLElement {
         .overviewStats{display:flex;gap:12px 28px;flex-wrap:wrap;margin:8px 0 16px}
         .overviewStats span{display:flex;gap:7px;align-items:baseline;color:var(--secondary-text-color);font-size:14px}
         #general .overviewStats strong{font-size:20px;margin:0;font-variant-numeric:tabular-nums}
+        .filterBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+        #general .filterBar :is(input,select){min-height:44px;margin:0;min-width:0;flex:1 1 152px}
+        #general #cameraSearch{flex:2 1 230px}
+        #cameraOverview{margin-top:8px}
+        .camLine .camTitle{display:flex;align-items:center;gap:6px;min-width:0}
+        .camLine .favorite{border:0;background:transparent;padding:0;min-width:44px;font-size:23px;color:var(--secondary-text-color)}
+        .camLine .favorite[aria-pressed=true]{color:var(--primary-color)}
         .camLine{display:grid;align-items:center;gap:8px 16px;grid-template-columns:1.2fr 1fr 1fr auto;border-top:1px solid var(--divider-color);padding:12px 0;overflow-wrap:anywhere}
         .camLine small{display:block;font-size:13px}
         .camLine button{min-height:44px}
@@ -325,7 +343,7 @@ class ReolinkRooms extends HTMLElement {
         #systemInfo{line-height:1.65;overflow-wrap:anywhere}
         @media(max-width:700px){
           .camLine{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
-          .camLine button{grid-area:1/2/4/3}
+          .camLine>button{grid-area:1/2/4/3}
           .camLine small{display:inline;margin-inline-end:6px}
           .camLine div:first-child small{display:block}
         }
@@ -417,6 +435,13 @@ class ReolinkRooms extends HTMLElement {
           <details class="roomCard" open>
             <summary><span data-label="overviewTitle"></span></summary>
             <div class="overviewStats" id="overviewStats"></div>
+            <div class="filterBar" id="filterBar">
+              <input type="search" id="cameraSearch" data-placeholder="searchCams" data-aria-label="searchCams">
+              <select id="cameraFilter" data-aria-label="filterCams"></select>
+              <button type="button" id="clearFilter" hidden data-label="clearFilter"></button>
+            </div>
+            <small id="favoriteHint" data-label="favoriteHint"></small>
+            <p id="emptyOverview" role="status" hidden data-label="noneFound"></p>
             <div id="cameraOverview"></div>
           </details>
           <details class="roomCard">
@@ -509,6 +534,14 @@ class ReolinkRooms extends HTMLElement {
     el("guideBack").onclick=()=>this.advanceGuide(-1);
     el("guideNext").onclick=()=>this.advanceGuide(1);
     this.readLayout();
+    el("cameraSearch").oninput=()=>this.filterOverview();
+    el("cameraFilter").onchange=()=>this.filterOverview();
+    el("clearFilter").onclick=()=>{
+      el("cameraSearch").value="";
+      el("cameraFilter").value="allCams";
+      this.filterOverview();
+      el("cameraSearch").focus();
+    };
     el("startCamera").onchange=()=>{
       this.startCamera=el("startCamera").value;
       this.saveLayout();
@@ -524,6 +557,8 @@ class ReolinkRooms extends HTMLElement {
     };
     el("resetPrefs").onclick=()=>{
       this.resetLayout();
+      el("cameraSearch").value="";
+      el("cameraFilter").value="allCams";
       this.applyOrder();
       this.saveLayout();
     };
@@ -683,7 +718,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0110");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0120");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -793,6 +828,7 @@ class ReolinkRooms extends HTMLElement {
     this.startCamera="";
     this.startTopic="";
     this.cameraOrder="asLoaded";
+    this.favorites=new Set();
   }
 
   readLayout(){
@@ -809,6 +845,9 @@ class ReolinkRooms extends HTMLElement {
       }
       const saved=JSON.parse(raw);
       this.cameraTabs=saved?.cameraTabs===true;
+      if(Array.isArray(saved?.favorites)){
+        this.favorites=new Set(saved.favorites.filter(key=>typeof key==="string"));
+      }
       if(typeof saved?.startCamera==="string")this.startCamera=saved.startCamera;
       if(VIEWS.includes(saved?.startTopic))this.startTopic=saved.startTopic;
       if(["byName","byModel"].includes(saved?.cameraOrder))this.cameraOrder=saved.cameraOrder;
@@ -821,7 +860,7 @@ class ReolinkRooms extends HTMLElement {
     if(this.layoutKey){
       try{
         const {cameraTabs,startCamera,startTopic,cameraOrder}=this;
-        localStorage.setItem(this.layoutKey,JSON.stringify({cameraTabs,startCamera,startTopic,cameraOrder}));
+        localStorage.setItem(this.layoutKey,JSON.stringify({cameraTabs,startCamera,startTopic,cameraOrder,favorites:[...this.favorites]}));
       }catch{
         this.layoutKey=null;
       }
@@ -832,6 +871,10 @@ class ReolinkRooms extends HTMLElement {
   setLayout(cameras){
     this.cameraTabs=cameras;
     this.saveLayout();
+  }
+
+  channelName(cam){
+    return (this.favorites.has(cam.key)?"★ ":"")+cam.name;
   }
 
   applyOrder(){
@@ -845,14 +888,44 @@ class ReolinkRooms extends HTMLElement {
         return model || collator.compare(a.name,b.name);
       });
     }
+    // Stable sort preserves the selected order inside each group.
+    this.cameras.sort((a,b)=>Number(this.favorites.has(b.key))-Number(this.favorites.has(a.key)));
     list.replaceChildren();
-    for(const cam of this.cameras)list.add(new Option(cam.name,cam.key));
+    for(const cam of this.cameras)list.add(new Option(this.channelName(cam),cam.key));
     if(!this.cameras.some(c=>c.key===this.startCamera))this.startCamera="";
     list.value=previous || this.startCamera || this.cameras[0]?.key || "";
     if(this.cameraButtons){
       for(const tab of this.cameraButtons)tab.remove();
       this.buildCameraTabs();
     }
+  }
+
+  filterOverview(){
+    const query=this.el("cameraSearch").value.trim().toLocaleLowerCase(this.language);
+    const filter=this.el("cameraFilter").value;
+    let visible=0;
+    for(const [index,cam] of this.cameras.entries()){
+      const match=(!query || [cam.name,cam.camera.model,cam.room?.name].some(
+        text=>text?.toLocaleLowerCase(this.language).includes(query)
+      )) && (filter!=="markedCams" || this.favorites.has(cam.key))
+        && (filter!=="guideMissing" || cam.guide!=="done")
+        && (filter!=="mapMissing" || !cam.room);
+      this.overviewRows[index].hidden=!match;
+      if(match)visible++;
+    }
+    this.el("emptyOverview").hidden=visible>0;
+    this.el("clearFilter").hidden=!this.el("cameraSearch").value && (!filter || filter==="allCams");
+  }
+
+  toggleFavorite(key){
+    if(this.favorites.has(key))this.favorites.delete(key);
+    else this.favorites.add(key);
+    this.applyOrder();
+    this.saveLayout();
+    const index=this.cameras.findIndex(cam=>cam.key===key);
+    const row=this.overviewRows[index];
+    if(row.hidden)this.el("cameraFilter").focus();
+    else row.querySelector(".favorite").focus();
   }
 
   renderGeneral(){
@@ -863,7 +936,7 @@ class ReolinkRooms extends HTMLElement {
       for(const [key,text] of options)input.add(new Option(text,key));
       input.value=value;
     };
-    select("startCamera",[["",this.t("firstAvailable")],...this.cameras.map(cam=>[cam.key,cam.name])],this.startCamera);
+    select("startCamera",[["",this.t("firstAvailable")],...this.cameras.map(cam=>[cam.key,this.channelName(cam)])],this.startCamera);
     const topics=this.settings?VIEWS:["room"];
     select("startTopic",[["",this.t("resumeStep")],...topics.map(view=>[view,this.t(view+"Tab")])],this.startTopic);
     select("cameraOrder",["asLoaded","byName","byModel"].map(key=>[key,this.t(key)]),this.cameraOrder);
@@ -879,7 +952,27 @@ class ReolinkRooms extends HTMLElement {
       metric.append(number,this.t(title));
       stats.append(metric);
     }
+    this.renderOverview();
+    el("systemInfo").textContent=[
+      "Reolink Direct "+(this.version || "–"),
+      "Home Assistant "+(this.ha.config?.version || "–"),
+      this.language==="de"?"Deutsch":"English"
+    ].join(" · ");
+  }
+
+  renderOverview(){
+    const el=this.el;
+    const count=this.cameras.length;
+    const filter=el("cameraFilter");
+    const previous=filter.value || "allCams";
+    filter.replaceChildren();
+    for(const key of ["allCams","markedCams","guideMissing","mapMissing"]){
+      filter.add(new Option(this.t(key),key));
+    }
+    filter.value=previous;
+    el("filterBar").hidden=el("favoriteHint").hidden=count<2;
     const overview=el("cameraOverview");
+    this.overviewRows=[];
     overview.replaceChildren();
     for(const [i,cam] of this.cameras.entries()){
       const line=document.createElement("div");
@@ -896,7 +989,22 @@ class ReolinkRooms extends HTMLElement {
       };
       const title=document.createElement("strong");
       title.textContent=cam.name;
-      cell(cam.camera.model || this.t("noModel"),title);
+      const identity=cell(cam.camera.model || this.t("noModel"),title);
+      if(count>1){
+        const favorite=document.createElement("button");
+        const marked=this.favorites.has(cam.key);
+        favorite.type="button";
+        favorite.className="favorite";
+        favorite.textContent=marked?"★":"☆";
+        favorite.title=this.t(marked?"unpinCam":"pinCam");
+        favorite.setAttribute("aria-label",favorite.title+" · "+cam.name);
+        favorite.setAttribute("aria-pressed",String(marked));
+        favorite.onclick=()=>this.toggleFavorite(cam.key);
+        const heading=document.createElement("div");
+        heading.className="camTitle";
+        heading.append(favorite,identity);
+        line.replaceChildren(heading);
+      }
       const step=VIEWS.indexOf(cam.guide);
       const progress=step>=0?(step+1)+"/"+VIEWS.length+" · "+this.t(cam.guide+"Tab"):this.t(cam.guide==="done"?"finishState":"startGuide");
       cell(this.t("setupState"),progress);
@@ -912,12 +1020,9 @@ class ReolinkRooms extends HTMLElement {
       };
       line.append(button);
       overview.append(line);
+      this.overviewRows.push(line);
     }
-    el("systemInfo").textContent=[
-      "Reolink Direct "+(this.version || "–"),
-      "Home Assistant "+(this.ha.config?.version || "–"),
-      this.language==="de"?"Deutsch":"English"
-    ].join(" · ");
+    this.filterOverview();
   }
 
   buildCameraTabs(){
@@ -925,7 +1030,7 @@ class ReolinkRooms extends HTMLElement {
       const tab=document.createElement("button");
       tab.type="button";
       tab.id="channelTab"+index;
-      tab.textContent=camera.name;
+      tab.textContent=this.channelName(camera);
       tab.setAttribute("role","tab");
       tab.onclick=()=>{
         if(this.guideBusy || this.busy || this.settings?.saving)return;

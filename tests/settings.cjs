@@ -2,7 +2,7 @@
 const fs=require("node:fs"), vm=require("node:vm"), assert=require("node:assert/strict");
 const dir="custom_components/reolink_direct/";
 function field(){
-  return {children:[],options:[],style:{},dataset:{},add(option){this.options.push(option);},
+  return {before(...siblings){this.beforeNodes=siblings;},children:[],options:[],style:{},dataset:{},add(option){this.options.push(option);},
     replaceChildren(...items){this.children=items;},append(...items){this.children.push(...items);},
     prepend(...items){this.children.unshift(...items);},setAttribute(key,v){this[key]=v;},
     checkValidity(){return this.reportValidity();},
@@ -58,6 +58,36 @@ const host={attachShadow(){return {...field(),host:this};}};
  const card=page.cards.values().next().value;
  assert.equal(card.open,true);
  card.open=false;
+ // Search operates on existing control rows, never on a camera or a HA service.
+ const baseline=page.data.controls;
+ const synthetic=Array.from({length:3},(_,n)=>({...baseline.find(c=>c.key==="power_led"),key:"sample"+n}));
+ page.data.controls=[...baseline,...synthetic];
+ page.render();
+ const [search,unmatched]=page.grid.beforeNodes;
+ const originalInput=page.controls.get("power_led").input;
+ assert.ok(originalInput);
+ originalInput.checked=true;
+ originalInput.oninput();
+ assert.equal(page.dirty,true);
+ const savedCount=changes.length;
+ search.value="SAMPLE2";
+ search.oninput();
+ assert.equal(page.searchRows.filter(entry=>!entry.row.hidden).length,1);
+ search.value="none of these";
+ search.oninput();
+ assert.equal(unmatched.hidden,false);
+ search.onkeydown({key:"Escape",preventDefault(){},stopPropagation(){}});
+ assert.equal(unmatched.hidden,true);
+ assert.equal(page.controls.get("power_led").input,originalInput);
+ assert.equal(page.cards.values().next().value.open,false);
+ assert.equal(changes.length,savedCount);
+ assert.equal(originalInput.checked,true);
+ assert.equal(page.dirty,true);
+ originalInput.checked=false;
+ originalInput.oninput();
+ page.data.controls=baseline;
+ page.render();
+ console.log("Settings search, empty matches, Escape and collapse state OK");
  page.show("detection");
  assert.equal(page.controls.size,1);
  assert.ok(page.controls.has("people_interval"));

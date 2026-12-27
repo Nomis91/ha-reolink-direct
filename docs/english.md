@@ -1,0 +1,51 @@
+# Reolink Direct · User guide
+
+[Project home](../README.md) · [German installation guide](installation.md) · [Report an issue](https://github.com/Nomis91/ha-reolink-direct/issues)
+
+Reolink Direct is a community integration for Home Assistant. It connects to cameras over your local network using Baichuan. Controls depend on the features and values reported by the camera, its firmware, the channel and your account permissions.
+
+## Install and connect
+
+1. Open HACS, choose **Custom repositories**, paste the repository URL below and choose **Integration**. Download Reolink Direct and restart Home Assistant. For manual installation, copy the complete `custom_components/reolink_direct` directory into `/config/custom_components/` and restart.
+2. Go to **Settings → Devices & services → Add integration → Reolink Direct**. Wake a battery camera in the Reolink app if necessary. Select a discovered device or enter its local IPv4 address and UID. Rows marked ✓ are already configured.
+3. Sign in with a local camera account. Leave transport on Automatic first. You can reuse credentials from an existing entry. The wizard checks the device UID before creating the entry.
+4. Open **Reolink Direct** in the sidebar as an administrator. Select your camera and channel. Follow the five setup steps, saving changes in each tab. **Later** pauses the guide. **Finish** ends it for that channel. **Start wizard** reopens it.
+5. Check a snapshot. Walk across the camera view and check that motion turns on and returns to off. Live video and direct audio analysis require an accessible RTSP stream.
+
+```text
+https://github.com/Nomis91/ha-reolink-direct
+```
+
+## Navigate the panel
+
+Under **General**, choose **Topics** for one camera with multiple topics, or **Cameras** to compare one topic across channels. Choose a startup camera, startup topic and sort order. The default resumes the saved setup step. Mark favorite cameras with the star in **Camera overview** to put them first. Search names, models or saved room names. Filter by favorites, incomplete setup or missing calibration. **Clear filters** shows every loaded channel.
+
+These preferences are saved per Home Assistant profile in the current browser. **Reset view** clears layout choices and favorites. A reload loses unsaved edits. When switching cameras, cancel the prompt to keep your drafts. The panel follows the profile language and theme. Unsupported languages fall back to English.
+
+| Tab | How to use it |
+| --- | --- |
+| Camera | Review optics, lights, recording, notifications and maintenance. Apply individual values. Camera changes also affect other clients. |
+| Detection | Adjust supported AI controls and the local snapshot interval. Zero disables automatic snapshots. |
+| Streams | Choose supported frame and bit rates for the main and substreams. Changes can interrupt video. |
+| Audio | Choose a source with sound, configure detection and save. This reloads the device and affects its channels. |
+| Room calibration | Load a frame, verify the lens and floor points, save and scan. |
+
+In **Camera**, **Detection** and **Streams**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
+
+## Detection recipes
+
+**People.** A native person event is a signal from the camera. For a count, press the people check button and inspect the local count sensor. The first run downloads the model. Start with a 60-second interval for a mains-powered camera or 300 seconds for a battery device. Frequent snapshots can wake the camera. Brief visits between snapshots may be missed. [Timing and model details in German](erkennung.md)
+
+**Audio.** Enable analysis, select a stream with sound, check the live level and test one detector at a time. If the camera has no audio stream, select a compatible camera in the same room. The selected microphone supplies all audio detectors. Noise and loud calls use levels. Sirens require repeated pitch changes. For keywords, select a Wyoming speech service and the spoken language. Only keyword recognition sends audio clips of up to seven seconds to that service. Test a target word and a similar word. Detection may miss events or produce false alarms. [Thresholds and privacy in German](audio.md)
+
+**Room.** Choose a visible rectangular floor area. Load a frame and check the proposed corners or select four corners clockwise. Use relative coordinates for percentages, or enter measured width and depth for metres. Check lens profile, height and tilt before accepting estimates. Add named zones, save and test with a person standing on each boundary. After a pan, zoom or change in mounting position, recalibrate. Display the floor plan image in a picture-entity card. [Detailed calibration in German](raum.md)
+
+## Troubleshoot and update
+
+- **No discovery:** Check the local IP address and UID. Enter them manually across VLANs. Verify that Home Assistant can reach the camera and the camera can reach the internal webhook URL.
+- **Missing controls:** Check account permissions, firmware and channel. A camera may supply events without a writable sensitivity slider.
+- **No video or audio:** Check RTSP and the selected stream. A working snapshot alone does not provide audio.
+- **Connection changed:** Use **Reconfigure** on the integration entry to update credentials, address or transport.
+- **Updating:** Back up first. Install the release in HACS, restart Home Assistant and reload the panel. Check **General → System information**. Remove entries before uninstalling. Device settings persist on the camera.
+
+When reporting an issue, include the model, firmware, Home Assistant and integration versions, and steps to reproduce. Remove passwords, UIDs, private addresses, webhook URLs, images and audio from reports.

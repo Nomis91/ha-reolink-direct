@@ -1,0 +1,67 @@
+# Panel bedienen
+
+[Startseite](../README.md) · [Installation](installation.md) · [Erkennung](erkennung.md) · [Audio](audio.md) · [Räume](raum.md) · [Fehlerhilfe](betrieb.md)
+
+## Schnell zur richtigen Kamera
+
+1. **Reolink Direct → Allgemein → Kameraübersicht** öffnen. Bei mehreren Kanälen kannst du einen Teil des Kameranamens, Modells oder gespeicherten Raumnamens eingeben. Groß- und Kleinschreibung spielen keine Rolle.
+2. Wähle bei Bedarf **Favoriten**, **Einrichtung offen** oder **Ohne Einmessung**. Suchtext und Filter wirken zusammen. **Filter löschen** zeigt wieder alle geladenen Kanäle. Die Zahlen oben beziehen sich auf alle geladenen Kanäle.
+3. Über den Stern neben dem Namen heftest du eine Kamera an. Favoriten erscheinen in der Kameraauswahl, in der Übersicht und in den Kamera-Tabs zuerst. Innerhalb der Gruppen gilt die gewählte Sortierung.
+4. Über **Öffnen** zur Kamera wechseln. Wenn das Panel nach offenen Eingaben fragt, kannst du abbrechen und diese zuerst speichern.
+
+Suche und Filter grenzen die Übersicht ein. Andere Kameras bleiben über die normale Auswahl erreichbar. Die Sternmarkierung wird pro Profil in diesem Browser gespeichert. Bei gesperrtem Speicher gilt sie für die Sitzung. **Ansicht zurücksetzen** löscht auch Favoriten und hebt die Übersichtssuche auf.
+
+Die Übersicht arbeitet mit den bereits geladenen Einträgen. Der Filter **Einrichtung offen** zeigt Kanäle, deren Assistent noch nicht abgeschlossen ist. **Ohne Einmessung** zeigt Kanäle ohne gespeicherten Raum. Bei einem einzelnen Kanal entfallen Filter und Stern.
+
+## Ansicht und Programmstart
+
+**Allgemein → Was sollen die Tabs anzeigen?** Wähle **Themen** (Standard) für eine Kamera mit Themen-Tabs oder **Kameras** für ein Thema mit einem Tab pro Kamera bzw. Kanal. Über **Zurück zu den Einstellungen** kehrst du zur bisherigen Auswahl zurück. Beim Wechsel der Kamera fragt das Panel vor dem Verwerfen offener Änderungen nach. Das Profil speichert die Ansicht lokal in diesem Browser, bei gesperrtem Browserspeicher gilt sie für die Sitzung.
+
+
+**Allgemein → Start und Reihenfolge** · Lege fest, mit welcher Kamera und welchem Thema sich das Panel öffnet. Standardmäßig setzt es den Einrichtungsassistenten fort und zeigt bei abgeschlossener Einrichtung den Tab Kamera. Eine nicht mehr geladene Startkamera wird durch den ersten Listeneintrag ersetzt. Die Sortierung nach Name oder Modell gilt sofort für Auswahlfeld, Tabs und Übersicht.
+
+In der **Kameraübersicht** siehst du die geladenen Kameras und Kanäle, Modell, gespeicherten Assistentenschritt und eingemessene Räume mit Zonenanzahl. **Abgeschlossen** bezieht sich auf den Assistenten. Über **Öffnen** wechselst du zur Kamera. Die Übersicht verwendet die beim Öffnen geladenen Daten und die in diesem Panel gespeicherten Änderungen. Für Änderungen aus einer anderen Sitzung das Panel neu laden.
+
+**Systeminformationen** zeigt die Versionen von Reolink Direct und Home Assistant sowie die Sprache des Panels. **Ansicht zurücksetzen** stellt die Themen-Tabs und die Standardauswahl für dein Profil in diesem Browser wieder her. Kameraeinstellungen, offene Eingaben, Raumdaten und Einrichtungsfortschritt bleiben erhalten.
+
+## Einstellungen finden und übernehmen
+
+Öffne **Kamera**, **Erkennung** oder **Streams**. Ab vier Einstellungen erscheint das Suchfeld **In diesem Tab suchen**. Gib zum Beispiel `Status` oder `Bildrate` ein. Die Suche prüft die Bezeichnungen der Gruppen und Regler. Bei mehreren Wörtern müssen alle vorkommen. Treffer werden aufgeklappt. Mit **Esc** oder durch Leeren der Suche kehrst du zu den vorher geöffneten Gruppen zurück. Andere Tabs und Kameras beginnen mit einer leeren Suche. Ein Filter ändert keine Werte.
+
+Nach der Anmeldung als Administrator **Reolink Direct** öffnen und oben die Kamera und gegebenenfalls den Kanal auswählen. Die Auswahl gilt für alle Bereiche.
+
+Klicke auf eine Rubrik, um sie einzeln zu öffnen oder zu schließen. Der Klappzustand bleibt während der Sitzung im Panel erhalten. Mit den Pfeiltasten wechselst du zwischen den Tabs, mit Pos1 und Ende zum ersten oder letzten Tab. Zum Öffnen oder Schließen einer fokussierten Rubrik drückst du Enter oder die Leertaste. Das Zuklappen ändert weder aktive Funktionen noch gespeicherte Werte.
+
+- **Kamera** enthält je nach Modell Bewegungsmelder, Bild, Licht, Objektiv, Aufzeichnung, Benachrichtigungen, PTZ und Wartung.
+- **Erkennung** enthält das automatische Prüfintervall und unterstützte KI-Empfindlichkeiten. 0 Sekunden deaktiviert die automatische Bildprüfung.
+- **Streams** zeigt die vom Gerät angebotenen Einstellungen für Haupt- und Nebenstream. Änderungen in diesen drei Tabs jeweils mit **Übernehmen** bestätigen.
+- **Audio** enthält Tonquelle, Pegelanzeige, Geräusch-, Ruf-, Sirenen- und Worterkennung. **Audio speichern** gilt für das ausgewählte Gerät und bei mehreren Kanälen für alle seine Kanäle. Der Eintrag wird bei geänderten Audiooptionen kurz neu geladen. Gespeicherte Audiooptionen älterer Versionen werden übernommen.
+- **Räume einmessen** enthält Kamerabild, Optik, Maße, Ecken, Objektklassen, Zonen und Grundriss.
+
+Unter **Einstellungen → Geräte & Dienste** eine Kamera hinzufügen oder über **Neu konfigurieren** die IP-Adresse, Verbindungsart und Anmeldedaten derselben Kamera ändern. Die bisherige UID wird beim Anmelden geprüft. Bestehende Entitäts-IDs und Automationen bleiben erhalten. Die Konfigurationsentitäten können weiterhin in Automationen genutzt werden.
+
+## Welche Funktionen bietet eine Kamera?
+
+**Seitenleiste → Reolink Direct → Kamera wählen**. Das Panel liest pro Gerät und Kanal die gemeldeten Fähigkeiten, aktuellen Werte und angebotenen Auswahllisten über den Reolink-Client. Das Modell dient der Anzeige. Welche Felder erscheinen, hängt von Hardware, Firmware, Kanal und den Berechtigungen des Kamerakontos ab. Aufklappen oder Wechseln der Tabs sendet keinen Stellbefehl.
+
+Das Panel benötigt für Kameraeinstellungen keine Home-Assistant-Entitäten. Es funktioniert unabhängig davon, ob vorhandene Regler in Home Assistant aktiviert sind oder umbenannt wurden. Bestehende Entitäten für Automationen bleiben erhalten. Nur die lokale Personenprüfung und die lokale Audioanalyse gehören zur Integration selbst. Die Auswahllisten für externe Tonquellen und Wyoming-Dienste beziehen sich weiterhin auf die dafür eingerichteten Quellen in Home Assistant.
+
+| Tab | Beispiele, falls vom jeweiligen Kanal gemeldet |
+| --- | --- |
+| Kamera | PIR, Status-LED, IR, Licht, Tag/Nacht, Umschaltschwelle, Anti-Flimmern, Bildwerte, Autofokus, optischer Zoom und Fokus |
+| Kamera mit PTZ | Automatische Rückkehr, Startposition und Wartezeit, Kalibrierung, automatische Verfolgung und Rückkehr nach Stillstand oder Verschwinden |
+| Erkennung | Bewegungs- und PIR-Empfindlichkeit, native Babyschrei-Empfindlichkeit, KI-Empfindlichkeit und Auslöseverzögerung je unterstützter Klasse |
+| Streams | Die tatsächlich gemeldeten Bitraten und Bildraten für Hauptstream und Nebenstream |
+| Audio | Mikrofon für Aufzeichnungen, Lautstärke und separat die lokale Tonanalyse von Reolink Direct |
+| Aufzeichnung und Ereignisse im Tab Kamera | Ereignisaufzeichnung, Nachlaufzeit, E-Mail, FTP, Push und Sirene bei Ereignissen |
+| Wartung im Tab Kamera | Modell und installierte Firmware, ggf. bekannter Updatehinweis, Neustart und Zeitsynchronisation bei Einzelgeräten |
+
+**Übernehmen** sendet einen einzelnen zulässigen Wert über den lokalen Kamerazugang. Die Integration prüft Kameraschlüssel, Kanal, Funktion, bisherigen Wert, Grenzen und Auswahlmöglichkeiten. Fehlerhafte Eingaben, veraltete Werte und nicht unterstützte Befehle werden zurückgewiesen. Für Aktionen wie Kalibrieren, Neustart und das Überschreiben der Startposition ist eine Bestätigung erforderlich. Die Firmwareanzeige stößt weder eine Internetabfrage noch eine Installation an.
+
+**Erneut laden** liest den aktuellen Stand des Reolink-Clients. Das Öffnen des Panels löst keine zusätzliche Abfrageschleife für Akkukameras aus. Für eine Erkennung mit Wert 0 gilt der von der Kamera gemeldete Wert. Ein fehlender Wert wird nicht als 0 angezeigt. Die lokale Personenprüfung arbeitet auch bei deaktiviertem Zahlenregler direkt mit dem Scanner. Die Pegelanzeige im Audiobereich liest den aktuellen Messwert direkt aus der laufenden Analyse.
+
+Ein Beispiel für zwei mögliche Profile: Eine Argus mit PIR meldet Bewegungs- und Akkuoptionen. Eine E1 Zoom mit Schwenk- und Neigefunktion kann zusätzlich ihre PTZ- und Tracking-Funktionen anbieten. Das Bild in den Kamera-Apps und der lokale Funktionsumfang können sich unterscheiden. Für eine bisher nur über die offizielle Reolink-Integration verbundene Kamera ist eine eigene Anmeldung bei Reolink Direct erforderlich. Prüfe bei PTZ-Kameras nach dem Schwenken die Ausrichtung der Raumeinmessung.
+
+## Sprache und Bedienung
+
+Das Panel verwendet die Profilsprache und das gewählte Farbschema. Deutsch gilt auch für de-AT und de-CH. Für weitere Sprachen gilt Englisch. Die Spracherkennung hat eine eigene Einstellung. Der Name in der Seitenleiste und das Logo sind für alle Benutzer gleich. Der gemeinsam gespeicherte Grundriss und automatisch erzeugte Entitätsnamen folgen der Systemsprache.
