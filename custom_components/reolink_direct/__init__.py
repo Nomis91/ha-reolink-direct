@@ -13,7 +13,7 @@ from reolink_aio.enums import ConnectionEnum
 from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
 
 DOMAIN = "reolink_direct"
-PLATFORMS = ["button", "camera", "binary_sensor", "sensor", "switch", "number", "select"]
+PLATFORMS = ["image", "button", "camera", "binary_sensor", "sensor", "switch", "number", "select"]
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -91,6 +91,18 @@ class CameraEntity(CoordinatorEntity):
         )
 
 
+async def async_setup(hass, config):
+    from .rooms import setup_panel
+    await setup_panel(hass)
+    return True
+
+
+async def async_remove_entry(hass, entry):
+    from .rooms import Room
+    for channel in entry.data.get("room_channels", []):
+        await Room(hass, entry, channel).store.async_remove()
+
+
 async def async_setup_entry(hass, entry):
     host = connect(entry.data)
     coordinator = CameraCoordinator(hass, entry, host)
@@ -121,6 +133,13 @@ async def async_setup_entry(hass, entry):
             coordinator.monitors = {channel: Monitor(entry, channel) for channel in host.channels}
         from .scanner import Scanner
         coordinator.scanners = {channel: Scanner(coordinator, channel) for channel in host.channels}
+        from .rooms import Room
+        for channel, scanner in coordinator.scanners.items():
+            scanner.room = Room(hass, entry, channel)
+            scanner.room.config = await scanner.room.store.async_load()
+            if scanner.room.config:
+                await scanner.room.publish()
+        coordinator.audio_settings = dict(entry.options)
         entry.runtime_data = coordinator
         entry.async_on_unload(entry.add_update_listener(reload_audio))
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
@@ -137,7 +156,8 @@ async def async_setup_entry(hass, entry):
 
 
 async def reload_audio(hass, entry):
-    await hass.config_entries.async_reload(entry.entry_id)
+    if entry.runtime_data.audio_settings != entry.options:
+        await hass.config_entries.async_reload(entry.entry_id)
 
 
 async def async_unload_entry(hass, entry):

@@ -30,7 +30,11 @@ def load_model(directory):
 
 
 def count_people(model, jpeg):
-    """Decode OpenCV Zoo YOLOX outputs and suppress overlapping person boxes."""
+    return len(detect(model, jpeg, [0]))
+
+
+def detect(model, jpeg, classes):
+    """Decode OpenCV Zoo YOLOX outputs and suppress overlaps per object class."""
     import numpy as np
     from PIL import Image
 
@@ -42,7 +46,9 @@ def count_people(model, jpeg):
     canvas[:size[1], :size[0]] = np.asarray(resized)
     from .inference import infer
     outputs = infer(model, canvas)
-    scores = outputs[:, 4] * outputs[:, 5]
+    labels = outputs[:, 5:].argmax(axis=1)
+    scores = outputs[:, 4] * outputs[:, 5:].max(axis=1)
+    scores[~np.isin(labels, classes)] = 0
     candidates = []
     offset = 0
     for stride in (8, 16, 32):
@@ -54,15 +60,18 @@ def count_people(model, jpeg):
             if not (0 <= x < size[0] and 0 <= y < size[1]):
                 continue
             w, h = np.exp(row[2:4]) * stride
-            candidates.append((scores[offset + index], x-w/2, y-h/2, x+w/2, y+h/2))
+            candidates.append((float(scores[offset + index]), int(labels[offset + index]), x-w/2, y-h/2, x+w/2, y+h/2))
         offset += side * side
     kept = []
-    for _, left, top, right, bottom in sorted(candidates, reverse=True):
+    for score, kind, left, top, right, bottom in sorted(candidates, reverse=True):
         area = (right-left) * (bottom-top)
-        for a, b, c, d in kept:
+        for _, previous, a, b, c, d in kept:
+            if previous != kind:
+                continue
             overlap = max(0, min(right, c)-max(left, a)) * max(0, min(bottom, d)-max(top, b))
             if overlap > 0.45 * (area + (c-a)*(d-b) - overlap):
                 break
         else:
-            kept.append((left, top, right, bottom))
-    return len(kept)
+            kept.append((score, kind, left, top, right, bottom))
+    return [(kind, score, float((left + right) / (2 * size[0])), float(min(bottom / size[1], 1)))
+            for score, kind, left, top, right, bottom in kept]

@@ -4,7 +4,28 @@
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.2.5 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
+**0.3.0 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
+
+## Räume einmessen und Treffer auf dem Grundriss anzeigen
+
+Als Administrator **Räume einmessen** in der Seitenleiste öffnen. Bei Bedarf nach dem Update den Browser neu laden. Jede in Reolink Direct eingerichtete Kamera hat eine eigene Einmessung. Bei mehreren Kanälen den passenden Kanal auswählen.
+
+1. **Kamerabild laden** öffnet ein Einzelbild. Auf dem Boden ein gut sichtbares Rechteck mit bekannten Maßen auswählen. Dafür eignet sich auch ein Teil des Raumes, zum Beispiel die Fläche zwischen vier Bodenmarkierungen.
+2. Vier Ecken im Uhrzeigersinn anklicken. Punkt 1 ist im Grundriss links oben, Punkt 2 rechts oben, Punkt 3 rechts unten und Punkt 4 links unten. Breite ist die Strecke 1–2, Tiefe die Strecke 2–3. Beide in Metern eintragen. Das Bild darf perspektivisch verzerrt sein.
+3. Raumname eintragen und Erkennungsarten auswählen, beispielsweise Person, Stuhl, Tisch, Hund oder Rucksack. Für einen Bereich einen eindeutigen Namen und einen Radius angeben und auf die Mitte im Plan tippen. Bis zu 20 Kreisbereiche dürfen sich überlappen.
+4. **Speichern → Jetzt prüfen**. **Personen jetzt prüfen** und das vorhandene **Intervall der Personenprüfung** aktualisieren den Grundriss ebenfalls. Die bisherige Personenzahl bezieht sich weiterhin auf das ganze Bild.
+5. Im Dashboard eine **Bildentitäten-Karte** (picture-entity) hinzufügen, als Entität das Bild **Grundriss** der Kamera auswählen. Die Entitäts-ID steht unter Einstellungen → Geräte & Dienste → Reolink Direct → Kamera. Das Planbild enthält ausschließlich den gezeichneten Raum und die erkannten Positionen.
+
+Die Attribute **positions** und **zones** der Bild-Entität enthalten Treffer mit Typ, geschätzter Sicherheit, Position in Metern und zugehörigen Bereichen. X wächst von links nach rechts, Y von oben nach unten. Beispiel für eine Template-Bedingung mit angepasster Entitäts-ID und dem Bereich Esstisch:
+
+```jinja
+{% set areas = state_attr('image.deine_kamera_grundriss', 'zones') %}
+{{ areas is mapping and 'Person' in areas.get('Esstisch', []) }}
+```
+
+Ein leeres Ergebnis bedeutet keine erkannten Treffer. Ohne aktuelle Prüfung oder nach Ablauf der Gültigkeit ist das Bild unverfügbar. Beim Speichern werden die vorige Messung und ihre Treffer ersetzt. **Einmessung löschen** entfernt nur die Geometrie und die Zuordnungen dieses Kanals.
+
+Die Projektion schätzt die Bodenposition über die untere Mitte des Erkennungsrahmens. Verdeckungen, sitzende Personen, Gegenstände auf Möbeln und Weitwinkelverzerrung können die Position verschieben. Bereiche außerhalb der Messfläche bleiben leer. Nach einem Kameraschwenk, Zoom oder Standortwechsel erneut einmessen. Kalibrierbilder werden nur auf Anforderung an die angemeldete Admin-Oberfläche übertragen. Home Assistant speichert die Einmessung lokal. Berechtigte Nutzer der Bild-Entität können den Plan und seine Positionsdaten sehen.
 
 ## Installation über HACS
 

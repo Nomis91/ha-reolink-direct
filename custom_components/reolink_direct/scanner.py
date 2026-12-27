@@ -25,6 +25,7 @@ class Scanner:
         self.task = None
         self.busy = False
         self.closed = False
+        self.room = None
 
     @callback
     def configure(self, seconds):
@@ -68,8 +69,20 @@ class Scanner:
             if not jpeg:
                 raise HomeAssistantError("Kein Kamerabild empfangen")
             async with lock:
-                count = await self.hass.async_add_executor_job(count_people, self.hass.data[key], jpeg)
+                config = self.room.config if self.room else None
+                if config:
+                    from .vision import detect
+                    hits = await self.hass.async_add_executor_job(
+                        detect, self.hass.data[key], jpeg, set(config["classes"]) | {0}
+                    )
+                    count = sum(kind == 0 for kind, *_ in hits)
+                    if self.room.config is config and not self.closed:
+                        await self.room.publish(hits)
+                else:
+                    count = await self.hass.async_add_executor_job(count_people, self.hass.data[key], jpeg)
         except Exception as exc:
+            if self.room and self.room.config:
+                await self.room.publish()
             async_dispatcher_send(self.hass, self.signal, None)
             raise HomeAssistantError(f"Bildprüfung fehlgeschlagen ({type(exc).__name__})") from exc
         else:
