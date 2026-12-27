@@ -20,7 +20,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
         entities.append(Alert(monitor, "noise", None))
         entities.append(Alert(monitor, "call", None))
         for word in monitor.words:
-            entities.append(Alert(monitor, "word_" + word, "Wort " + word))
+            alert = Alert(monitor, "word_" + word, None)
+            alert._attr_translation_key = "keyword"
+            alert._attr_translation_placeholders = {"word": word}
+            entities.append(alert)
     for channel in coordinator.host.channels:
         entities.append(Detection(coordinator, channel, "motion", None))
         for kind in coordinator.host.ai_supported_types(channel):

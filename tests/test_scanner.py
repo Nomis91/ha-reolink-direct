@@ -18,7 +18,13 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         modules["camera_test.vision"].load_model = Mock()
         modules["camera_test.vision"].count_people = Mock(return_value=2)
         modules["homeassistant.core"].callback = lambda f: f
-        modules["homeassistant.exceptions"].HomeAssistantError = RuntimeError
+        class TranslatedError(RuntimeError):
+            def __init__(self, *, translation_domain, translation_key, translation_placeholders=None):
+                super().__init__(translation_key)
+                self.translation_domain = translation_domain
+                self.translation_placeholders = translation_placeholders
+
+        modules["homeassistant.exceptions"].HomeAssistantError = TranslatedError
         self.send = modules["homeassistant.helpers.dispatcher"].async_dispatcher_send = Mock()
         self.timer = modules["homeassistant.helpers.event"].async_call_later = Mock()
         module = ModuleType("camera_test.scanner")
@@ -48,7 +54,7 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
     async def test_failed_image_reschedules(self):
         self.first.configure(90)
         self.host.get_snapshot.return_value = None
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "scan_failed|no_frame|scan_busy"):
             await self.first.scan()
         self.send.assert_called_once_with(self.hass, "test_vision_0", None)
         self.assertEqual(self.timer.call_count, 2)
@@ -57,7 +63,7 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         self.first.configure(60)
         async def change(*args, **kwargs):
             self.first.configure(180)
-            with self.assertRaises(RuntimeError):
+            with self.assertRaisesRegex(RuntimeError, "scan_failed|no_frame|scan_busy"):
                 await self.first.scan()
             return b"jpeg"
         self.host.get_snapshot.side_effect = change

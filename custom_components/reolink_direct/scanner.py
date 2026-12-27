@@ -50,7 +50,9 @@ class Scanner:
 
     async def scan(self):
         if self.closed or self.busy:
-            raise HomeAssistantError("Bildprüfung läuft bereits oder Kamera ist abgemeldet")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="scan_busy",
+            )
         self.busy = True
         started = monotonic()
         if self.cancel:
@@ -67,7 +69,9 @@ class Scanner:
             async with asyncio.timeout(35):
                 jpeg = await self.host.get_snapshot(self.channel, stream="main")
             if not jpeg:
-                raise HomeAssistantError("Kein Kamerabild empfangen")
+                raise HomeAssistantError(
+                    translation_domain=DOMAIN, translation_key="no_frame",
+                )
             async with lock:
                 config = self.room.config if self.room else None
                 if config:
@@ -84,7 +88,10 @@ class Scanner:
             if self.room and self.room.config:
                 await self.room.publish()
             async_dispatcher_send(self.hass, self.signal, None)
-            raise HomeAssistantError(f"Bildprüfung fehlgeschlagen ({type(exc).__name__})") from exc
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="scan_failed",
+                translation_placeholders={"reason": type(exc).__name__},
+            ) from exc
         else:
             if not self.closed:
                 async_dispatcher_send(self.hass, self.signal, count)

@@ -35,7 +35,7 @@
           "threshold": "Rufschwelle (dBFS)",
           "duration": "Mindestdauer (100-ms-Schritte)",
           "words": "Wörter oder Sätze, durch Kommas getrennt",
-          "language": "Sprache",
+          "language": "Sprache der Spracherkennung",
           "engine": "Wyoming-Spracherkennung"
         }
       }
@@ -74,6 +74,9 @@
       },
       "call": {
         "name": "Lauter Ruf"
+      },
+      "keyword": {
+        "name": "Schlüsselwort {word}"
       }
     },
     "number": {
@@ -97,6 +100,9 @@
       },
       "people_interval": {
         "name": "Intervall der Personenprüfung"
+      },
+      "ai_other": {
+        "name": "KI-Empfindlichkeit {kind}"
       }
     },
     "switch": {
@@ -147,6 +153,49 @@
       "sub_frame_rate": {
         "name": "Standardauflösung Bildrate"
       }
+    },
+    "image": {
+      "room_plan": {
+        "name": "Grundriss"
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "auto": "Automatisch",
+        "tcp": "TCP",
+        "udp": "UDP"
+      }
+    },
+    "speech_language": {
+      "options": {
+        "de": "Deutsch",
+        "en": "Englisch",
+        "fr": "Französisch",
+        "it": "Italienisch",
+        "es": "Spanisch"
+      }
+    }
+  },
+  "exceptions": {
+    "ai_unavailable": {
+      "message": "KI-Empfindlichkeit ist für diese Erkennungsart nicht verfügbar."
+    },
+    "ai_unsupported": {
+      "message": "Kamera unterstützt diese KI-Einstellung nicht."
+    },
+    "invalid_interval": {
+      "message": "Bitte 0 oder ein Vielfaches von 10 Sekunden eingeben."
+    },
+    "scan_busy": {
+      "message": "Bildprüfung läuft bereits oder Kamera ist abgemeldet"
+    },
+    "no_frame": {
+      "message": "Kein Kamerabild empfangen"
+    },
+    "scan_failed": {
+      "message": "Bildprüfung fehlgeschlagen ({reason})"
     }
   }
 }

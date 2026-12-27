@@ -35,7 +35,7 @@
           "threshold": "Call threshold (dBFS)",
           "duration": "Minimum duration (100 ms steps)",
           "words": "Words or phrases separated by commas",
-          "language": "Language",
+          "language": "Speech recognition language",
           "engine": "Wyoming speech recognition"
         }
       }
@@ -74,6 +74,9 @@
       },
       "call": {
         "name": "Loud call (level)"
+      },
+      "keyword": {
+        "name": "Keyword {word}"
       }
     },
     "number": {
@@ -97,6 +100,9 @@
       },
       "people_interval": {
         "name": "Person detection interval"
+      },
+      "ai_other": {
+        "name": "AI sensitivity for {kind}"
       }
     },
     "switch": {
@@ -128,25 +134,68 @@
     },
     "camera": {
       "main": {
-        "name": "Clear"
+        "name": "High resolution"
       },
       "sub": {
-        "name": "Fluent"
+        "name": "Standard resolution"
       }
     },
     "select": {
       "main_bit_rate": {
-        "name": "Clear bit rate"
+        "name": "High resolution bit rate"
       },
       "main_frame_rate": {
-        "name": "Clear frame rate"
+        "name": "High resolution frame rate"
       },
       "sub_bit_rate": {
-        "name": "Fluent bit rate"
+        "name": "Standard resolution bit rate"
       },
       "sub_frame_rate": {
-        "name": "Fluent frame rate"
+        "name": "Standard resolution frame rate"
       }
+    },
+    "image": {
+      "room_plan": {
+        "name": "Floor plan"
+      }
+    }
+  },
+  "selector": {
+    "transport": {
+      "options": {
+        "auto": "Automatic",
+        "tcp": "TCP",
+        "udp": "UDP"
+      }
+    },
+    "speech_language": {
+      "options": {
+        "de": "German",
+        "en": "English",
+        "fr": "French",
+        "it": "Italian",
+        "es": "Spanish"
+      }
+    }
+  },
+  "exceptions": {
+    "ai_unavailable": {
+      "message": "AI sensitivity is unavailable for this detection type."
+    },
+    "ai_unsupported": {
+      "message": "The camera does not support this AI setting."
+    },
+    "invalid_interval": {
+      "message": "Enter 0 or a multiple of 10 seconds."
+    },
+    "scan_busy": {
+      "message": "An image check is running or the camera is offline."
+    },
+    "no_frame": {
+      "message": "No camera image received."
+    },
+    "scan_failed": {
+      "message": "Image check failed ({reason})"
     }
   }
 }

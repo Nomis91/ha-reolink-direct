@@ -5,7 +5,10 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.components import webhook
-from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, TextSelectorType
+from homeassistant.helpers.selector import (
+    SelectSelector, SelectSelectorConfig, SelectSelectorMode,
+    TextSelector, TextSelectorConfig, TextSelectorType,
+)
 from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
 
 from . import DOMAIN, connect
@@ -68,7 +71,9 @@ class DirectFlow(config_entries.ConfigFlow, domain=DOMAIN):
         fields = {}
         if self.cameras:
             fields[vol.Optional("camera")] = vol.In({uid: f"{ip} ({uid})" for uid, ip in self.cameras.items()})
-        fields[vol.Required("transport", default="auto")] = vol.In(["auto", "tcp", "udp"])
+        fields[vol.Required("transport", default="auto")] = SelectSelector(
+            SelectSelectorConfig(options=["auto", "tcp", "udp"], translation_key="transport", mode=SelectSelectorMode.DROPDOWN)
+        )
         fields[vol.Optional("host")] = str
         fields[vol.Optional("uid")] = str
         if entries:
@@ -112,7 +117,9 @@ class AudioOptions(config_entries.OptionsFlow):
             vol.Required("threshold", default=options.get("threshold", -18)): vol.All(vol.Coerce(int), vol.Range(min=-60, max=-1)),
             vol.Required("duration", default=options.get("duration", 4)): vol.All(vol.Coerce(int), vol.Range(min=1, max=30)),
             vol.Optional("words", default=", ".join(options.get("words", []))): str,
-            vol.Required("language", default=options.get("language", "de")): vol.In(["de", "en", "fr", "it", "es"]),
+            vol.Required("language", default=options.get("language", "de")): SelectSelector(
+                SelectSelectorConfig(options=["de", "en", "fr", "it", "es"], translation_key="speech_language", mode=SelectSelectorMode.DROPDOWN)
+            ),
         }
         if engines:
             field = vol.Optional("engine", default=options["engine"]) if options.get("engine") in engines else vol.Optional("engine")

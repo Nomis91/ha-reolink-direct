@@ -61,7 +61,34 @@ def project(config, detections):
     return results
 
 
-def draw_plan(config, results):
+# A single cached PNG is shared by all viewers. Event payloads retain their original labels.
+ENGLISH_LABELS = {
+    "Fahrrad": "Bicycle",
+    "Auto": "Car",
+    "Motorrad": "Motorcycle",
+    "Lkw": "Truck",
+    "Vogel": "Bird",
+    "Katze": "Cat",
+    "Hund": "Dog",
+    "Rucksack": "Backpack",
+    "Tasche": "Bag",
+    "Koffer": "Suitcase",
+    "Flasche": "Bottle",
+    "Tasse": "Cup",
+    "Stuhl": "Chair",
+    "Pflanze": "Plant",
+    "Bett": "Bed",
+    "Tisch": "Table",
+    "Fernseher": "TV",
+    "Handy": "Mobile phone",
+    "Mikrowelle": "Microwave",
+    "Backofen": "Oven",
+    "Kühlschrank": "Refrigerator",
+    "Buch": "Book",
+}
+
+
+def draw_plan(config, results, language="de"):
     """Render a dashboard-ready plan without including the camera image."""
     from io import BytesIO
     from PIL import Image, ImageDraw, ImageFont
@@ -76,7 +103,12 @@ def draw_plan(config, results):
     right, bottom = 960-left, 682-top
     pen.text((36, 20), config["name"], fill="#193853", font=font(29))
     relative = config.get("relative", False)
-    caption_size = "Relative Position (%)" if relative else f"{width:g} x {depth:g} m"
+    german = language.lower().startswith("de")
+    caption_size = "Relative Position (%)" if german else "Relative position (%)"
+    if not relative:
+        caption_size = f"{width:g} × {depth:g} m"
+        if german:
+            caption_size = caption_size.replace(".", ",")
     pen.text((924, 24), caption_size, fill="#435a70", font=font(23), anchor="ra")
     pen.rectangle((left, top, right, bottom), fill="white", outline="#385673", width=4)
     for i in range(10 if relative else 1, math.ceil(width), 10 if relative else 1):
@@ -92,10 +124,13 @@ def draw_plan(config, results):
         x, y = left+item["x"]*scale, top+item["y"]*scale
         color = "#0068c4" if item["type"]=="Person" else "#008473"
         pen.ellipse((x-11, y-11, x+11, y+11), fill=color, outline="white", width=2)
-        pen.text((max(75,min(885,x)), y+15), item["type"], anchor="mt", fill=color, font=font(17))
-    caption = "Noch keine aktuelle Prüfung" if results is None else (
-        f"Personen: {sum(item['type']=='Person' for item in results)}     Weitere Treffer: {sum(item['type']!='Person' for item in results)}"
-    )
+        label = item["type"] if german else ENGLISH_LABELS.get(item["type"], item["type"])
+        pen.text((max(75,min(885,x)), y+15), label, anchor="mt", fill=color, font=font(17))
+    caption = "Noch keine aktuelle Prüfung" if german else "No recent scan"
+    if results is not None:
+        count = sum(item["type"] == "Person" for item in results)
+        people, others = ("Personen", "Weitere Treffer") if german else ("People", "Other detections")
+        caption = f"{people}: {count}     {others}: {len(results) - count}"
     pen.text((36, 622), caption, fill="#193853", font=font(22))
     data = BytesIO()
     image.save(data, format="PNG")

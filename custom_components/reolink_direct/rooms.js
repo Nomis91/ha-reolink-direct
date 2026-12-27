@@ -1,15 +1,214 @@
+// Values sent by the camera service stay stable across language changes.
+const PANEL_TEXT = {
+  title: {"de":"Räume einmessen","en":"Room calibration"},
+  camera: {"de":"Kamera","en":"Camera"},
+  auto: {"de":"Automatisch einmessen","en":"Calibrate automatically"},
+  load: {"de":"Kamerabild laden","en":"Load camera image"},
+  scan: {"de":"Jetzt prüfen","en":"Check now"},
+  loading: {"de":"Kameras werden geladen …","en":"Loading cameras …"},
+  optics: {"de":"Objektiv und Montage","en":"Lens and mounting"},
+  preset: {"de":"Reolink-Profil","en":"Reolink profile"},
+  height: {"de":"Höhe der Linse (m)","en":"Lens height (m)"},
+  heightHelp: {"de":"Boden bis Objektivmitte","en":"Floor to lens centre"},
+  tilt: {"de":"Neigung nach unten (°)","en":"Downward tilt (°)"},
+  tiltHelp: {"de":"0 waagerecht · 90 senkrecht","en":"0 horizontal · 90 straight down"},
+  deriveTitle: {"de":"Neigung über einen Bodenpunkt bestimmen","en":"Calculate tilt from a point on the floor"},
+  deriveHelp: {"de":"Lade das Bild und suche das Fadenkreuz in der Mitte. Ist dort freier Boden sichtbar? Miss am Boden vom Lot unter dem Objektiv bis zu diesem Punkt.","en":"Load an image and find the centre crosshair. If it points at a clear spot on the floor, measure along the floor from directly below the lens to that spot."},
+  distance: {"de":"Entfernte Ecken reagieren stark auf den Winkel. Nähere Bodenpunkte wählen oder steiler nach unten ausrichten.","en":"Distant corners are sensitive to tilt. Choose nearer points or aim the camera further down."},
+  derive: {"de":"Neigung übernehmen","en":"Use calculated tilt"},
+  advanced: {"de":"Bildwinkel und Feineinstellung","en":"Field of view and fine-tuning"},
+  horizontal: {"de":"Horizontal (°)","en":"Horizontal (°)"},
+  vertical: {"de":"Vertikal (°)","en":"Vertical (°)"},
+  roll: {"de":"Bilddrehung (°)","en":"Image rotation (°)"},
+  distortion: {"de":"Randkorrektur","en":"Edge correction"},
+  lensHint: {"de":"Bildwinkel des aktuellen Zooms verwenden. Fällt eine waagerechte Linie im Bild nach rechts ab, ist die Bilddrehung positiv. Randkorrektur ohne Vergleichsmessung bei 0 lassen.","en":"Use the field of view at the current zoom. If a level line slopes down to the right in the image, rotation is positive. Leave edge correction at 0 unless you have a reference measurement."},
+  sheet: {"de":"Reolink-Datenblatt","en":"Reolink specifications"},
+  estimate: {"de":"Maße aus vier Ecken schätzen","en":"Estimate dimensions from four corners"},
+  compare: {"de":"Maße vergleichen","en":"Compare dimensions"},
+  improve: {"de":"Genauigkeit verbessern","en":"Improve accuracy"},
+  heightTip: {"de":"Miss senkrecht vom Boden bis zur Objektivmitte. Die Neigung der Blickrichtung zur Waagerechten messen. Eine senkrecht nach unten gerichtete Kamera hat 90°.","en":"Measure vertically from the floor to the centre of the lens. Measure the viewing angle down from horizontal. A camera pointing straight down has a tilt of 90°."},
+  floorTip: {"de":"Vier Punkte auf einer ebenen, rechteckigen Bodenfläche weit auseinander setzen. Bildränder, verdeckte Füße und den Horizont meiden.","en":"Choose four widely spaced points on a flat, rectangular floor surface. Avoid the edges of the image, hidden feet and the horizon."},
+  checkTip: {"de":"Eine bekannte Breite und Tiefe eintragen und „Maße vergleichen“ wählen. Gemessene Längen haben beim Speichern Vorrang. Mit einem weiteren bekannten Bodenpunkt gegenprüfen.","en":"Enter a known width and depth and select “Compare dimensions”. Measured lengths take priority when saving. Check a separate point on the floor as well."},
+  ptzTip: {"de":"Bei Schwenk, Zoom, Bildzuschnitt oder geänderter Montage die Einmessung wiederholen. Die Kamera auf die gleiche Position zurückstellen und automatische Verfolgung prüfen.","en":"Repeat calibration after panning, zooming, cropping the image or moving the camera. Return to the same position and check automatic tracking."},
+  floor: {"de":"Bodenfläche","en":"Floor area"},
+  empty: {"de":"Lade ein Bild der gewählten Kamera, um die Ecken zu setzen.","en":"Load an image from the selected camera to mark the corners."},
+  undo: {"de":"Letzten Punkt entfernen","en":"Undo last point"},
+  reset: {"de":"Neu markieren","en":"Start over"},
+  revert: {"de":"Entwurf verwerfen","en":"Discard draft"},
+  cornersHelp: {"de":"Die Automatik schlägt eine sichtbare Teilfläche vor. Prüfe, ob die Punkte auf dem Boden liegen. Alternativ: vier Ecken eines Rechtecks manuell setzen. Die erste Ecke ist links oben im Grundriss. Weiter im Uhrzeigersinn: rechts oben, rechts unten, links unten.","en":"The automatic suggestion covers part of the visible floor. Check that the corners are on the floor. You can also mark a rectangle manually. Start at the top left of the floor plan and continue clockwise: top right, bottom right, bottom left."},
+  recognition: {"de":"Erkennung","en":"Detection"},
+  plan: {"de":"Grundriss","en":"Floor plan"},
+  name: {"de":"Raum oder Messfläche","en":"Room or measured area"},
+  relative: {"de":"Relative Positionen (0–100 %)","en":"Relative positions (0–100%)"},
+  width: {"de":"Breite (m)","en":"Width (m)"},
+  depth: {"de":"Tiefe (m)","en":"Depth (m)"},
+  planLabel: {"de":"Bereich auf dem Grundriss wählen","en":"Select a zone on the floor plan"},
+  zoneHelp: {"de":"Gib einen Namen und Radius ein. Tippe dann auf den Mittelpunkt des Bereichs im Plan.","en":"Enter a name and a radius, then tap the centre of the zone on the plan."},
+  zone: {"de":"Bereich","en":"Zone"},
+  zoneExample: {"de":"z. B. Esstisch","en":"e.g. Dining table"},
+  radius: {"de":"Radius (","en":"Radius ("},
+  save: {"de":"Speichern","en":"Save"},
+  clear: {"de":"Einmessung löschen","en":"Delete calibration"},
+  enterHeight: {"de":"Bitte Höhe und Abstand zum Bodenpunkt in der Bildmitte eingeben.","en":"Enter the lens height and the distance to the floor point at the centre of the image."},
+  derivedTilt: {"de":"Aus dem Bodenabstand berechnete Neigung: ","en":"Tilt calculated from floor distance: "},
+  replaceCorners: {"de":"Bisherige Eckpunkte im Entwurf durch einen neuen Vorschlag ersetzen? Erst Speichern ändert die Einmessung.","en":"Replace the current draft corners with a new suggestion? The calibration changes only when you save."},
+  keepCorners: {"de":"Bisherige Punkte beibehalten.","en":"Kept the previous points."},
+  analyzing: {"de":"Kamerabild wird geladen und lokal ausgewertet …","en":"Loading and analysing the camera image locally …"},
+  noFloor: {"de":"Keine eindeutige Bodenfläche gefunden. Ecken manuell markieren oder bei besserem Licht erneut versuchen.","en":"No clear floor area found. Mark the corners manually or try again with better lighting."},
+  suggestion: {"de":"Vorschlag für eine freie Teilfläche. Prüfe alle vier Ecken und vorhandene Bereiche vor dem Speichern.","en":"Suggested open area. Check all four corners and existing zones before saving."},
+  removeZones: {"de":"Beim Wechsel der Einheit werden die Bereiche im Entwurf entfernt. Fortfahren?","en":"Changing units removes the zones from the draft. Continue?"},
+  imageLoaded: {"de":"Bild geladen. Prüfe das vorgeschlagene Objektiv und die Bodenecken.","en":"Image loaded. Check the suggested lens and the floor corners."},
+  reverted: {"de":"Entwurf verworfen.","en":"Draft discarded."},
+  enterZone: {"de":"Bitte Bereichsnamen und Radius eingeben.","en":"Enter a zone name and radius."},
+  outsidePlan: {"de":"Bitte innerhalb der Fläche tippen.","en":"Tap inside the floor area."},
+  incomplete: {"de":"Name, beide Maße, vier Ecken und mindestens eine Erkennungsart angeben.","en":"Enter a name, both dimensions, four corners and at least one detection class."},
+  recalculate: {"de":"Nach Änderungen zuerst Maße neu schätzen oder gemessene Maße vergleichen.","en":"After making changes, estimate the dimensions again or compare the measured lengths."},
+  saved: {"de":"Gespeichert. „Jetzt prüfen“ aktualisiert den Grundriss.","en":"Saved. Select “Check now” to update the floor plan."},
+  noHits: {"de":"Keine Treffer auf der eingemessenen Fläche.","en":"No detections inside the calibrated area."},
+  clearConfirm: {"de":"Einmessung und Bereiche dieser Kamera löschen?","en":"Delete this camera’s calibration and zones?"},
+  noCamera: {"de":"Keine Kamera geladen. Richte zuerst eine Kamera in Reolink Direct ein.","en":"No camera loaded. Set up a camera in Reolink Direct first."},
+  wait: {"de":"Bitte warten …","en":"Please wait …"},
+  unreachable: {"de":"Kamera nicht erreichbar.","en":"Camera unreachable."},
+  dirty: {"de":"Änderungen noch nicht gespeichert.","en":"Unsaved changes."},
+  discardConfirm: {"de":"Ungespeicherte Einmessung verwerfen?","en":"Discard the unsaved calibration?"},
+  restored: {"de":"Einmessung geladen. Zum Prüfen ist kein neues Kalibrierbild nötig.","en":"Calibration loaded. You can check it without a new calibration image."},
+  fresh: {"de":"Noch keine Einmessung gespeichert.","en":"No calibration saved yet."},
+  supplyFov: {"de":"Bildwinkel der Gerätevariante ergänzen oder Automatik starten","en":"Enter the field of view for your camera variant or run automatic calibration"},
+  optional: {"de":"Höhe und Neigung sind optional. Mit beiden Angaben schätzt die Automatik die markierte Fläche in Metern.","en":"Height and tilt are optional. Provide both to estimate the selected area in metres."},
+  noProfile: {"de":"Kein eindeutiges Profil. Bildwinkel passend zur Auflösung und zum Zoom aus dem Datenblatt übernehmen.","en":"No matching profile. Use the horizontal and vertical angles for this resolution and zoom from the data sheet."},
+  approx: {"de":"Näherung aus 122° diagonal. Die Auflösung allein belegt die Gerätevariante nicht. Mit einer bekannten Strecke vergleichen.","en":"Approximation based on a 122° diagonal. Resolution alone cannot identify the hardware variant. Check against a known distance."},
+  zoom: {"de":"Zoomstellung prüfen. Bei Zwischenstufen aktuelle Bildwinkel eintragen.","en":"Check the zoom position. For intermediate settings, enter the current field of view."},
+  ptz: {"de":"Schwenkposition fixieren und automatische Verfolgung prüfen.","en":"Lock the pan position and check automatic tracking."},
+  aspect: {"de":"Das Seitenverhältnis hat sich geändert. Bildausschnitt und Eckpunkte neu prüfen.","en":"The aspect ratio has changed. Check the crop and corners again."},
+  zoomChanged: {"de":"Gespeicherte Optik und Zoom-Vorschlag unterscheiden sich. Aktuelle Zoomposition prüfen.","en":"The saved lens and suggested zoom differ. Check the current zoom setting."},
+  modelChanged: {"de":"Das aktuelle Kameraprofil weicht vom gespeicherten ab. Variante vor dem Speichern kontrollieren.","en":"The current camera profile differs from the saved one. Check the variant before saving."},
+  changed: {"de":"Einstellungen geändert. Schätzung oder Kontrollmessung wiederholen.","en":"Settings changed. Repeat the estimate or reference check."},
+  invalidOptics: {"de":"Bitte Höhe, Neigung und beide Bildwinkel im gültigen Bereich angeben.","en":"Enter valid values for height, tilt and both viewing angles."},
+  needCorners: {"de":"Zuerst vier Bodenecken markieren oder die Automatik verwenden.","en":"Mark four floor corners first or use automatic calibration."},
+  tooSmall: {"de":"Fläche zu klein. Größeres Bodenrechteck markieren.","en":"Area too small. Mark a larger rectangle on the floor."},
+  replaceZones: {"de":"Die neue Messfläche ändert den Bezug der Bereiche. Bereiche im Entwurf entfernen und fortfahren?","en":"The new floor area changes the reference for the zones. Remove the zones from the draft and continue?"},
+  keepZones: {"de":"Bisherige Bereiche beibehalten. Bitte die Messfläche prüfen.","en":"Existing zones kept. Check the floor area."},
+  measured: {"de":"Rechteck auf der Bodenebene geschätzt. Prüfe die angepassten Ecken vor dem Speichern.","en":"Estimated a rectangle on the floor. Check the adjusted corners before saving."},
+  needMetres: {"de":"Prozent abwählen und beide gemessenen Seiten eingeben.","en":"Turn off percentages and enter both measured lengths."},
+  difference: {"de":"Differenz zur Eingabe (Schätzung minus Messung): Breite ","en":"Difference from input (estimate minus measurement): width "},
+  depthPart: {"de":" m, Tiefe ","en":" m, depth "},
+  deviation: {"de":"Über 10 % Abweichung. Höhe, Neigung und Bildwinkel prüfen. Die eingegebenen Maße bleiben erhalten.","en":"Deviation exceeds 10%. Check height, tilt and field of view. Your measurements have been kept."},
+  comparison: {"de":"Kontrollmessung abgeschlossen. Eingetragene Maße beibehalten.","en":"Reference check complete. Your measurements have been kept."},
+  lengths: {"de":"Seiten 1–2 / 2–3 / 3–4 / 4–1 vor der Anpassung: ","en":"Sides 1–2 / 2–3 / 3–4 / 4–1 before adjustment: "},
+  mismatch: {"de":"Gegenüberliegende Kanten weichen um bis zu ","en":"Opposite sides differ by up to "},
+  mismatchEnd: {"de":" % ab.","en":"%."},
+  horizon: {"de":"Punkt am oder über dem Horizont. Obere Ecken tiefer setzen und Neigung prüfen.","en":"A point is at or above the horizon. Move the top corners down and check the tilt."},
+  tiltEffect: {"de":"1° weniger Neigung verschiebt die Bodenentfernung an den Ecken um bis zu ","en":"With 1° less tilt, the floor distance at a corner changes by up to "},
+  relativeHint: {"de":"Links oben 0 / 0 %, rechts unten 100 / 100 %. Für Meterwerte den Haken entfernen und die markierten Strecken 1–2 und 2–3 messen.","en":"Top left: 0 / 0%, bottom right: 100 / 100%. For metres, uncheck this option and measure sides 1–2 and 2–3."},
+  metricHint: {"de":"Breite: Ecke 1 bis 2. Tiefe: Ecke 2 bis 3.","en":"Width: corners 1 to 2. Depth: corners 2 to 3."},
+  complete: {"de":"Alle vier Punkte gesetzt.","en":"All four corners marked."},
+  next: {"de":"Nächste Ecke: ","en":"Next corner: "},
+  topLeft: {"de":"links oben","en":"top left"},
+  topRight: {"de":"rechts oben","en":"top right"},
+  bottomRight: {"de":"rechts unten","en":"bottom right"},
+  bottomLeft: {"de":"links unten","en":"bottom left"},
+  moveHint: {"de":"Zum Korrigieren eine Ecke wählen und im Bild neu setzen.","en":"Choose a corner to correct, then tap its new position in the image."},
+  moveCorner: {"de":"Neue Position für Ecke ","en":"Tap the new position of corner "},
+  moveEnd: {"de":" im Bild antippen.","en":" in the image."},
+  deleteZone: {"de":"Entfernen","en":"Remove"},
+  needSize: {"de":"Breite und Tiefe eingeben","en":"Enter width and depth"},
+  invalidSize: {"de":"Ungültige Kameramaße.","en":"Invalid camera dimensions."},
+  length: {"de":"Unplausible Seitenlänge. Ecken und Kamerawinkel prüfen.","en":"Unrealistic side length. Check the corners and camera angles."},
+  shape: {"de":"Die Fläche wirkt am Boden nicht rechteckig. Parallele Kanten markieren, Neigung und seitliche Drehung prüfen.","en":"The floor area does not look rectangular. Mark parallel edges and check tilt and roll."},
+  lensEdge: {"de":"Die Randverzeichnung kann hier stärker sein. Punkte näher zur Bildmitte setzen.","en":"Distortion may be stronger here. Move the points closer to the centre of the image."},
+  wideLens: {"de":"Bei weitem Bildwinkel eine bekannte Strecke in der Bildmitte und am Rand vergleichen.","en":"With a wide field of view, compare a known length at the centre and the edge of the image."},
+  diagonal: {"de":"Bildwinkel aus 122° Diagonale abgeleitet. Zur Kontrolle eine bekannte Bodenstrecke messen.","en":"Field of view derived from a 122° diagonal. Measure a known distance on the floor to check it."},
+  ptzLock: {"de":"PTZ auf der eingemessenen Position fixieren und nach Schwenk oder Zoom erneut einmessen.","en":"Lock the calibrated PTZ position and recalibrate after panning or zooming."},
+  noAxis: {"de":"Keine eindeutige Breitenachse. Eckpunkte prüfen.","en":"Cannot determine the width axis. Check the corners."},
+  noArea: {"de":"Bodenfläche nicht eindeutig. Bitte die vier Ecken prüfen.","en":"Cannot determine the floor area. Check all four corners."},
+  outsideCamera: {"de":"Bodenfläche außerhalb der Kamera.","en":"The floor area is outside the camera view."},
+  calibrationError: {"de":"Randkorrektur oder Ecken prüfen.","en":"Check edge correction and corners."},
+  floorSmall: {"de":"Nutzbare Fläche zu klein. Größeres Bodenrechteck markieren.","en":"Usable area too small. Mark a larger rectangle on the floor."},
+  relativeArea: {"de":"Relative Grundrisse verwenden 100 x 100 Prozent.","en":"Relative floor plans use 100 × 100 percent."},
+  zoneOutside: {"de":"Bereich liegt außerhalb der Fläche.","en":"Zone lies outside the floor area."},
+  duplicateZone: {"de":"Bereichsnamen müssen eindeutig sein.","en":"Zone names must be unique."},
+  cameraMissing: {"de":"Kamera nicht geladen.","en":"Camera not loaded."},
+  emptyImage: {"de":"Kein Kamerabild empfangen.","en":"No camera image received."},
+  missingData: {"de":"Kameraparameter und Eckpunkte fehlen.","en":"Camera settings and corners are missing."},
+  missingDims: {"de":"Maße und Eckpunkte fehlen.","en":"Dimensions and corners are missing."},
+  fourPoints: {"de":"Vier Bildpunkte erforderlich.","en":"Four image points are required."},
+  invalidSides: {"de":"Seitenlängen müssen zwischen 0,25 und 100 m liegen.","en":"Side lengths must be between 0.25 and 100 m."},
+  clockwise: {"de":"Vier Ecken im Uhrzeigersinn mit ausreichend Abstand wählen.","en":"Select four well-spaced corners clockwise."},
+  ambiguous: {"de":"Bodenfläche nicht eindeutig.","en":"Cannot determine the floor area."},
+  running: {"de":"Bildprüfung läuft bereits oder Kamera ist abgemeldet","en":"An image check is running or the camera is offline."},
+  noPicture: {"de":"Kein Kamerabild empfangen","en":"No camera image received"},
+  corner: {"de":"Ecke ","en":"Corner "},
+  logo: {"de":"Direct für Reolink","en":"Direct for Reolink"},
+  serverError: {"de":"Prüfung fehlgeschlagen","en":"Check failed"},
+  formInvalid: {"de":"Eingaben prüfen. Pflichtfelder und Wertebereiche beachten.","en":"Check required fields and allowed values."},
+  manualProfile: {"de":"Eigene Bildwinkel","en":"Custom field of view"},
+  zoomCheck: {"de":"Zoomstellung prüfen","en":"Check zoom position"},
+  zoomPosition: {"de":"Zoomposition ","en":"Zoom position "},
+  inactive: {"de":"Noch keine aktuelle Prüfung","en":"No recent scan"},
+  footPersons: {"de":"Personen","en":"People"},
+  footOther: {"de":"Weitere Treffer","en":"Other detections"},
+  by: {"de":"Relative Position (%)","en":"Relative position (%)"},
+  unknownCamera: {"de":"Unbekannt","en":"Unknown"},
+  unavailable: {"de":"Kamera nicht erreichbar.","en":"Camera unavailable."},
+  applied: {"de":"Entwurf verworfen.","en":"Draft discarded."},
+  profileManual: {"de":"Eigene Bildwinkel","en":"Custom field of view"},
+  telem: {"de":"Tele","en":"Telephoto"},
+  wideAngle: {"de":"Weitwinkel","en":"Wide angle"},
+  initial: {"de":"Noch keine aktuelle Prüfung","en":"No recent scan"},
+  failed: {"de":"Prüfung fehlgeschlagen: ","en":"Check failed: "},
+  zoomLabel: {"de":"Zoomposition ","en":"Zoom position "},
+  quiet: {"de":"Zoomstellung prüfen","en":"Check zoom position"},
+  extra: {"de":"Weiter","en":"Next"},
+  object_person: {"de":"Person","en":"Person"},
+  object_bicycle: {"de":"Fahrrad","en":"Bicycle"},
+  object_car: {"de":"Auto","en":"Car"},
+  object_bike: {"de":"Motorrad","en":"Motorcycle"},
+  object_bus: {"de":"Bus","en":"Bus"},
+  object_truck: {"de":"Lkw","en":"Truck"},
+  object_bird: {"de":"Vogel","en":"Bird"},
+  object_cat: {"de":"Katze","en":"Cat"},
+  object_dog: {"de":"Hund","en":"Dog"},
+  object_backpack: {"de":"Rucksack","en":"Backpack"},
+  object_bag: {"de":"Tasche","en":"Bag"},
+  object_suitcase: {"de":"Koffer","en":"Suitcase"},
+  object_bottle: {"de":"Flasche","en":"Bottle"},
+  object_cup: {"de":"Tasse","en":"Cup"},
+  object_chair: {"de":"Stuhl","en":"Chair"},
+  object_sofa: {"de":"Sofa","en":"Sofa"},
+  object_plant: {"de":"Pflanze","en":"Plant"},
+  object_bed: {"de":"Bett","en":"Bed"},
+  object_table: {"de":"Tisch","en":"Table"},
+  object_tv: {"de":"Fernseher","en":"TV"},
+  object_laptop: {"de":"Laptop","en":"Laptop"},
+  object_phone: {"de":"Handy","en":"Mobile phone"},
+  object_microwave: {"de":"Mikrowelle","en":"Microwave"},
+  object_oven: {"de":"Backofen","en":"Oven"},
+  object_fridge: {"de":"Kühlschrank","en":"Refrigerator"},
+  object_book: {"de":"Buch","en":"Book"},
+};
+const PANEL_KEYS = new Map(Object.entries(PANEL_TEXT).map(([key, pair]) => [pair.de, key]));
+
 // Home Assistant supplies the authenticated connection and the active theme.
 class ReolinkRooms extends HTMLElement {
   set hass(value) {
     this.ha = value;
+    const previous=this.language;
+    this.language=/^de(?:-|_|$)/i.test(value.locale?.language || value.language || "en") ? "de" : "en";
+    this.dark=!!value.themes?.darkMode;
     if (!this.shadowRoot) this.start();
-    else this.shadowRoot.querySelector("ha-menu-button").hass = value;
+    else {
+      this.shadowRoot.querySelector("ha-menu-button").hass = value;
+      if(previous!==this.language) this.localize();
+      this.updateBrand();
+    }
   }
 
   async start() {
     const root = this.attachShadow({mode:"open"});
     root.innerHTML = `
       <style>
+        #wordmark{margin-inline-start:auto;object-fit:contain;max-width:38vw;height:auto}
+        @media(max-width:500px){header{font-size:16px!important;gap:8px!important}#wordmark{max-width:31vw}}
         details{margin:12px 0}summary{cursor:pointer;color:var(--primary-color);font-weight:500}#advice{border-left:3px solid var(--primary-color);padding:4px 12px;color:var(--primary-text-color)}#profile{max-width:100%}#sheet{color:var(--primary-color)}
         :host{display:block;background:var(--primary-background-color);color:var(--primary-text-color);height:100%;overflow:auto;font:var(--ha-font-body-medium,15px system-ui)}
         header{display:flex;align-items:center;gap:14px;padding:12px 18px;font-size:20px;background:var(--card-background-color);border-bottom:1px solid var(--divider-color)}
@@ -36,67 +235,70 @@ class ReolinkRooms extends HTMLElement {
         #remove{color:var(--error-color);margin-left:auto}
         @media(max-width:800px){main{grid-template-columns:1fr;padding:10px}section{padding:13px}.row button{font-size:14px}}
       </style>
-      <header><ha-menu-button></ha-menu-button>Räume einmessen</header>
+      <header><ha-menu-button></ha-menu-button><span data-label="title"></span><img id="wordmark" width="154" height="54"></header>
       <main>
-        <section class="wide"><div class="row"><label>Kamera<select id="camera"></select></label>
-        <button id="auto" class="primary">Automatisch einmessen</button><button id="load">Kamerabild laden</button><button id="scan">Jetzt prüfen</button></div>
-        <p id="status" role="status">Kameras werden geladen …</p></section>
+        <section class="wide"><div class="row"><label><span data-label="camera"></span><select id="camera"></select></label>
+        <button id="auto" class="primary"><span data-label="auto"></span></button><button id="load"><span data-label="load"></span></button><button id="scan"><span data-label="scan"></span></button></div>
+        <p id="status" role="status"><span data-label="loading"></span></p></section>
         <section class="wide">
-          <h2>Objektiv und Montage</h2>
-          <div class="row"><label>Reolink-Profil<select id="profile"></select></label>
-            <label>Höhe der Linse (m)<input id="height" type="number" step="0.01" min="0.1" max="30" placeholder="Boden bis Objektivmitte"></label>
-            <label>Neigung nach unten (°)<input id="tilt" type="number" min="0" max="90" step="0.1" placeholder="0 waagerecht · 90 senkrecht"></label>
+          <h2><span data-label="optics"></span></h2>
+          <div class="row"><label><span data-label="preset"></span><select id="profile"></select></label>
+            <label><span data-label="height"></span><input id="height" type="number" step="0.01" min="0.1" max="30" data-placeholder="heightHelp"></label>
+            <label><span data-label="tilt"></span><input id="tilt" type="number" min="0" max="90" step="0.1" data-placeholder="tiltHelp"></label>
           </div>
           <p id="cameraInfo"></p>
-          <details><summary>Neigung über einen Bodenpunkt bestimmen</summary>
-            <p>Lade das Bild und suche das Fadenkreuz in der Mitte. Ist dort freier Boden sichtbar? Miss am Boden vom Lot unter dem Objektiv bis zu diesem Punkt.</p>
-            <div class="row"><label>Bodenabstand zur Bildmitte (m)<input id="distance" type="number" step="any" min="0" max="100"></label>
-              <button id="derive">Neigung übernehmen</button></div>
+          <details><summary><span data-label="deriveTitle"></span></summary>
+            <p><span data-label="deriveHelp"></span></p>
+            <div class="row"><label><span data-label="distance"></span><input id="distance" type="number" step="any" min="0" max="100"></label>
+              <button id="derive"><span data-label="derive"></span></button></div>
           </details>
-          <details><summary>Bildwinkel und Feineinstellung</summary>
-            <div class="row"><label>Horizontal (°)<input id="hfov" type="number" min="5" max="165" step="any"></label>
-            <label>Vertikal (°)<input id="vfov" type="number" min="5" max="165" step="any"></label>
-            <label>Bilddrehung (°)<input id="roll" type="number" min="-45" max="45" step="0.1" value="0"></label>
-            <label>Randkorrektur<input id="radial" type="number" min="-0.08" max="0.15" step="0.005" value="0"></label></div>
-            <p>Bildwinkel des aktuellen Zooms verwenden. Fällt eine waagerechte Linie im Bild nach rechts ab, ist die Bilddrehung positiv. Randkorrektur ohne Vergleichsmessung bei 0 lassen.</p>
-            <a id="sheet" target="_blank" rel="noopener noreferrer">Reolink-Datenblatt</a>
+          <details><summary><span data-label="advanced"></span></summary>
+            <div class="row"><label><span data-label="horizontal"></span><input id="hfov" type="number" min="5" max="165" step="any"></label>
+            <label><span data-label="vertical"></span><input id="vfov" type="number" min="5" max="165" step="any"></label>
+            <label><span data-label="roll"></span><input id="roll" type="number" min="-45" max="45" step="0.1" value="0"></label>
+            <label><span data-label="distortion"></span><input id="radial" type="number" min="-0.08" max="0.15" step="0.005" value="0"></label></div>
+            <p><span data-label="lensHint"></span></p>
+            <a id="sheet" target="_blank" rel="noopener noreferrer"><span data-label="sheet"></span></a>
           </details>
-          <div class="row"><button id="estimate">Maße aus vier Ecken schätzen</button><button id="checkLens">Maße vergleichen</button></div>
+          <div class="row"><button id="estimate"><span data-label="estimate"></span></button><button id="checkLens"><span data-label="compare"></span></button></div>
           <p id="advice" role="status"></p>
-          <details><summary>Genauigkeit verbessern</summary>
+          <details><summary><span data-label="improve"></span></summary>
             <ol>
-              <li>Miss senkrecht vom Boden bis zur Objektivmitte. Die Neigung der Blickrichtung zur Waagerechten messen. Eine senkrecht nach unten gerichtete Kamera hat 90°.</li>
-              <li>Vier Punkte auf einer ebenen, rechteckigen Bodenfläche weit auseinander setzen. Bildränder, verdeckte Füße und den Horizont meiden.</li>
-              <li>Eine bekannte Breite und Tiefe eintragen und „Maße vergleichen“ wählen. Gemessene Längen haben beim Speichern Vorrang. Mit einem weiteren bekannten Bodenpunkt gegenprüfen.</li>
-              <li>Bei Schwenk, Zoom, Bildzuschnitt oder geänderter Montage die Einmessung wiederholen. Die Kamera auf die gleiche Position zurückstellen und automatische Verfolgung prüfen.</li>
+              <li><span data-label="heightTip"></span></li>
+              <li><span data-label="floorTip"></span></li>
+              <li><span data-label="checkTip"></span></li>
+              <li><span data-label="ptzTip"></span></li>
             </ol>
           </details>
         </section>
-        <section><h2>Bodenfläche</h2>
-          <div id="empty">Lade ein Bild der gewählten Kamera, um die Ecken zu setzen.</div>
+        <section><h2><span data-label="floor"></span></h2>
+          <div id="empty"><span data-label="empty"></span></div>
           <canvas id="photo" hidden></canvas>
           <p id="hint"></p>
           <div class="row" id="corners" hidden></div>
-          <div class="row"><button id="undo">Letzten Punkt entfernen</button><button id="reset">Neu markieren</button><button id="revert">Entwurf verwerfen</button></div>
-          <p>Die Automatik schlägt eine sichtbare Teilfläche vor. Prüfe, ob die Punkte auf dem Boden liegen. Alternativ: vier Ecken eines Rechtecks manuell setzen. Die erste Ecke ist links oben im Grundriss. Weiter im Uhrzeigersinn: rechts oben, rechts unten, links unten.</p>
-          <h2>Erkennung</h2><div id="types"></div>
+          <div class="row"><button id="undo"><span data-label="undo"></span></button><button id="reset"><span data-label="reset"></span></button><button id="revert"><span data-label="revert"></span></button></div>
+          <p><span data-label="cornersHelp"></span></p>
+          <h2><span data-label="recognition"></span></h2><div id="types"></div>
         </section>
-        <section><h2>Grundriss</h2>
-          <label>Raum oder Messfläche<input id="name" maxlength="34"></label>
-          <label><input id="relative" type="checkbox"> Relative Positionen (0–100 %)</label>
+        <section><h2><span data-label="plan"></span></h2>
+          <label><span data-label="name"></span><input id="name" maxlength="34"></label>
+          <label><input id="relative" type="checkbox"> <span data-label="relative"></span></label>
           <p id="unitHint"></p>
-          <div class="row" id="metres"><label>Breite (m)<input id="width" type="number" step="0.01" min="0.25" max="100"></label>
-          <label>Tiefe (m)<input id="depth" type="number" step="0.01" min="0.25" max="100"></label></div>
-          <canvas id="plan" width="700" height="480" aria-label="Bereich auf dem Grundriss wählen"></canvas>
-          <p>Gib einen Namen und Radius ein. Tippe dann auf den Mittelpunkt des Bereichs im Plan.</p>
-          <div class="row"><label>Bereich<input id="zone" placeholder="z. B. Esstisch" maxlength="34"></label>
-          <label>Radius (<span id="unit">m</span>)<input type="number" id="radius" value="0.75" min="0.1" max="100" step="0.05"></label></div>
+          <div class="row" id="metres"><label><span data-label="width"></span><input id="width" type="number" step="0.01" min="0.25" max="100"></label>
+          <label><span data-label="depth"></span><input id="depth" type="number" step="0.01" min="0.25" max="100"></label></div>
+          <canvas id="plan" width="700" height="480" data-aria-label="planLabel"></canvas>
+          <p><span data-label="zoneHelp"></span></p>
+          <div class="row"><label><span data-label="zone"></span><input id="zone" data-placeholder="zoneExample" maxlength="34"></label>
+          <label><span data-label="radius"></span><span id="unit">m</span>)<input type="number" id="radius" value="0.75" min="0.1" max="100" step="0.05"></label></div>
           <div id="zones"></div>
-          <div class="row"><button id="save" class="primary">Speichern</button><button id="remove">Einmessung löschen</button></div>
+          <div class="row"><button id="save" class="primary"><span data-label="save"></span></button><button id="remove"><span data-label="clear"></span></button></div>
         </section>
       </main>`;
     this.el = id => root.getElementById(id);
     root.querySelector("ha-menu-button").hass = this.ha;
+    this.language ??= /^de/i.test(this.ha.locale?.language || this.ha.language || "en")?"de":"en";
+    this.localize();
+    this.updateBrand();
     const el = this.el;
     el("camera").onchange = () => this.choose();
     el("profile").onchange = () => {this.profileEdited=true;this.applyProfile(el("profile").value);this.opticsChanged();};
@@ -109,24 +311,24 @@ class ReolinkRooms extends HTMLElement {
     el("derive").onclick=()=>{
       const h=el("height"),d=el("distance");
       if(!h.value || !h.checkValidity() || d.value==="" || !d.checkValidity())
-        return this.status("Bitte Höhe und Abstand zum Bodenpunkt in der Bildmitte eingeben.");
+        return this.status(()=>this.t("enterHeight"));
       el("tilt").value=(Math.atan2(+h.value,+d.value)*180/Math.PI).toFixed(1);
       this.opticsChanged();
-      this.status("Aus dem Bodenabstand berechnete Neigung: "+el("tilt").value+"°.");
+      this.status(()=>this.t("derivedTilt")+this.format(el("tilt").value)+"°.");
     };
     el("estimate").onclick=()=>this.action(()=>this.measure(true));
     el("checkLens").onclick=()=>this.action(()=>this.measure(false));
     el("auto").onclick = () => this.action(async () => {
-      if (this.points.length && !confirm("Bisherige Eckpunkte im Entwurf durch einen neuen Vorschlag ersetzen? Erst Speichern ändert die Einmessung.")) {
-        this.status("Bisherige Punkte beibehalten.");
+      if (this.points.length && !confirm(this.t("replaceCorners"))) {
+        this.status(()=>this.t("keepCorners"));
         return;
       }
-      this.status("Kamerabild wird geladen und lokal ausgewertet …");
+      this.status(()=>this.t("analyzing"));
       const data = await this.api("auto");
       await this.usePhoto(data);
       this.selected = null;
       if (data.points.length !== 4) {
-        this.status("Keine eindeutige Bodenfläche gefunden. Ecken manuell markieren oder bei besserem Licht erneut versuchen.");
+        this.status(()=>this.t("noFloor"));
         return;
       }
       this.points = data.points;
@@ -142,11 +344,11 @@ class ReolinkRooms extends HTMLElement {
         this.setUnits();
       }
       this.dirty();
-      this.status("Vorschlag für eine freie Teilfläche. Prüfe alle vier Ecken und vorhandene Bereiche vor dem Speichern.");
+      this.status(()=>this.t("suggestion"));
     });
     el("relative").onchange = () => {
       this.pendingFit=true;
-      if (this.zones.length && !confirm("Beim Wechsel der Einheit werden die Bereiche im Entwurf entfernt. Fortfahren?")) {
+      if (this.zones.length && !confirm(this.t("removeZones"))) {
         el("relative").checked = !el("relative").checked;
         return;
       }
@@ -157,7 +359,7 @@ class ReolinkRooms extends HTMLElement {
     el("load").onclick = () => this.action(async () => {
       await this.usePhoto(await this.api("frame"));
       this.paint();
-      this.status("Bild geladen. Prüfe das vorgeschlagene Objektiv und die Bodenecken.");
+      this.status(()=>this.t("imageLoaded"));
     });
     el("photo").onclick = e => {
       if (this.busy) return;
@@ -178,7 +380,7 @@ class ReolinkRooms extends HTMLElement {
       this.choose();
       this.photo = currentPhoto;
       this.paint();
-      this.status("Entwurf verworfen.");
+      this.status(()=>this.t("reverted"));
     };
     for (const id of ["width","depth","name","types"]) el(id).oninput = () => this.dirty();
     el("plan").onclick = e => {
@@ -187,8 +389,8 @@ class ReolinkRooms extends HTMLElement {
       const {scale,left,top} = this.geometry();
       const a = (x*700-left)/scale, b = (y*480-top)/scale;
       const name = el("zone").value.trim(), radius = +el("radius").value;
-      if (!name || !Number.isFinite(radius) || radius<0.1 || radius>100) return this.status("Bitte Bereichsnamen und Radius eingeben.");
-      if (!(a>=0 && a<=+el("width").value && b>=0 && b<=+el("depth").value)) return this.status("Bitte innerhalb der Fläche tippen.");
+      if (!name || !Number.isFinite(radius) || radius<0.1 || radius>100) return this.status(()=>this.t("enterZone"));
+      if (!(a>=0 && a<=+el("width").value && b>=0 && b<=+el("depth").value)) return this.status(()=>this.t("outsidePlan"));
       this.zones.push({name, x:+a.toFixed(2), y:+b.toFixed(2), radius});
       el("zone").value = "";
       this.dirty();
@@ -197,25 +399,25 @@ class ReolinkRooms extends HTMLElement {
       const room = {relative:el("relative").checked, name:el("name").value.trim(), width:+el("width").value, depth:+el("depth").value,
         points:this.points, zones:this.zones, classes:[...el("types").querySelectorAll(":checked")].map(c=>+c.value)};
       if (!room.name || room.points.length!==4 || !room.classes.length || !room.width || !room.depth)
-        return this.status("Name, beide Maße, vier Ecken und mindestens eine Erkennungsart angeben.");
+        return this.status(()=>this.t("incomplete"));
       if(el("height").value || el("tilt").value){
         room.optics=this.optics();
         if (this.pendingFit && !room.relative)
-          return this.status("Nach Änderungen zuerst Maße neu schätzen oder gemessene Maße vergleichen.");
+          return this.status(()=>this.t("recalculate"));
       }
       await this.api("save",{room});
       this.camera.room = structuredClone(room);
       this.edited = false;
       this.paint();
-      this.status("Gespeichert. „Jetzt prüfen“ aktualisiert den Grundriss.");
+      this.status(()=>this.t("saved"));
     });
     el("scan").onclick = () => this.action(async ()=>{
       this.hits = await this.api("scan");
       this.paint();
-      this.status(this.hits.map(h=>h.type+" · "+h.x+" / "+h.y+" "+el("unit").textContent+" "+h.zones.join(", ")).join("  |  ") || "Keine Treffer auf der eingemessenen Fläche.");
+      this.status(()=>this.hits.map(h=>this.translate(h.type)+" · "+this.format(h.x)+" / "+this.format(h.y)+" "+el("unit").textContent+" "+h.zones.join(", ")).join("  |  ") || this.t("noHits"));
     });
     el("remove").onclick = () => this.action(async ()=>{
-      if (!confirm("Einmessung und Bereiche dieser Kamera löschen?")) return;
+      if (!confirm(this.t("clearConfirm"))) return;
       await this.api("clear");
       this.camera.room = null;
       this.choose();
@@ -227,8 +429,57 @@ class ReolinkRooms extends HTMLElement {
       this.catalog = data.profiles;
       for(const cam of data.cameras) el("camera").add(new Option(cam.name,cam.key));
       if(data.cameras.length) this.choose();
-      else this.status("Keine Kamera geladen. Richte zuerst eine Kamera in Reolink Direct ein.");
+      else this.status(()=>this.t("noCamera"));
     });
+  }
+
+  format(n){return Number(n).toLocaleString(this.language,{maximumFractionDigits:2});}
+
+  t(key){
+    return PANEL_TEXT[key]?.[this.language] ?? PANEL_TEXT[key]?.en ?? key;
+  }
+
+  translate(value){
+    const key=PANEL_KEYS.get(value);
+    if(key) return this.t(key);
+    if(this.language==="en" && typeof value==="string"){
+      if(value.startsWith(PANEL_TEXT.failed.de)) return this.t("failed")+value.slice(PANEL_TEXT.failed.de.length);
+      if(value.startsWith(PANEL_TEXT.zoomLabel.de)) return this.t("zoomLabel")+value.slice(PANEL_TEXT.zoomLabel.de.length);
+    }
+    return value;
+  }
+
+  lensTitle(title){
+    if(this.language==="de")return title;
+    return title.replace("Weitwinkel","Wide angle").replace("Tele","Telephoto")
+      .replace("Eigene Bildwinkel","Custom field of view").replace(/(\d),(\d)/g,"$1.$2");
+  }
+
+  updateBrand(){
+    const logo=this.el("wordmark");
+    const file=(this.dark?"dark_":"")+"logo-"+this.language;
+    if(logo.dataset.variant===file)return;
+    logo.dataset.variant=file;
+    logo.alt=this.t("logo");
+    logo.src="/reolink_direct_static/brand/"+file+"@2x.png";
+  }
+
+  localize(){
+    this.lang=this.language;
+    const root=this.shadowRoot;
+    root.querySelectorAll("[data-label]").forEach(node=>node.textContent=this.t(node.dataset.label));
+    for(const attr of ["aria-label","placeholder"]){
+      root.querySelectorAll("[data-"+attr+"]").forEach(node=>node.setAttribute(attr,this.t(node.getAttribute("data-"+attr))));
+    }
+    if(!this.camera)return;
+    for(const opt of this.el("profile").options) opt.text=this.lensTitle(this.profiles[opt.value].title);
+    for(const box of this.el("types").querySelectorAll("input"))box.nextSibling.textContent=this.translate(this.classes[box.value]);
+    this.el("unitHint").textContent=this.t(this.el("relative").checked?"relativeHint":"metricHint");
+    const measurement=this.lastMeasurement;
+    this.describeLens();
+    this.paint();
+    if(measurement) this.showMeasurement(...measurement);
+    if(this.renderStatus) this.status(this.renderStatus);
   }
 
   api(action, extra={}) {
@@ -240,13 +491,20 @@ class ReolinkRooms extends HTMLElement {
     this.busy=true;
     const fields = this.shadowRoot.querySelectorAll("button,input,select");
     fields.forEach(f=>f.disabled=true);
-    this.status("Bitte warten …");
-    try {await fn();} catch(err){this.status(err.message || "Kamera nicht erreichbar.");}
+    this.status(()=>this.t("wait"));
+    try {await fn();} catch(err){this.status(()=>err.message || this.t("unreachable"));}
     finally {this.busy=false;fields.forEach(f=>f.disabled=false);this.paint();}
   }
 
-  status(msg){this.el("status").textContent=msg;}
-  dirty(){this.edited=true;this.hits=[];this.status("Änderungen noch nicht gespeichert.");this.paint();}
+  status(render){
+    this.renderStatus=render;
+    this.el("status").textContent=this.translate(render());
+  }
+  dirty(){
+    if(this.lastMeasurement) this.describeLens();
+    this.edited=true;this.hits=[];this.status(()=>this.t("dirty"));
+    this.paint();
+  }
   relative(event){
     const box=event.target.getBoundingClientRect();
     return [(event.clientX-box.left)/box.width,(event.clientY-box.top)/box.height];
@@ -254,7 +512,7 @@ class ReolinkRooms extends HTMLElement {
 
   choose(){
     const el=this.el;
-    if(this.edited && this.camera && this.camera.key!==el("camera").value && !confirm("Ungespeicherte Einmessung verwerfen?")){el("camera").value=this.camera.key;return;}
+    if(this.edited && this.camera && this.camera.key!==el("camera").value && !confirm(this.t("discardConfirm"))){el("camera").value=this.camera.key;return;}
     this.camera=this.cameras.find(c=>c.key===el("camera").value);
     const room=structuredClone(this.camera.room);
     this.profiles=this.catalog;
@@ -264,7 +522,7 @@ class ReolinkRooms extends HTMLElement {
     this.frameSize="";
     el("distance").value="";
     el("profile").replaceChildren();
-    for(const [key,p] of Object.entries(this.profiles)) el("profile").add(new Option(p.title,key));
+    for(const [key,p] of Object.entries(this.profiles)) el("profile").add(new Option(this.lensTitle(p.title),key));
     this.applyProfile(room?.optics?.profile || this.camera.camera.preset);
     for(const field of ["height","tilt","hfov","vfov","roll","radial"]){
       if(room?.optics) el(field).value=room.optics[field] ?? "";
@@ -287,9 +545,9 @@ class ReolinkRooms extends HTMLElement {
     for(const [id,title] of Object.entries(this.classes)){
       const label=document.createElement("label"), box=document.createElement("input");
       box.type="checkbox";box.value=id;box.checked=(room?.classes || [0]).includes(+id);
-      label.append(box,document.createTextNode(title));el("types").append(label);
+      label.append(box,document.createTextNode(this.translate(title)));el("types").append(label);
     }
-    this.status(room?"Einmessung geladen. Zum Prüfen ist kein neues Kalibrierbild nötig.":"Noch keine Einmessung gespeichert.");
+    this.status(()=>room?this.t("restored"):this.t("fresh"));
     this.paint();
   }
 
@@ -327,23 +585,24 @@ class ReolinkRooms extends HTMLElement {
   }
 
   describeLens(size){
+    this.lastMeasurement=null;
     if(size) this.frameSize=size;
     const el=this.el, cam=this.camera.camera;
-    el("cameraInfo").textContent=[cam.model,cam.hardware,cam.zoom,this.frameSize,
-      el("hfov").value && el("vfov").value ? el("hfov").value+"° × "+el("vfov").value+"°" : "Bildwinkel der Gerätevariante ergänzen oder Automatik starten"
+    el("cameraInfo").textContent=[cam.model,cam.hardware,this.translate(cam.zoom),this.frameSize,
+      el("hfov").value && el("vfov").value ? el("hfov").value+"° × "+el("vfov").value+"°" : this.t("supplyFov")
     ].filter(Boolean).join(" · ");
     const id=el("profile").value;
-    const tips=["Höhe und Neigung sind optional. Mit beiden Angaben schätzt die Automatik die markierte Fläche in Metern."];
-    if(id==="manual")tips.push("Kein eindeutiges Profil. Bildwinkel passend zur Auflösung und zum Zoom aus dem Datenblatt übernehmen.");
-    if(id==="argus4")tips.push("Näherung aus 122° diagonal. Die Auflösung allein belegt die Gerätevariante nicht. Mit einer bekannten Strecke vergleichen.");
-    if(["811w","811t","e1w","e1t"].includes(id))tips.push("Zoomstellung prüfen. Bei Zwischenstufen aktuelle Bildwinkel eintragen.");
-    if(["830","e1w","e1t"].includes(id))tips.push("Schwenkposition fixieren und automatische Verfolgung prüfen.");
+    const tips=[this.t("optional")];
+    if(id==="manual")tips.push(this.t("noProfile"));
+    if(id==="argus4")tips.push(this.t("approx"));
+    if(["811w","811t","e1w","e1t"].includes(id))tips.push(this.t("zoom"));
+    if(["830","e1w","e1t"].includes(id))tips.push(this.t("ptz"));
     if(this.camera.room?.optics && this.photo && Math.abs(this.photo.width/this.photo.height-this.camera.room.optics.aspect)>.02)
-      tips.push("Das Seitenverhältnis hat sich geändert. Bildausschnitt und Eckpunkte neu prüfen.");
+      tips.push(this.t("aspect"));
     if(this.camera.room?.optics && cam.zoom && this.camera.room.optics.profile!==cam.preset)
-      tips.push("Gespeicherte Optik und Zoom-Vorschlag unterscheiden sich. Aktuelle Zoomposition prüfen.");
+      tips.push(this.t("zoomChanged"));
     if(this.camera.room?.optics && this.photo && this.camera.room.optics.profile!=="manual" && cam.preset!=="manual" && this.camera.room.optics.profile!==cam.preset)
-      tips.push("Das aktuelle Kameraprofil weicht vom gespeicherten ab. Variante vor dem Speichern kontrollieren.");
+      tips.push(this.t("modelChanged"));
     el("advice").textContent=tips.join(" ");
   }
 
@@ -351,14 +610,14 @@ class ReolinkRooms extends HTMLElement {
     this.pendingFit=true;
     this.describeLens();
     this.dirty();
-    this.status("Einstellungen geändert. Schätzung oder Kontrollmessung wiederholen.");
+    this.status(()=>this.t("changed"));
   }
 
   optics(){
     const settings={profile:this.el("profile").value,aspect:this.aspect};
     for(const key of ["height","tilt","hfov","vfov","roll","radial"]){
       const f=this.el(key);
-      if(f.value==="" || !Number.isFinite(+f.value) || +f.value<+f.min || +f.value>+f.max)throw Error("Bitte Höhe, Neigung und beide Bildwinkel im gültigen Bereich angeben.");
+      if(f.value==="" || !Number.isFinite(+f.value) || +f.value<+f.min || +f.value>+f.max)throw Error(this.t("invalidOptics"));
       settings[key]=+f.value;
     }
     return settings;
@@ -366,16 +625,14 @@ class ReolinkRooms extends HTMLElement {
 
   async measure(apply){
     const el=this.el;
-    if(this.points.length!==4)throw Error("Zuerst vier Bodenecken markieren oder die Automatik verwenden.");
+    if(this.points.length!==4)throw Error(this.t("needCorners"));
     const optics=this.optics();
     const result=await this.api("optical",{points:this.points,optics});
-    const fmt=n=>n.toLocaleString("de-DE",{maximumFractionDigits:2});
-    const tips=[...result.hints];
     if(result.width<.25 || result.depth<.25)
-      throw Error("Fläche zu klein. Größeres Bodenrechteck markieren.");
+      throw Error(this.t("tooSmall"));
     if(apply){
-      if(this.zones.length && !confirm("Die neue Messfläche ändert den Bezug der Bereiche. Bereiche im Entwurf entfernen und fortfahren?")){
-        this.status("Bisherige Bereiche beibehalten. Bitte die Messfläche prüfen.");
+      if(this.zones.length && !confirm(this.t("replaceZones"))){
+        this.status(()=>this.t("keepZones"));
         return;
       }
       this.zones=[];
@@ -385,21 +642,28 @@ class ReolinkRooms extends HTMLElement {
       el("width").value=result.width;
       el("depth").value=result.depth;
       this.dirty();
-      this.status("Rechteck auf der Bodenebene geschätzt. Prüfe die angepassten Ecken vor dem Speichern.");
-    } else {
-      if(el("relative").checked || !(+el("width").value>0 && +el("depth").value>0))
-        throw Error("Prozent abwählen und beide gemessenen Seiten eingeben.");
-      const dw=result.edges[0]-Number(el("width").value), dd=result.edges[1]-Number(el("depth").value);
-      tips.unshift("Differenz zur Eingabe (Schätzung minus Messung): Breite "+fmt(dw)+" m, Tiefe "+fmt(dd)+" m.");
-      if(Math.max(Math.abs(dw/+el("width").value), Math.abs(dd/+el("depth").value))>.10)
-        tips.push("Über 10 % Abweichung. Höhe, Neigung und Bildwinkel prüfen. Die eingegebenen Maße bleiben erhalten.");
-      this.status("Kontrollmessung abgeschlossen. Eingetragene Maße beibehalten.");
+    } else if(el("relative").checked || !(+el("width").value>0 && +el("depth").value>0)){
+      throw Error(this.t("needMetres"));
     }
     this.pendingFit=false;
+    this.showMeasurement(result,apply);
+    this.status(()=>this.t(apply?"measured":"comparison"));
+  }
+
+  showMeasurement(result,apply){
+    const el=this.el, fmt=n=>this.format(n);
+    const tips=result.hints.map(h=>this.translate(h));
+    this.lastMeasurement=[result,apply];
+    if(!apply){
+      const dw=result.edges[0]-Number(el("width").value), dd=result.edges[1]-Number(el("depth").value);
+      tips.unshift(this.t("difference")+fmt(dw)+this.t("depthPart")+fmt(dd)+" m.");
+      if(Math.max(Math.abs(dw/+el("width").value), Math.abs(dd/+el("depth").value))>.10)
+        tips.push(this.t("deviation"));
+    }
     el("advice").textContent=[
-      "Seiten 1–2 / 2–3 / 3–4 / 4–1 vor der Anpassung: "+result.edges.map(fmt).join(" / ")+" m.",
-      "Gegenüberliegende Kanten weichen um bis zu "+fmt(result.mismatch)+" % ab.",
-      result.tilt_effect==null?"Bei 1° weniger Neigung liegt eine Ecke am Horizont.":"1° weniger Neigung verschiebt die Bodenentfernung an den Ecken um bis zu "+fmt(result.tilt_effect)+" m.",
+      this.t("lengths")+result.edges.map(fmt).join(" / ")+" m.",
+      this.t("mismatch")+fmt(result.mismatch)+this.t("mismatchEnd"),
+      result.tilt_effect==null?this.t("horizon"):this.t("tiltEffect")+fmt(result.tilt_effect)+" m.",
       ...tips
     ].join(" ");
   }
@@ -409,7 +673,7 @@ class ReolinkRooms extends HTMLElement {
     el("metres").hidden = relative;
     el("metres").style.display = relative ? "none" : "flex";
     el("unit").textContent = relative ? "%" : "m";
-    el("unitHint").textContent = relative ? "Links oben 0 / 0 %, rechts unten 100 / 100 %. Für Meterwerte den Haken entfernen und die markierten Strecken 1–2 und 2–3 messen." : "Breite: Ecke 1 bis 2. Tiefe: Ecke 2 bis 3.";
+    el("unitHint").textContent = relative ? this.t("relativeHint") : this.t("metricHint");
     el("radius").value = relative ? 12 : 0.75;
     for (const id of ["width","depth"]) {
       el(id).value = relative ? 100 : this.camera.room?.relative ? "" : this.camera.room?.[id] ?? "";
@@ -432,13 +696,13 @@ class ReolinkRooms extends HTMLElement {
     el("undo").disabled=el("reset").disabled=this.busy || !this.points.length;
     const canvas=el("photo");
     canvas.hidden=!this.photo;el("empty").hidden=!!this.photo;
-    el("hint").textContent=this.points.length===4?"Alle vier Punkte gesetzt.":("Nächste Ecke: "+["links oben","rechts oben","rechts unten","links unten"][this.points.length]);
+    el("hint").textContent=this.points.length===4?this.t("complete"):(this.t("next")+[this.t("topLeft"),this.t("topRight"),this.t("bottomRight"),this.t("bottomLeft")][this.points.length]);
     el("corners").replaceChildren();
     if (this.photo && this.points.length===4) {
-      el("hint").textContent=this.selected==null?"Zum Korrigieren eine Ecke wählen und im Bild neu setzen.":"Neue Position für Ecke "+(this.selected+1)+" im Bild antippen.";
+      el("hint").textContent=this.selected==null?this.t("moveHint"):this.t("moveCorner")+(this.selected+1)+this.t("moveEnd");
       for (let i=0;i<4;i++){
         const key=document.createElement("button");
-        key.textContent="Ecke "+(i+1);
+        key.textContent=this.t("corner")+(i+1);
         key.classList.toggle("primary",this.selected===i);
         key.disabled=this.busy;
         key.onclick=()=>{this.selected=this.selected===i?null:i;this.paint();};
@@ -467,14 +731,14 @@ class ReolinkRooms extends HTMLElement {
     el("zones").replaceChildren();
     this.zones.forEach((zone,i)=>{
       const row=document.createElement("div"),del=document.createElement("button");
-      del.textContent="Entfernen";del.onclick=()=>{this.zones.splice(i,1);this.dirty();};
-      row.append(document.createTextNode(zone.name+" · "+zone.radius+" "+el("unit").textContent),del);el("zones").append(row);
+      del.textContent=this.t("deleteZone");del.onclick=()=>{this.zones.splice(i,1);this.dirty();};
+      row.append(document.createTextNode(zone.name+" · "+this.format(zone.radius)+" "+el("unit").textContent),del);el("zones").append(row);
     });
     const ctx=el("plan").getContext("2d");
     ctx.fillStyle="#eff5f8";ctx.fillRect(0,0,700,480);
     ctx.font="23px sans-serif";ctx.textAlign="center";ctx.fillStyle="#31516a";
     const {scale,left,top}=this.geometry();
-    if(!(left>=0 && top>=0 && scale>0 && isFinite(scale))){ctx.fillText("Breite und Tiefe eingeben",350,240);return;}
+    if(!(left>=0 && top>=0 && scale>0 && isFinite(scale))){ctx.fillText(this.t("needSize"),350,240);return;}
     ctx.strokeStyle="#45657d";ctx.lineWidth=4;ctx.strokeRect(left,top,700-2*left,480-2*top);
     for(const z of this.zones){
       const x=left+scale*z.x,y=top+scale*z.y;
@@ -483,7 +747,7 @@ class ReolinkRooms extends HTMLElement {
     }
     for(const h of this.hits){
       const x=left+scale*h.x,y=top+scale*h.y;
-      ctx.fillStyle=h.type==="Person"?"#0068c4":"#008473";ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fill();ctx.fillText(h.type,x,y+34);
+      ctx.fillStyle=h.type==="Person"?"#0068c4":"#008473";ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fill();ctx.fillText(this.translate(h.type),x,y+34);
     }
   }
 }

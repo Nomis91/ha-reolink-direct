@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Nomis91/ha-reolink-direct/main/custom_components/reolink_direct/brand/dark_logo@2x.png">
-    <img src="https://raw.githubusercontent.com/Nomis91/ha-reolink-direct/main/custom_components/reolink_direct/brand/logo@2x.png" width="360" alt="Direct für Reolink">
+    <img src="https://raw.githubusercontent.com/Nomis91/ha-reolink-direct/main/custom_components/reolink_direct/brand/logo@2x.png" width="360" alt="Reolink Direct">
   </picture>
 </p>
 
@@ -11,11 +11,21 @@ Inoffizielle Home-Assistant-Integration aus der Community. Reolink ist eine Mark
 
 Lokale Integration für **Home Assistant** auf Basis von [reolink-aio](https://pypi.org/project/reolink-aio/). Sie verbindet einzelne Kameras über Baichuan direkt mit Home Assistant. Sie läuft unabhängig von Neolink, Frigate und der offiziellen Integration.
 
-**0.4.2 · Vorabversion.** Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
+**0.5.0 · Vorabversion.** [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)
+
+**Deutsch** – Unter **Reolink Direct** öffnet sich die Raumeinmessung. Das Panel übernimmt Sprache und Farbschema des Home-Assistant-Profils sofort. Eingaben bleiben beim Wechsel erhalten. Für weitere Sprachen gilt Englisch. Die Spracherkennung hat eine eigene Einstellung.
+
+**English** – Open **Reolink Direct** in the sidebar for room calibration. The panel follows your Home Assistant profile language and theme without clearing edits. Languages other than German use English in the panel. Speech recognition has its own language setting.
+
+Home Assistant verwendet für alle Profile denselben Seitenleisteneintrag und dasselbe allgemeine Markenbild. Für den gemeinsam gespeicherten Grundriss und automatisch erzeugte Entitätsnamen gilt die Systemsprache. Eigene Namen und bestehende Automationen bleiben erhalten.
+
+Home Assistant shares the sidebar title and integration logo across profiles. The cached floor plan and automatically generated entity names use the system language. Custom names and automation identifiers are preserved.
+
+ Die Geräteseite verwendet die Bezeichnungen Standardauflösung und Hochauflösung für die beiden Kameraansichten. Der Sensor **Person** zeigt Kameraereignisse, **Person im Bild** und **Personen im Bild** zeigen die lokale Bildauswertung.
 
 ## Räume einmessen und Treffer auf dem Grundriss anzeigen
 
-Als Administrator **Räume einmessen** in der Seitenleiste öffnen. Bei Bedarf nach dem Update den Browser neu laden. Jede in Reolink Direct eingerichtete Kamera hat eine eigene Einmessung. Bei mehreren Kanälen den passenden Kanal auswählen.
+Als Administrator **Reolink Direct** in der Seitenleiste öffnen. Bei Bedarf nach dem Update den Browser neu laden. Jede in Reolink Direct eingerichtete Kamera hat eine eigene Einmessung. Bei mehreren Kanälen den passenden Kanal auswählen.
 
 ### Objektiv und Montage pro Kamera
 
@@ -162,4 +172,3 @@ Gültig sind 0 bis 86400 Sekunden in 10er-Schritten. Home Assistant stellt den W
 Eine zusätzliche Zeitautomation ist überflüssig. Jeder Bildabruf kann die Kamera aufwecken. Bei Akkubetrieb den Verbrauch beobachten. Kurze Besuche zwischen zwei Bildern können unentdeckt bleiben.
 
 Beim ersten Aufruf lädt Home Assistant einmalig das [YOLOX-Modell aus dem OpenCV Zoo](https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_yolox) (Apache 2.0, ca. 36 MB) von media.githubusercontent.com, prüft SHA-256 und speichert die Gewichte lokal. Die Bildauswertung läuft mit NumPy auf der CPU. Die Integration speichert hierbei keine Kamerabilder und sendet keine Bilder an den Modellanbieter. Für die Installation wird eine kompatible NumPy-Version benötigt. Bei eingeschränkter Internetverbindung muss die Modelldatei vorab unter /config/.storage/reolink_direct_models/yolox-2022nov.onnx vorhanden sein.
-

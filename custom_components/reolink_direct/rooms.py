@@ -92,7 +92,7 @@ class Room:
                 return
             def render():
                 results = project(self.config, detections) if detections is not None else None
-                return results, draw_plan(self.config, results)
+                return results, draw_plan(self.config, results, self.hass.config.language)
             self.results, self.png = await self.hass.async_add_executor_job(render)
             self.updated = dt_util.utcnow()
             async_dispatcher_send(self.hass, self.signal)
@@ -101,7 +101,7 @@ class Room:
         async with self.lock:
             if config:
                 await self.hass.async_add_executor_job(validate, config)
-                png = await self.hass.async_add_executor_job(draw_plan, config, None)
+                png = await self.hass.async_add_executor_job(draw_plan, config, None, self.hass.config.language)
                 await self.store.async_save(config)
             else:
                 await self.store.async_remove()
@@ -185,10 +185,14 @@ async def room_command(hass, connection, msg):
 
 async def setup_panel(hass):
     url = "/reolink_direct_static/rooms.js"
-    await hass.http.async_register_static_paths([StaticPathConfig(url, str(Path(__file__).with_name("rooms.js")), False)])
+    directory = Path(__file__).parent
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(url, str(directory / "rooms.js"), False),
+        StaticPathConfig("/reolink_direct_static/brand", str(directory / "panel_brand"), False),
+    ])
     websocket_api.async_register_command(hass, room_command)
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
-        sidebar_title="Räume einmessen", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=041", require_admin=True,
+        sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
+        module_url=url + "?v=050", require_admin=True,
     )

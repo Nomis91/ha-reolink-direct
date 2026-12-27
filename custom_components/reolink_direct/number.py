@@ -4,7 +4,7 @@ from reolink_aio.exceptions import NotSupportedError
 from homeassistant.components.number import NumberEntity, NumberMode, RestoreNumber
 from homeassistant.const import UnitOfTime
 from homeassistant.const import EntityCategory
-from . import CameraEntity
+from . import DOMAIN, CameraEntity
 
 
 def has_ai_setting(host, channel, kind):
@@ -61,7 +61,10 @@ class AISensitivity(Sensitivity):
         return super().available and has_ai_setting(self.host, self.channel, self.kind)
 
     def __init__(self, coordinator, channel, kind):
-        super().__init__(coordinator, channel, f"ai_{kind}", None if kind in {"people", "vehicle", "dog_cat", "face", "animal"} else f"KI-Empfindlichkeit {kind}")
+        super().__init__(coordinator, channel, f"ai_{kind}", None)
+        if kind not in {"people", "vehicle", "dog_cat", "face", "animal"}:
+            self._attr_translation_key = "ai_other"
+            self._attr_translation_placeholders = {"kind": kind}
         self.kind = kind
 
     @property
@@ -72,11 +75,15 @@ class AISensitivity(Sensitivity):
 
     async def async_set_native_value(self, value):
         if not self.available:
-            raise HomeAssistantError("KI-Empfindlichkeit ist für diese Erkennungsart nicht verfügbar.")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="ai_unavailable",
+            )
         try:
             await self.host.set_ai_sensitivity(self.channel, int(value), self.kind)
         except NotSupportedError as err:
-            raise HomeAssistantError("Kamera unterstützt diese KI-Einstellung nicht.") from err
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="ai_unsupported",
+            ) from err
         self.coordinator.async_set_updated_data(self.host)
 
 
@@ -100,7 +107,9 @@ class Interval(CameraEntity, RestoreNumber):
 
     async def async_set_native_value(self, value):
         if not 0 <= value <= 86400 or value % 10:
-            raise HomeAssistantError("Bitte 0 oder ein Vielfaches von 10 Sekunden eingeben.")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN, translation_key="invalid_interval",
+            )
         self._attr_native_value = int(value)
         self.coordinator.scanners[self.channel].configure(self._attr_native_value)
         self.async_write_ha_state()

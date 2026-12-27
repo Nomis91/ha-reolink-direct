@@ -18,7 +18,7 @@ class Plan(CameraEntity, ImageEntity):
 
     def __init__(self, coordinator, channel):
         ImageEntity.__init__(self, coordinator.hass)
-        CameraEntity.__init__(self, coordinator, channel, "room_plan", "Grundriss")
+        CameraEntity.__init__(self, coordinator, channel, "room_plan", None)
         self.scanner = coordinator.scanners[channel]
         self.room = self.scanner.room
 
