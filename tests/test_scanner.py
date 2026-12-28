@@ -51,6 +51,59 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         self.hass.async_add_executor_job.assert_not_awaited()
         self.send.assert_not_called()
 
+    async def test_camera_person_bridges_alarm_until_next_result(self):
+        path = Path(__file__).resolve().parents[1] / "custom_components/reolink_direct/binary_sensor.py"
+        module = ModuleType("camera_test.binary_sensor")
+        module.__package__ = "camera_test"
+        stubs = {
+            "camera_test": SimpleNamespace(CameraEntity=type("CameraEntity", (), {})),
+            "camera_test.vision_entity": SimpleNamespace(VisionResult=type("VisionResult", (), {})),
+            "homeassistant.components.binary_sensor": SimpleNamespace(
+                BinarySensorEntity=type("BinarySensorEntity", (), {}),
+                BinarySensorDeviceClass=SimpleNamespace(MOTION="motion", OCCUPANCY="occupancy"),
+            ),
+        }
+        with patch.dict(sys.modules, stubs):
+            exec(compile(path.read_text("utf8"), str(path), "exec"), module.__dict__)
+        coordinator = self.first.coordinator
+        coordinator.direct_events = True
+        coordinator.async_update_listeners = Mock()
+        coordinator.scanners = {0: self.first, 1: self.second}
+        coordinator.event_value = Mock(return_value=False)
+        self.first.alarm_index = SimpleNamespace(check=AsyncMock())
+        sensor = object.__new__(module.Detection)
+        sensor.coordinator, sensor.channel, sensor.kind = coordinator, 0, "people"
+        for seconds in (10, 30, 60, 90, 300, 3600):
+            self.first.configure(seconds)
+            await self.first.scan()
+            self.assertTrue(sensor.is_on)
+            delay, expire = self.timer.call_args_list[-2].args[1:]
+            self.assertEqual(delay, max(120, seconds + 45))
+            sensor.channel = 1
+            self.assertFalse(sensor.is_on)
+            sensor.channel = 0
+            sensor.kind = "motion"
+            self.assertFalse(sensor.is_on)
+            sensor.kind = "people"
+            expire(None)
+            self.assertFalse(sensor.is_on)
+        self.first.update_presence(True)
+        self.first.configure(0)
+        self.assertFalse(sensor.is_on)
+        coordinator.event_value.return_value = True
+        self.assertTrue(sensor.is_on)
+        coordinator.event_value.return_value = False
+        self.first.configure(120)
+        self.first.update_presence(True)
+        self.hass.async_add_executor_job.return_value = []
+        await self.first.scan()
+        self.assertFalse(sensor.is_on)
+        self.first.update_presence(True)
+        self.host.get_snapshot.return_value = None
+        with self.assertRaises(RuntimeError):
+            await self.first.scan()
+        self.assertFalse(sensor.is_on)
+
     async def test_independent_channels_and_disable(self):
         self.first.configure(300)
         cancel = self.timer.return_value

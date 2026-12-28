@@ -17,6 +17,8 @@ _LOGGER = logging.getLogger(__name__)
 
 class Scanner:
     def __init__(self, coordinator, channel):
+        self.coordinator = coordinator
+        self.person_expiry = None
         self.hass = coordinator.hass
         self.host = coordinator.host
         self.channel = channel
@@ -39,8 +41,29 @@ class Scanner:
             self.cancel()
             self.cancel = None
         self.interval = seconds
+        if not seconds:
+            self.update_presence(False)
         if seconds and not self.busy and not self.closed:
             self.cancel = async_call_later(self.hass, seconds, self.run)
+
+    @callback
+    def update_presence(self, present):
+        """Bridge sleeping camera events only while a scheduled result is fresh."""
+        was_present = self.person_expiry is not None
+        if self.person_expiry is not None:
+            self.person_expiry()
+            self.person_expiry = None
+        if present and self.interval and self.alarm_index is not None and not self.closed:
+            ttl = max(120, self.interval + 45)
+            self.person_expiry = async_call_later(self.hass, ttl, self.expire_presence)
+        if not self.closed and was_present != (self.person_expiry is not None):
+            self.coordinator.async_update_listeners()
+
+    @callback
+    def expire_presence(self, now):
+        self.person_expiry = None
+        if not self.closed:
+            self.coordinator.async_update_listeners()
 
     async def run(self, now):
         self.cancel = None
@@ -139,6 +162,7 @@ class Scanner:
             self.positions = object_positions(hits, points)
             self.position_config = config
         except Exception as exc:
+            self.update_presence(False)
             self.objects = {}
             self.positions = []
             self.position_config = None
@@ -151,6 +175,7 @@ class Scanner:
             ) from exc
         else:
             if not self.closed:
+                self.update_presence(count > 0)
                 async_dispatcher_send(self.hass, self.signal, count)
             if self.alarm_index is not None and not self.closed:
                 await self.alarm_index.check(self.channel)

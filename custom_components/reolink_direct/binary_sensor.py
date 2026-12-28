@@ -38,11 +38,24 @@ class Detection(CameraEntity, BinarySensorEntity):
         self.kind = key
 
     @property
+    def local_presence(self):
+        if self.kind != "people" or not self.coordinator.direct_events:
+            return False
+        scanner = self.coordinator.scanners.get(self.channel)
+        return scanner is not None and scanner.person_expiry is not None
+
+    @property
     def extra_state_attributes(self):
         attributes = dict(super().extra_state_attributes or {})
         if self.coordinator.direct_events:
             attributes["event_source"] = self.coordinator.alarm_source.get(self.channel,"baichuan")
             attributes["event_received"] = self.channel in self.coordinator.last_alarm
+            if self.kind == "people":
+                native = self.coordinator.event_value(self.channel, self.kind)
+                attributes["camera_event"] = native
+                attributes["local_presence"] = self.local_presence
+                if self.local_presence and not native:
+                    attributes["event_source"] = "local_image"
         return attributes
 
     async def async_update(self):
@@ -52,7 +65,7 @@ class Detection(CameraEntity, BinarySensorEntity):
 
     @property
     def is_on(self):
-        return self.coordinator.event_value(self.channel, self.kind)
+        return self.local_presence or self.coordinator.event_value(self.channel, self.kind)
 
 
 class Presence(VisionResult, BinarySensorEntity):

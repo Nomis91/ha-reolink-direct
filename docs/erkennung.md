@@ -6,7 +6,11 @@
 
 Für eine Person, die längere Zeit ruhig sitzt, verwende **Person im Bild**. Der Sensor aktualisiert sich mit dem eingestellten Prüfintervall. Bei 300 Sekunden kann das Ergebnis bis zur nächsten Prüfung fünf Minuten alt sein. Für eine schnellere Reaktion wähle in Reolink Direct unter Erkennung ein kürzeres Intervall. Das erhöht den Stromverbrauch.
 
-**Person** folgt der kamerainternen Ereignismeldung. Ein Rahmen im Reolink-Livebild allein reicht dafür nicht aus. Für die lokale Personenerkennung wertet die Integration dasselbe Bild zweimal aus, auch wenn sie bereits eine Person gefunden hat. Der zweite Durchlauf vertauscht Rot und Blau und passt die Größe kleiner Eingangsbilder an. Die Integration gleicht die Treffer anhand der Objektklasse und Position ab. Bei einem unsicheren Personentreffer prüft sie höchstens einen vergrößerten Ausschnitt. Das erhöht die Rechenzeit pro Bild. Beide Durchläufe und die Detailprüfung verwenden dieselbe Kameraaufnahme.
+**Person** reagiert sofort auf Kameraereignisse. Bei direkt angebundenen Akkukameras wie der Argus bestätigt zusätzlich jedes automatisch geprüfte Bild mit Person die Anwesenheit. So bleibt der Sensor nach Ende des 30-Sekunden-Alarms aktiv. Ein leeres Bild, ein Prüfungsfehler oder das Abschalten der Automatik beendet die lokale Bestätigung. Ein aktiver Kameraalarm hat weiterhin Vorrang.
+
+Das Intervall der jeweiligen Kamera zum Zeitpunkt der Prüfung bestimmt die Gültigkeit. Bei 60 Sekunden gilt die Bestätigung maximal 120 Sekunden, bei 300 Sekunden maximal 345 Sekunden. Jedes neue Ergebnis ersetzt das vorherige. Bei Intervall 0 zählen allein Kameraereignisse. Für Automationen liefert das Attribut `camera_event` den Kamerazustand bei direkter Ereignisverbindung und `local_presence` die lokale Bestätigung. Bei alleiniger Bildbestätigung zeigt `event_source` den Wert `local_image`.
+
+Ein Rahmen im Reolink-Livebild allein reicht dafür nicht aus. Für die lokale Personenerkennung wertet die Integration dasselbe Bild zweimal aus, auch wenn sie bereits eine Person gefunden hat. Der zweite Durchlauf vertauscht Rot und Blau und passt die Größe kleiner Eingangsbilder an. Die Integration gleicht die Treffer anhand der Objektklasse und Position ab. Bei einem unsicheren Personentreffer prüft sie höchstens einen vergrößerten Ausschnitt. Das erhöht die Rechenzeit pro Bild. Beide Durchläufe und die Detailprüfung verwenden dieselbe Kameraaufnahme.
 
 **Für kleine oder teilweise verdeckte Personen** empfiehlt sich das Hauptbild. Die Integration verwendet es für automatische Prüfungen. Bei mehreren Personen prüft sie, ob ein schwächerer Rahmen nur den Oberkörper einer bereits erkannten Person umfasst. Ein unsicherer kleiner Treffer kann die Detailprüfung auslösen, selbst wenn beide Ansichten denselben Gegenstand für eine Person halten. Bei sehr kleinen Vorschaubildern fehlen oft die Details für eine zuverlässige Zählung. Das betrifft insbesondere Personen im Hintergrund und am Bildrand.
 
@@ -18,7 +22,7 @@ Bei Firmware ohne detaillierte Ereignissuche liest die Integration die von der K
 Prüfe unter **Kamera → PIR**, ob der Bewegungssensor aktiv ist. Ein Personenrahmen im Livebild der App kann auch bei ausgeschaltetem PIR erscheinen. Für schlafende Akkukameras ohne lokalen Webhook gibt es zusätzlich einen Abgleich mit den Ereignisklassen des kamerainternen Aufnahmeverzeichnisses. Dafür sind eine mit Ereignisdaten beschriebene Speicherkarte und eine kompatible Firmware nötig. Bei der Argus 3 Pro ohne Webhook startet der Abgleich automatisch alle 10 Sekunden, auch bei deaktivierter lokaler Bildanalyse. Das kann die Kamera aufwecken und die Akkulaufzeit deutlich reduzieren. Bei Fehlern steigt der Abstand auf bis zu zwei Minuten. Andere Modelle nutzen bestehende Wachphasen und Bildprüfungen. Ältere Aufnahmen lösen keinen neuen Alarm aus. Das Attribut `event_source` zeigt `recording_index` für die Auswertung der Kameraeinträge oder `baichuan` für Direktmeldungen. Ohne Einträge können kurze Ereignisse zwischen Prüfungen unbemerkt bleiben.
 
 
-Bei einer direkten Baichuan-Verbindung zeigt **Unbekannt** vor der ersten Ereignismeldung an, dass noch kein verlässlicher Zustand vorliegt. Eine Bestätigung des Abonnements ist kein Bewegungswert. Die erste Meldung liefert den Kanalzustand. Eine Entwarnung setzt die betroffenen Melder sofort auf **Aus**. Bleibt die Entwarnung beim Einschlafen aus, endet das aktive Signal nach 30 Sekunden. **Aus** bezeichnet das Ende des Ereignisses und garantiert keinen leeren Raum. Bei einem Verbindungsfehler bleibt die Home-Assistant-Verfügbarkeitsprüfung wirksam.
+Bei einer direkten Baichuan-Verbindung zeigt **Unbekannt** vor der ersten Ereignismeldung an, dass noch kein verlässlicher Zustand vorliegt. Eine Bestätigung des Abonnements ist kein Bewegungswert. Die erste Meldung liefert den Kanalzustand. Eine Entwarnung beendet das Kameraereignis sofort. Bleibt die Entwarnung beim Einschlafen aus, endet das aktive Signal nach 30 Sekunden. **Aus** bezeichnet das Ende des Ereignisses und garantiert keinen leeren Raum. Bei einem Verbindungsfehler bleibt die Home-Assistant-Verfügbarkeitsprüfung wirksam.
 
 Das Bild **Grundriss** zeigt bis zur ersten gespeicherten Einmessung eine Einrichtungsanleitung. Das Attribut `calibrated` wechselt nach dem Speichern auf `true`. [Raum einmessen](raum.md)
 
@@ -65,7 +69,7 @@ Bei einer manuellen oder zeitgesteuerten Personenprüfung bleibt der Sensorwert 
 
 | Frage | Entität | Datenquelle |
 | --- | --- | --- |
-| Hat die Kamera eine Person gemeldet? | **Person** | Ereignis der Kamera |
+| Hat die Kamera eine Person gemeldet? | **Person** (`camera_event` bei Direktverbindung) | Ereignis der Kamera |
 | Ist auf dem zuletzt geprüften Bild eine Person zu sehen? | **Person im Bild** | Lokale Bildprüfung |
 | Wie viele Menschen sind sichtbar? | **Personen im Bild** | Lokale Zählung auf einem Einzelbild |
 | Wo liegen alle erkannten Objekte? | **Objektpositionen** · Attribut `positions` | [Koordinaten für andere Dashboards](raum.md#objektpositionen-in-anderen-dashboards) |
@@ -78,7 +82,7 @@ Bei einer manuellen oder zeitgesteuerten Personenprüfung bleibt der Sensorwert 
 3. Für regelmäßige Prüfungen im Seitenmenü **Reolink Direct → Erkennung** das Intervall einstellen und übernehmen. Der Wert gilt pro Kamera bzw. Kanal.
 4. Beobachte **Personen im Bild**. Bei einer Automatisierung zur Anwesenheit auch die Zustände `unknown` und `unavailable` berücksichtigen. Ein fehlgeschlagener Abruf liefert keine zuverlässige Null.
 
-Die Schaltfläche **Personen jetzt prüfen** ruft ein einzelnes Hauptbild ab. **Personen im Bild** zeigt die geschätzte Anzahl und **Person im Bild** meldet mindestens eine erkannte Person. Bei Abruffehlern werden beide Werte unverfügbar. Erfolgreiche Ergebnisse gelten mindestens 120 Sekunden, bei längeren Intervallen bis 45 Sekunden nach der nächsten geplanten Prüfung. Der separate Sensor **Person** gibt weiterhin ausschließlich die Ereignismeldung der Kamera wieder.
+Die Schaltfläche **Personen jetzt prüfen** ruft ein einzelnes Hauptbild ab. **Personen im Bild** zeigt die geschätzte Anzahl und **Person im Bild** meldet mindestens eine erkannte Person. Bei Abruffehlern werden beide Werte unverfügbar. Erfolgreiche Ergebnisse gelten mindestens 120 Sekunden, bei längeren Intervallen bis 45 Sekunden nach der nächsten geplanten Prüfung.
 
 ## Prüfintervall wählen
 
