@@ -46,6 +46,12 @@ class PreviewTest(unittest.TestCase):
             first[1, 4:6] = 0
             second = first.copy()
             second[100, :6] = [1, 1, 0, 0, 1, .67]
+            backend.infer.side_effect = [first, second, np.zeros_like(outputs)]
+            _, people = vision.detect_boxes(None, frame.getvalue(), [0])
+            self.assertEqual(len(people), 1)
+            self.assertEqual(backend.infer.call_count, 3)
+            backend.infer.reset_mock()
+            second[100, 5] = .83
             backend.infer.side_effect = [first, second]
             _, people = vision.detect_boxes(None, frame.getvalue(), [0])
             self.assertEqual(len(people), 2)
@@ -75,6 +81,39 @@ class PreviewTest(unittest.TestCase):
         kept, weak = _merge_detections([person], [torso, second, uncertain], ratio=1)
         self.assertEqual(kept, [person, second])
         self.assertEqual(weak, uncertain)
+
+    def test_torso_duplicate_in_first_pass_preserves_a_nearby_person(self):
+        from vision import _merge_detections
+
+        body = (.90, 0, 130, 95, 190, 222)
+        partial = (.55, 0, 130, 95, 153, 172)
+        nearby = (.52, 0, 175, 80, 207, 165)
+        kept, weak = _merge_detections([body, partial, nearby], [body], ratio=1)
+        self.assertEqual(kept, [body, nearby])
+        self.assertIsNone(weak)
+
+    def test_small_candidate_selection_considers_both_views_and_resolution(self):
+        from vision import _small_candidate
+
+        distant = (.61, 0, 40, 90, 65, 135)
+        strong = (.84, 0, 41, 90, 63, 135)
+        near = (.56, 0, 200, 20, 310, 240)
+        chair = (.58, 56, 400, 90, 430, 135)
+        kept = [chair, near, distant]
+        self.assertEqual(_small_candidate(kept, [distant], (640, 284), 1), distant)
+        self.assertIsNone(_small_candidate(kept, [strong], (640, 284), 1))
+        self.assertIsNone(_small_candidate(kept, [distant], (640, 284), 2))
+
+    def test_thumbnail_requires_both_views_for_small_silhouettes(self):
+        from vision import _merge_detections
+
+        coat = (.42, 0, 145, 180, 230, 283)
+        small = (.48, 0, 312, 57, 349, 138)
+        strong = (.71, 0, 313, 56, 350, 139)
+        kept, _ = _merge_detections([small, coat], [strong, (.29, *coat[1:])],
+                                    ratio=4, size=(640, 284))
+        self.assertEqual(kept, [small])
+        self.assertEqual(_merge_detections([coat], [coat], ratio=1)[0], [coat])
 
     def test_padding_and_edges(self):
         from unittest.mock import patch

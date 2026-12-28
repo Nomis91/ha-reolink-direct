@@ -60,8 +60,8 @@ def iou(first, second):
     return overlap / union if union else 0
 
 
-def compare(targets, actual):
-    """One match per labelled box. Every unmatched person is a false alarm."""
+def unmatched(targets, actual):
+    """Keep the geometry of every missed target for size-specific evaluation."""
     remaining = list(targets)
     extras = []
     for label, box in actual:
@@ -72,10 +72,61 @@ def compare(targets, actual):
             remaining.pop(index)
         elif label == "person":
             extras.append(box)
+    return remaining, extras
+
+
+def compare(targets, actual):
+    """One match per labelled box. Every unmatched person is a false alarm."""
+    remaining, extras = unmatched(targets, actual)
     return [label for label, _ in remaining], extras
 
 
+def person_sizes(targets):
+    """Group by visible fraction of the frame, independent of resolution."""
+    sizes = Counter()
+    for label, (_, top, _, bottom) in targets:
+        if label == "person":
+            height = bottom - top
+            sizes["small" if height < .20 else "medium" if height < .50 else "large"] += 1
+    return sizes
+
+
+def benchmark(labels, model, vision, recognition):
+    """Report each miss, duplicate and blank-frame alarm, including stress cases."""
+    for width, quality in ((None, 90), (640, 75), (320, 45), (160, 35)):
+        total, missed = Counter(), Counter()
+        extras = blank = alarms = 0
+        print(f"\n{width or 'native'} JPEG {quality}", flush=True)
+        for path in labels:
+            for scene, data, targets in frames(path, width, quality):
+                boxes = vision.preview_boxes(model, data, range(80))
+                actual = [(recognition.object_key(kind), coords)
+                          for kind, _, *coords in boxes]
+                remaining, additional = unmatched(targets, actual)
+                expected, lost = person_sizes(targets), person_sizes(remaining)
+                total.update(expected)
+                missed.update(lost)
+                extras += len(additional)
+                if not expected:
+                    blank += 1
+                    alarms += bool(additional)
+                if lost or additional:
+                    print(f"{path.stem}/{scene} missed={dict(lost)} extra={len(additional)}")
+        for group in ("small", "medium", "large"):
+            print(f"{group} {total[group]-missed[group]}/{total[group]}", end="  ")
+        print(f"people {sum(total.values())-sum(missed.values())}/{sum(total.values())}  "
+              f"extra {extras}  blank alarms {alarms}/{blank}", flush=True)
+
+
 class MatchingTest(unittest.TestCase):
+    def test_sizes_describe_visible_people_including_missed_targets(self):
+        targets = [("person", (0, 0, .1, .19)), ("person", (.2, 0, .4, .20)),
+                   ("person", (.5, 0, .7, .50)), ("chair", (.8, 0, 1, .9))]
+        self.assertEqual(person_sizes(targets), {"small": 1, "medium": 1, "large": 1})
+        remaining, extra = unmatched(targets, [targets[1], targets[2], targets[2]])
+        self.assertEqual(person_sizes(remaining), {"small": 1})
+        self.assertEqual(extra, [targets[2][1]])
+
     def test_matching_requires_location_and_unique_detection(self):
         left = ("person", (0, 0, .2, .5))
         right = ("person", (.7, .4, .9, .8))
@@ -142,3 +193,11 @@ class CameraFrameTest(unittest.TestCase):
         self.assertLessEqual(low["other"], 3)
         tiny = self.evaluate(labels, 160, 35)
         self.assertLessEqual(tiny["missed"], 1)
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Measure person detection on labelled camera sheets")
+    parser.add_argument("labels", nargs="+", type=Path, help="Local JSON files with matching PNGs")
+    benchmark(parser.parse_args().labels, *load_vision())

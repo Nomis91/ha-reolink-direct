@@ -8,6 +8,8 @@ Für eine Person, die längere Zeit ruhig sitzt, verwende **Person im Bild**. De
 
 **Person** folgt der kamerainternen Ereignismeldung. Ein Rahmen im Reolink-Livebild allein reicht dafür nicht aus. Für die lokale Personenerkennung wertet die Integration dasselbe Bild zweimal aus, auch wenn sie bereits eine Person gefunden hat. Der zweite Durchlauf vertauscht Rot und Blau und passt die Größe kleiner Eingangsbilder an. Die Integration gleicht die Treffer anhand der Objektklasse und Position ab. Bei einem unsicheren Personentreffer prüft sie höchstens einen vergrößerten Ausschnitt. Das erhöht die Rechenzeit pro Bild. Beide Durchläufe und die Detailprüfung verwenden dieselbe Kameraaufnahme.
 
+**Für kleine oder teilweise verdeckte Personen** empfiehlt sich das Hauptbild. Die Integration verwendet es für automatische Prüfungen. Bei mehreren Personen prüft sie, ob ein schwächerer Rahmen nur den Oberkörper einer bereits erkannten Person umfasst. Ein unsicherer kleiner Treffer kann die Detailprüfung auslösen, selbst wenn beide Ansichten denselben Gegenstand für eine Person halten. Bei sehr kleinen Vorschaubildern fehlen oft die Details für eine zuverlässige Zählung. Das betrifft insbesondere Personen im Hintergrund und am Bildrand.
+
 ## Ereignisse bei Akkukameras
 
 Bei Firmware ohne detaillierte Ereignissuche liest die Integration die von der Kamera gespeicherten Auslöser pro Datei. Eine Datei mit mehreren Klassen kann zeitlich ungenauer sein. Nur die ersten 30 Sekunden nach Beginn kommen als neuer Impuls in Betracht. Ohne kompatible Metadaten bleibt der Direktkanal maßgeblich.
@@ -123,3 +125,15 @@ python -B -m unittest discover -s tests -p test_camera_frames.py -v
 Der Test wertet die Ausgangsgröße und zwei komprimierte Varianten mit 320 und 160 Pixeln Breite aus. Ein Treffer braucht dieselbe Klasse und mindestens 30 Prozent Schnittfläche im Verhältnis zur Vereinigungsfläche der beiden Rahmen. Jeder Rahmen zählt einmal. Zusätzliche Personen lassen den Test fehlschlagen. Bei Gegenständen wird geprüft, ob die ausgewählten Zielobjekte erkannt wurden. Weitere sichtbare Einrichtungsgegenstände sind nicht vollständig annotiert.
 
 In der Ausgangsgröße müssen alle markierten Ziele gefunden werden. Bei den kleinen Varianten gelten Mindestwerte, weil Verdeckung und Kompression Bilddetails zerstören. Das Protokoll nennt jeden verfehlten Treffer. Mit `REOLINK_TEST_SCENES` kann zusätzlich eine lokale JSON-Datei mit passender PNG-Datei für sechs private Szenen angegeben werden. Die Tests erzeugen keine Ereignisse in Home Assistant.
+
+### Personen nach Bildgröße auswerten
+
+Für einen Vergleich mehrerer Serien die JSON-Dateien direkt übergeben. Die Testbilder und Markierungen können außerhalb des Repositorys liegen. Alle Personen vor der Auswertung markieren. Bei einer leeren Szene ist `targets` eine leere Liste.
+
+```powershell
+python -B tests/test_camera_frames.py ../Bildtests/innen.json ../Bildtests/aussen.json
+```
+
+Der Bericht wertet die sichtbare Höhe des Personenrahmens relativ zum Bild aus. **Klein** bedeutet unter 20 Prozent, **mittel** 20 bis unter 50 Prozent und **groß** mindestens 50 Prozent. Eine verdeckte Person in der Nähe kann dadurch als klein zählen. Der Bericht misst keine Entfernung in Metern.
+
+Die vier Durchläufe verwenden Ausgangsgröße, 640, 320 und 160 Pixel Breite bei JPEG-Qualität 90, 75, 45 und 35. `people` zählt räumlich zugeordnete Personen, `extra` zusätzliche Rahmen und `blank alarms` Szenen mit Fehlalarm unter allen Szenen ohne Personen. Dieser Vergleich meldet auch Fehler in sehr kleinen Bildern, ohne feste Mindestwerte zu verlangen. Für den automatischen Regressionstest gilt weiterhin der obige Aufruf mit `unittest`.

@@ -66,20 +66,47 @@ def detect_boxes(model, jpeg, classes):
     sx, sy = size[0] / alternate_size[0], size[1] / alternate_size[1]
     secondary = [(score, kind, a*sx, b*sy, c*sx, d*sy)
                  for score, kind, a, b, c, d in secondary]
-    kept, weak = _merge_detections(primary, secondary, ratio)
-    # Bound CPU cost to one detail crop. A weak score alone never adds a person.
-    if weak is not None:
-        detail = _check_detail(model, original, size, weak)
-        if detail is not None and not any(_same_target(detail, other) for other in kept):
-            kept.append(detail)
+    kept, weak = _merge_detections(primary, secondary, ratio, size)
+    # Colour swaps alone can reproduce the same false alarm on a distant object.
+    # Spend the single crop budget on that ambiguity before seeking another person.
+    review = _small_candidate(kept, secondary, size, ratio)
+    if review is not None:
+        if _check_detail(model, original, size, review, minimum=0.40) is None:
+            kept.remove(review)
+    elif weak is not None:
+        # A crop of an enlarged frame can extend a visible head or torso into
+        # occluded space. Keep the full-frame coordinates for a weak agreement.
+        minimum = 0.35 if 1.5 < ratio <= 2 and weak[0] >= 0.40 else 0.60
+        detail = _check_detail(model, original, size, weak, minimum=minimum)
+        if detail is not None:
+            confirmed = detail if detail[0] >= 0.60 else weak
+            if not any(_same_target(confirmed, other) for other in kept):
+                kept.append(confirmed)
     return size, sorted(kept, reverse=True)
 
 
-def _merge_detections(primary, secondary, ratio):
+def _small_candidate(kept, secondary, size, ratio):
+    """Recheck a small, uncertain person only when the source has detail to zoom."""
+    if ratio > 1.5:
+        return None
+    for box in kept:
+        if box[1] or box[0] >= 0.70 or box[5] - box[3] > size[1] * 0.20:
+            continue
+        if not any(other[0] >= 0.70 and _same_target(box, other) for other in secondary):
+            return box
+    return None
+
+
+def _merge_detections(primary, secondary, ratio, size=(640, 640)):
     """Combine the two views and select the best unmatched person for verification."""
     kept = []
     for box in primary:
         if box[0] < 0.35:
+            continue
+        # A torso can be almost entirely contained in a much stronger body box
+        # while their intersection over union is too small for ordinary NMS.
+        if box[1] == 0 and any(other[0] >= box[0] + 0.20 and _same_target(box, other)
+                               for other in kept):
             continue
         # Magnified objects such as bags can resemble a person in just one pass.
         if box[1] == 0 and ratio > 2 and box[0] < 0.50:
@@ -96,7 +123,23 @@ def _merge_detections(primary, secondary, ratio):
             kept.append(box)
         elif box[1] == 0 and weak is None:
             weak = box
+    if ratio > 2:
+        # Upsampling a coat or furniture can create a high score with very
+        # few real pixels. Require agreement for these tiny silhouettes.
+        kept = [box for box in kept if _supported_thumbnail(box, primary, secondary, ratio, size)]
     return kept, weak
+
+
+def _supported_thumbnail(box, primary, secondary, ratio, size):
+    """Require more evidence for small silhouettes, especially at cropped edges."""
+    score, kind, left, top, right, bottom = box
+    edge = min(left, top, size[0] - right, size[1] - bottom) < ratio
+    visible_height = min(bottom, size[1]) - max(top, 0)
+    if kind or score >= 0.70 or visible_height >= (32 if edge else 24) * ratio:
+        return True
+    scores = [max((other[0] for other in view if _same_target(box, other)), default=0)
+              for view in (primary, secondary)]
+    return min(scores) >= 0.45 and max(scores) >= 0.55
 
 
 def _same_target(first, second):
@@ -112,7 +155,7 @@ def _same_target(first, second):
             or intersection > 0.75 * min(first_area, second_area))
 
 
-def _check_detail(model, original, size, candidate):
+def _check_detail(model, original, size, candidate, minimum=0.60):
     """Confirm a single candidate in the original frame and restore its coordinates."""
     import numpy as np
     from PIL import Image
@@ -127,7 +170,7 @@ def _check_detail(model, original, size, candidate):
     y = min(original.height-side, max(0, int(cy - side/2)))
     crop = original.crop((x, y, x+side, y+side)).resize((640, 640), Image.Resampling.BICUBIC)
     output = infer(model, np.asarray(crop, dtype=np.float32)[:, :, ::-1].copy())
-    for score, kind, a, b, c, d in sorted(_candidates(output, (640, 640), (0,), 0.60), reverse=True):
+    for score, kind, a, b, c, d in sorted(_candidates(output, (640, 640), (0,), minimum), reverse=True):
         box = (score, kind,
                (x + max(0, a) * side/640) * width/original.width,
                (y + max(0, b) * side/640) * height/original.height,

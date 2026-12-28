@@ -81,3 +81,7 @@ Each camera channel provides an **Object positions** sensor. Its state counts al
 ## Image recognition tests
 
 Local detection checks a second colour order even after finding a person. It can recheck one uncertain region using the same snapshot. This takes additional CPU time. The [offline image tests](erkennung.md#bildtests-wiederholen) use the integration’s YOLOX weights and 18 synthetic scenes with annotated targets at three resolutions. Set `YOLOX_TEST_MODEL` to a local copy of the pinned ONNX file. With NumPy and Pillow installed, run `python -B -m unittest discover -s tests -p test_camera_frames.py -v`. The suite reports missed targets and fails on unmatched people. Optional local scenes can be supplied through `REOLINK_TEST_SCENES`.
+
+The detector checks for duplicate torso boxes and can use the detail crop to verify small people against the original image. Automatic checks use the main snapshot. Tiny thumbnails can lose distant people even after enlargement.
+
+For a separate report, run `python -B tests/test_camera_frames.py ../frames/indoor.json ../frames/outdoor.json` with labelled sheets outside the repository. The report lists matches, extra people and false alarms in empty scenes at original width, 640, 320 and 160 pixels. Small, medium and large refer to visible height below 20%, from 20% to below 50%, and at least 50% of the frame. These groups describe apparent size. Occlusion can make a nearby person look small.
