@@ -171,6 +171,28 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.timer.call_args.args[2], self.first.run)
         self.assertFalse(self.first.busy)
 
+    async def test_index_and_capture_are_serialized_per_channel(self):
+        lock = asyncio.Lock()
+        self.first.alarm_index = SimpleNamespace(locks={0:lock})
+        async with lock:
+            task = asyncio.create_task(self.first.snapshot())
+            await asyncio.sleep(0)
+            self.host.get_snapshot.assert_not_awaited()
+            self.assertEqual(await self.second.snapshot(), b"frame")
+        self.assertEqual(await task, b"frame")
+        self.assertEqual(self.first.performance.statistics()["requests"], 1)
+
+    async def test_timeout_retry_and_failure_statistics(self):
+        self.host.get_snapshot.side_effect = [TimeoutError(), b"image", None, None]
+        with patch("asyncio.sleep", new=AsyncMock()):
+            self.assertEqual(await self.first.snapshot(automatic=True), b"image")
+            self.assertIsNone(await self.first.snapshot())
+        status = self.first.performance.statistics()
+        self.assertEqual(status["retries"], 2)
+        self.assertEqual(status["failures"], 1)
+        self.assertEqual(status["latest"][0]["error"], "no_frame")
+        self.assertEqual(status["capture"]["count"], 1)
+
     async def test_failed_image_reschedules(self):
         self.first.configure(90)
         self.host.get_snapshot.return_value = None

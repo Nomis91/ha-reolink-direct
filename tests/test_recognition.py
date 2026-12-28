@@ -52,6 +52,22 @@ class RecognitionTest(unittest.TestCase):
         self.assertEqual(stats.status()["errors"], 0)
         self.assertEqual(stats.status()["mean"], 125)
 
+    def test_capture_timeouts_percentiles_and_wait(self):
+        stats = Performance()
+        stats.capture(35, 2, "TimeoutError")
+        stats.capture(.5, 1, stream="sub")
+        for i in range(1, 21):
+            stats.record(0, .125, .375, .375 + i)
+        data = stats.statistics()
+        self.assertEqual(data["analysis"]["p95"], 19000)
+        self.assertEqual(data["analysis"]["mean"], 10500)
+        self.assertEqual(data["wait"]["mean"], 250)
+        self.assertEqual(data["total"]["max"], 20375)
+        self.assertEqual(data["capture"]["mean"], 500)
+        self.assertEqual((data["requests"], data["retries"], data["failures"]), (2, 1, 1))
+        self.assertNotIn("at", data["latest"][0])
+        self.assertEqual(data["latest"][1]["error"], "TimeoutError")
+
     def test_ai_state_is_channel_specific_and_missing_is_unknown(self):
         host = SimpleNamespace(ai_supported_types=Mock(return_value=["people", "dog_cat", "vehicle"]),
                                ai_detected=Mock(side_effect=[True, False, None]))

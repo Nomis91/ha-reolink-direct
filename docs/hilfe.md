@@ -1116,6 +1116,11 @@ Lokal analysiert ein Bild in Home Assistant. Kamera zeigt die gemeldeten KI-Erei
 
 Prüfe unter **Kamera → Kameravorschau** ein aktuelles Bild. Vergleiche unter **Erkennung → Erkennungsstatus und Leistung** den letzten Gerätestatus und die lokalen Zeiten. [Messwerte und Erkennung](erkennung.md)
 
+<a name="probestream"></a>
+### Hauptstream prüfen
+
+Die Prüfung startet bei Bedarf den RTSP-Hauptstream über Home Assistant und wartet bis zu 25 Sekunden auf zwei neue Schlüsselbilder. Beide müssen dekodierbar sein. Ein erfolgreicher Test bestätigt den Empfang für dieses Zeitfenster. Es werden nur Zeiten und Status zurückgegeben.
+
 <a name="visionreload"></a>
 
 ### Erkennungsstatus abrufen

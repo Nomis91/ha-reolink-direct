@@ -1,6 +1,7 @@
 """Per-channel timing and class counts for the existing local YOLOX model."""
 from collections import Counter, deque
 from time import monotonic
+from math import ceil
 
 # COCO class indices in YOLOX output order. Floor projection has its own subset.
 OBJECTS = (
@@ -133,6 +134,44 @@ class Performance:
 
     def __init__(self):
         self.recent = deque(maxlen=30)
+        self.frames = deque(maxlen=30)
+
+    def capture(self, duration, attempts, error=None, stream="main", queue=0):
+        """One entry per physical request, including failed acquisitions."""
+        self.frames.append({
+            "at": monotonic(), "ms": round(duration * 1000, 1),
+            "attempts": attempts, "error": error, "stream": stream,
+            "queue": round(queue * 1000, 1),
+        })
+
+    @staticmethod
+    def _summary(values):
+        if not values:
+            return {}
+        ordered = sorted(values)
+        return {
+            "min": ordered[0], "max": ordered[-1],
+            "mean": round(sum(ordered) / len(ordered), 1),
+            "p95": ordered[ceil(len(ordered) * .95) - 1],
+            "count": len(ordered),
+        }
+
+    def statistics(self):
+        """Separate the time spent fetching a frame from waiting for the CPU."""
+        complete = [s for s in self.recent if s["analysis"] is not None]
+        stats = {key: self._summary([s[key] for s in complete])
+                 for key in ("image", "analysis", "wait", "total")}
+        stats["capture"] = self._summary([s["ms"] for s in self.frames if not s["error"]])
+        stats["requests"] = len(self.frames)
+        stats["retries"] = sum(s["attempts"] > 1 for s in self.frames)
+        stats["failures"] = sum(bool(s["error"]) for s in self.frames)
+        stats["latest"] = [
+            {**s, "age": max(0, round(monotonic()-s["at"]))}
+            for s in reversed(self.frames)
+        ]
+        for row in stats["latest"]:
+            del row["at"]
+        return stats
 
     def record(self, started, received, begin, end, failed=False):
         self.recent.append({

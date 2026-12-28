@@ -121,7 +121,7 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
+    vol.Required("action"): vol.In(["list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
     vol.Optional("control"): vol.All(str, vol.Length(min=1, max=48)),
     vol.Optional("desired"): vol.Any(bool, int, str),
     vol.Optional("expected"): vol.Any(None, bool, int, float, str),
@@ -196,9 +196,18 @@ async def room_command(hass, connection, msg):
             "source": coordinator.alarm_source.get(channel),
         })
         return
+    if action == "stream_probe":
+        camera = entry.runtime_data.main_cameras.get(channel)
+        if not camera or not camera.host.rtsp_enabled:
+            connection.send_error(msg["id"], "no_stream", "RTSP unavailable")
+            return
+        connection.send_result(msg["id"], await camera.probe_stream())
+        return
     if action == "recognition":
         connection.send_result(msg["id"], {
             "camera": native_status(entry.runtime_data, channel),
+            "rtsp": bool(scanner.host.rtsp_enabled),
+            "statistics": scanner.performance.statistics(),
             "performance": scanner.performance.status(),
         })
         return

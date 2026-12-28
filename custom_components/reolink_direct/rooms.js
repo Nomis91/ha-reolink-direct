@@ -8,6 +8,7 @@ function helpAnchor(heading){
 
 const HELP={
   micPlay: ["Live-Ton starten","Listen live","Öffnet das eigene Mikrofon der Kamera über das lokale Netzwerk. Stoppe den Ton zum Energiesparen. Die Analyse bleibt unabhängig davon eingestellt.","Open the camera microphone over the local network. Stop listening to save battery. Analysis is configured separately."],
+  probeStream: ["Hauptstream prüfen", "Test main stream", "Ruft über Home Assistant zwei neue Schlüsselbilder ab. Der Test kann bis zu 25 Sekunden dauern.", "Ask Home Assistant to decode two new keyframes. This may take up to 25 seconds."],
   visionReload: ["Erkennungsstatus abrufen", "Refresh detection status", "Liest die letzten Messwerte und Kamerameldungen des Kanals, ohne ein Bild anzufordern.", "Read the last measurements and camera events for this channel without requesting a frame."],
   previewSource: ["Erkennungsquelle", "Detection source", "Beide Quellen zeigt Kameraereignisse im Bild und markiert lokal gefundene Kandidaten derselben Klasse pink. Die Kamera liefert keine Koordinaten.", "Both sources displays camera reports in the frame and marks matching local candidates in pink. The camera supplies no coordinates."],
   audioChart: ["Audiopegel","Audio level","Der aktuelle Pegel und die Spitzen der letzten Minute helfen beim Einstellen der Rufschwelle. 0 dBFS ist die digitale Obergrenze.","Use the current level and last minute of peaks to adjust call sensitivity. 0 dBFS is digital full scale."],
@@ -178,6 +179,20 @@ const PANEL_TEXT = {
   visionAge: {"de": "Vor {n} s", "en": "{n} s ago"},
   visionFailures: {"de": "Fehler", "en": "Errors"},
   visionChecks: {"de": "Erfolgreiche Prüfungen", "en": "Successful scans"},
+  timingTitle: {"de":"Zeitstatistik pro Kamera", "en":"Timing by camera"},
+  timingNote: {"de":"Jeweils die letzten 30 Abrufe und 30 lokalen Prüfungen seit dem Laden. P95 zeigt die Zeit, in der 95 % der erfolgreichen Vorgänge abgeschlossen waren. Die Wartezeit umfasst das Laden des Modells und die Warteschlange anderer Kameras.", "en":"Last 30 captures and 30 local checks since loading. P95 is the time within which 95% of successful operations finished. Wait includes model loading and the queue for other cameras."},
+  timingPhase: {"de":"Schritt", "en":"Stage"},
+  timingCount: {"de":"Anzahl", "en":"Count"},
+  timingAverage: {"de":"Mittel", "en":"Mean"},
+  timingFetch: {"de":"Alle Bildabrufe", "en":"All snapshots"},
+  timingReview: {"de":"Letzte Bildabrufe", "en":"Recent snapshots"},
+  timingRetries: {"de":"Wiederholungen", "en":"Retries"},
+  timingErrors: {"de":"Abruffehler", "en":"Fetch errors"},
+  timingProbe: {"de":"Hauptstream prüfen", "en":"Test main stream"},
+  timingRunning: {"de":"Warte auf zwei neue Schlüsselbilder …", "en":"Waiting for two new keyframes …"},
+  timingGood: {"de":"Zwei Schlüsselbilder empfangen", "en":"Two keyframes received"},
+  timingBad: {"de":"Streamprüfung fehlgeschlagen", "en":"Stream test failed"},
+  timingPending: {"de":"Keine Messungen vorhanden", "en":"No measurements yet"},
   visionMeasure: {"de": "Bildabruf, Modellwartezeit und lokale Analyse der letzten Prüfung. Der Mittelwert umfasst bis zu 30 erfolgreiche Auswertungen im letzten Fenster.", "en": "Snapshot, model wait and analysis for the last check. The average includes successful analyses within the last 30 checks."},
   visionEmpty: {"de": "Noch keine lokale Prüfung. Öffne Kamera → Kameravorschau und lade ein Bild.", "en": "No local check yet. Open Camera → Camera preview to load a frame."},
   visionInfo: {"de": "Erkennungsstatus und Leistung", "en": "Detection status and performance"},
@@ -583,6 +598,41 @@ class ReolinkRooms extends HTMLElement {
     }
   }
 
+  showTimings(stats){
+    const node=this.el("timingReport");
+    if(!node)return;
+    node.replaceChildren();
+    if(!stats?.requests){node.textContent=this.t("timingPending");return;}
+    const table=document.createElement("table");
+    const row=(items,heading=false)=>{
+      const tr=document.createElement("tr");
+      for(const value of items){
+        const td=document.createElement(heading?"th":"td");
+        td.textContent=value;
+        tr.append(td);
+      }
+      table.append(tr);
+    };
+    const seconds=n=>Number.isFinite(n)?this.format(n/1000)+" s":"–";
+    row([this.t("timingPhase"),this.t("timingCount"),"Min",this.t("timingAverage"),"P95","Max"],true);
+    for(const [key,label] of [["capture","timingFetch"],["image","visionImage"],["wait","visionWait"],["analysis","visionTime"],["total","visionTotal"]]){
+      const group=stats[key];
+      if(group?.count)row([this.t(label),group.count,...["min","mean","p95","max"].map(k=>seconds(group[k]))]);
+    }
+    const info=document.createElement("p");
+    info.textContent=[this.t("timingFetch")+" "+stats.requests,this.t("timingRetries")+" "+stats.retries,this.t("timingErrors")+" "+stats.failures].join(" · ");
+    const history=document.createElement("details");
+    const title=document.createElement("summary");
+    title.textContent=this.t("timingReview");
+    history.append(title);
+    for(const item of stats.latest){
+      const line=document.createElement("div");
+      line.textContent=[this.t("visionAge").replace("{n}",item.age),item.stream,seconds(item.ms),item.attempts+" ×",item.error].filter(Boolean).join(" · ");
+      history.append(line);
+    }
+    node.append(table,info,history);
+  }
+
   async readRecognition(){
     const el=this.el;
     if(!el("visionPanel").open || el("visionPanel").hidden || !this.camera)return;
@@ -595,6 +645,8 @@ class ReolinkRooms extends HTMLElement {
       if(this.visionRequest!==request || this.camera.key!==key)return;
       this.nativeEvents(el("visionEvents"),data.camera);
       this.showPerformance(el("visionMetrics"),data.performance,true);
+      this.showTimings(data.statistics);
+      el("probeStream").hidden=!data.rtsp;
     }catch{
       if(request!==this.visionRequest)return;
       el("visionEvents").textContent=this.t("visionNotReady");
@@ -618,6 +670,10 @@ class ReolinkRooms extends HTMLElement {
     this.visionRequest=null;
     this.el("visionEvents").textContent="";
     this.el("visionMetrics").replaceChildren();
+    this.el("timingReport").replaceChildren();
+    this.el("probeResult").textContent="";
+    this.el("probeStream").disabled=false;
+    this.el("probeStream").hidden=true;
     this.el("visionReload").disabled=false;
   }
 
@@ -625,6 +681,21 @@ class ReolinkRooms extends HTMLElement {
     const el=this.el;
     el("visionPanel").ontoggle=()=>el("visionPanel").open?this.readRecognition():this.clearRecognition();
     el("visionReload").onclick=()=>this.readRecognition();
+    el("probeStream").onclick=async()=>{
+      const key=this.camera.key;
+      const button=el("probeStream"),status=el("probeResult");
+      button.disabled=true;
+      status.textContent=this.t("timingRunning");
+      try{
+        const data=await this.api("stream_probe");
+        if(this.camera?.key!==key)return;
+        status.textContent=data.status==="ok"?this.t("timingGood")+" · "+data.elapsed+" ms":this.t("timingBad")+" · "+data.status;
+      }catch{
+        if(this.camera?.key===key)status.textContent=this.t("timingBad");
+      }finally{
+        if(this.camera?.key===key)button.disabled=false;
+      }
+    };
     el("previewSource").onchange=()=>{
       this.previewMode();
       this.fetchPreview();
@@ -927,6 +998,11 @@ class ReolinkRooms extends HTMLElement {
         #previewCard[hidden],#previewCard [hidden]{display:none!important}
         .nativeStatus{margin-block:10px 4px;line-height:1.55;overflow-wrap:anywhere}
         .nativeStatus[data-active=true]{color:var(--primary-color);font-weight:600}
+        #timingReport{overflow-x:auto;font-size:14px;font-variant-numeric:tabular-nums}
+        #timingReport table{width:100%;border-collapse:collapse}
+        #timingReport :is(td,th){padding:8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--divider-color)}
+        #timingReport :is(td,th):first-child{text-align:left}
+        #timingReport summary{cursor:pointer}
         .visionStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px;margin-block:12px}
         .visionStats div{background:var(--secondary-background-color);padding:10px;border-radius:10px;color:var(--secondary-text-color);font-size:13px;overflow-wrap:anywhere}
         .visionStats strong{display:block;color:var(--primary-text-color);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums}
@@ -1041,6 +1117,10 @@ class ReolinkRooms extends HTMLElement {
           <small data-label="visionNativeTip"></small>
           <div id="visionMetrics" class="visionStats"></div>
           <small data-label="visionMeasure"></small>
+          <h3 data-label="timingTitle"></h3>
+          <div id="timingReport" aria-live="polite"></div>
+          <small data-label="timingNote"></small>
+          <div class="row"><button id="probeStream" hidden type="button" data-label="timingProbe"></button><span id="probeResult" role="status"></span></div>
         </details>
         <div id="configHost" class="wide" role="tabpanel" hidden></div>
         <div id="calibration" role="tabpanel" aria-labelledby="roomTab">

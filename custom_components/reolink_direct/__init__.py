@@ -31,6 +31,7 @@ class CameraCoordinator(DataUpdateCoordinator):
                          update_interval=timedelta(minutes=5))
         self.host = host
         self.control_lock = asyncio.Lock()
+        self.main_cameras = {}
 
         self.direct_events = False
         self.last_alarm = {}

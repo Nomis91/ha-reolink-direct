@@ -96,19 +96,18 @@ class Scanner:
                     self.hass.data[key] = await self.hass.async_add_executor_job(load_model, directory)
         return self.hass.data[key], lock
 
-    async def snapshot(self, stream="main"):
+    async def snapshot(self, stream="main", *, automatic=False):
         """Serialize reads per channel and share a frame with overlapping callers."""
         if self.closed:
             return None
-        async with asyncio.timeout(35):
+        async with asyncio.timeout(70 if automatic else 35):
             pending = self.pending_frames.get(stream)
             if pending is not None:
                 return await asyncio.shield(pending)
             pending = asyncio.get_running_loop().create_future()
             self.pending_frames[stream] = pending
             try:
-                async with self.snapshot_lock:
-                    image = await self._read_snapshot(stream)
+                image = await self._timed_snapshot(stream, automatic)
             except asyncio.CancelledError:
                 pending.cancel()
                 raise
@@ -122,22 +121,51 @@ class Scanner:
             finally:
                 self.pending_frames.pop(stream, None)
 
-    async def _read_snapshot(self, stream):
-        """Retry one transient failure within the caller's original deadline."""
-        for attempt in range(2):
-            if self.closed:
-                return None
-            try:
-                image = await self.host.get_snapshot(self.channel, stream=stream)
-            except CredentialsInvalidError:
-                raise
-            except (ReolinkError, OSError):
-                if attempt or self.closed:
-                    raise
-            else:
-                if image or attempt or self.closed:
-                    return None if self.closed else image
-            await asyncio.sleep(1)
+    async def _timed_snapshot(self, stream, automatic):
+        """Keep alarm searches and battery wake-ups off the same channel during a read."""
+        started = acquired = monotonic()
+        index = self.alarm_index
+        lock = self.snapshot_lock
+        if index is not None and hasattr(index, "locks"):
+            lock = index.locks.setdefault(self.channel, lock)
+        attempts = 0
+        error = None
+        try:
+            async with lock:
+                acquired = monotonic()
+                for attempt in range(2):
+                    if self.closed:
+                        return None
+                    attempts += 1
+                    try:
+                        # Give the next wake-up its own deadline even when the first stalls.
+                        async with asyncio.timeout(33 if automatic else 17):
+                            image = await self.host.get_snapshot(self.channel, stream=stream)
+                    except CredentialsInvalidError:
+                        raise
+                    except (ReolinkError, OSError, TimeoutError) as exc:
+                        if attempt or self.closed:
+                            raise
+                        _LOGGER.debug("Retrying image on channel %s (%s)", self.channel, type(exc).__name__)
+                    else:
+                        if image or self.closed:
+                            return None if self.closed else image
+                        if attempt:
+                            error = "no_frame"
+                            return None
+                    await asyncio.sleep(1)
+        except asyncio.CancelledError:
+            error = "interrupted" if attempts else "queue_interrupted"
+            raise
+        except Exception as exc:
+            error = type(exc).__name__
+            raise
+        finally:
+            ended = monotonic()
+            if not attempts:
+                acquired = ended
+            if not self.closed:
+                self.performance.capture(ended-started, attempts, error, stream, acquired-started)
 
     async def annotated_frame(self, local=True, read_events=None):
         """Read a single frame without publishing sensor or floor plan events."""
@@ -192,7 +220,7 @@ class Scanner:
             self.cancel = None
         try:
             try:
-                jpeg = await self.snapshot()
+                jpeg = await self.snapshot(automatic=automatic)
             except CredentialsInvalidError:
                 raise
             except (ReolinkError, OSError) as exc:

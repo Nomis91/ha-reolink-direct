@@ -1116,6 +1116,11 @@ Local processes a frame in Home Assistant. Camera reads reported AI events. Both
 
 Open **Camera → Camera preview** for a fresh snapshot. Under **Detection → Detection status and performance**, review cached AI flags and timings. [Detection guide](english.md)
 
+<a name="probestream"></a>
+### Test main stream
+
+Home Assistant starts the main RTSP stream on demand and waits up to 25 seconds for two new decodable keyframes. A successful result covers this sample window. Only timings and status are returned.
+
 <a name="visionreload"></a>
 
 ### Refresh detection status
