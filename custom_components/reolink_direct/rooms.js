@@ -2,6 +2,9 @@
 const VIEWS = ["device","detection","streams","audio","room"];
 const HELP_URL="https://github.com/Nomis91/ha-reolink-direct/blob/main/docs/";
 const HELP={
+  previewMarks: ["Markierungen anzeigen", "Show markers", "Blendet nur Rahmen und Beschriftungen ein oder aus. Das aktuelle Bild bleibt erhalten.", "Toggle boxes and labels on the same image. This does not fetch another frame."],
+  previewAuto: ["Alle 5 s aktualisieren", "Refresh every 5 s", "Fordert fünf Sekunden nach jeder abgeschlossenen Auswertung das nächste Bild an. Zuklappen beendet die Folge.", "Fetch another frame five seconds after each completed check. Collapse the preview to stop."],
+  previewRefresh: ["Bild aktualisieren", "Refresh image", "Ruft ein einzelnes Bild ab. Die lokale Analyse verwendet genau diesen Bildausschnitt.", "Get one snapshot and analyze this exact frame locally."],
   zoneDelete: ["Zone entfernen","Remove zone","Entfernt diesen Kreis aus dem Entwurf. Speichern übernimmt die neue Liste.","Remove this circle from the draft. Save to persist the new list."],
   corners: ["Bodenecken","Floor corners","Wähle die Nummer der Ecke und tippe dann auf den Boden im Foto. Markiere alle vier Punkte im Uhrzeigersinn.","Select the corner number, then tap the floor in the photo. Mark all four clockwise."],
   applyValue: ["Übernehmen","Apply","Schreibt nur den zugehörigen Wert auf die Kamera. Kontrolliere danach die Rückmeldung.","Write the adjacent value only. Check the response afterwards."],
@@ -137,6 +140,17 @@ const HELP={
   setting_delay_package: ["Verzögerung · Paket", "Delay · Package", "So lange muss die Kamera die Klasse Paket erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Package before reporting. Brief events may be missed."],
 };
 const PANEL_TEXT = {
+  previewTitle: {"de": "Kameravorschau", "en": "Camera preview"},
+  previewRefresh: {"de": "Bild aktualisieren", "en": "Refresh image"},
+  previewAuto: {"de": "Alle 5 s aktualisieren", "en": "Refresh every 5 s"},
+  previewMarks: {"de": "Markierungen anzeigen", "en": "Show markers"},
+  previewLoading: {"de": "Bild wird geladen und lokal ausgewertet …", "en": "Loading and analyzing the image locally …"},
+  previewFailed: {"de": "Bildabruf fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.", "en": "Could not load a frame. Check the connection and try again."},
+  previewNoAI: {"de": "Bild geladen. Lokale Erkennung ist derzeit nicht verfügbar.", "en": "Image loaded. Local detection is currently unavailable."},
+  previewNone: {"de": "Keine Treffer im Bild", "en": "No detections in this frame"},
+  previewHits: {"de": "Lokale Erkennung", "en": "Local detection"},
+  previewNote: {"de": "Einzelbilder mit lokaler Erkennung. Die Prozentzahl zeigt die Sicherheit des Modells.", "en": "Snapshots analyzed locally. Percentages indicate model confidence."},
+  previewBattery: {"de": "Regelmäßige Bilder können diese Akkukamera aufwecken.", "en": "Repeated snapshots can wake this battery camera."},
   pinCam: {"de": "Als Favorit markieren", "en": "Add to favorites"},
   unpinCam: {"de": "Aus Favoriten entfernen", "en": "Remove from favorites"},
   searchCams: {"de": "Name, Modell oder Raum", "en": "Name, model or room"},
@@ -486,6 +500,135 @@ class ReolinkRooms extends HTMLElement {
     }
   }
 
+  initPreview(){
+    const el=this.el;
+    el("previewCard").ontoggle=()=>{
+      if(!el("previewCard").open)this.clearPreview();
+      else if(!this.frameImage)this.fetchPreview();
+    };
+    el("previewRefresh").onclick=()=>this.fetchPreview();
+    el("previewAuto").onchange=()=>{
+      clearTimeout(this.previewTimer);
+      if(el("previewAuto").checked)this.fetchPreview();
+    };
+    el("previewMarks").onchange=()=>this.drawPreview();
+    this.onPreviewVisibility=()=>{
+      if(document.hidden)this.clearPreview();
+    };
+    document.addEventListener?.("visibilitychange",this.onPreviewVisibility);
+  }
+
+  connectedCallback(){
+    if(this.onPreviewVisibility)document.addEventListener?.("visibilitychange",this.onPreviewVisibility);
+  }
+
+  disconnectedCallback(){
+    if(!this.el)return;
+    document.removeEventListener?.("visibilitychange",this.onPreviewVisibility);
+    this.clearPreview();
+  }
+
+  clearPreview(){
+    clearTimeout(this.previewTimer);
+    this.frameRequest=null;
+    this.frameImage=null;
+    this.frameBoxes=null;
+    const el=this.el;
+    el("previewAuto").checked=false;
+    el("previewRefresh").disabled=false;
+    el("previewCanvas").hidden=true;
+    el("previewCanvas").width=1;
+    el("previewCaption").textContent="";
+    el("previewLegend").replaceChildren();
+    el("previewCard").open=false;
+  }
+
+  async fetchPreview(){
+    const el=this.el;
+    if(this.frameRequest || document.hidden || !this.camera || !el("previewCard").open || el("previewCard").hidden)return;
+    clearTimeout(this.previewTimer);
+    const token={};
+    this.frameRequest=token;
+    const key=this.camera.key;
+    const current=()=>token===this.frameRequest && this.camera?.key===key;
+    el("previewRefresh").disabled=true;
+    el("previewCaption").textContent=this.t("previewLoading");
+    try{
+      const data=await this.api("annotated");
+      if(!current())return;
+      const image=new Image();
+      image.src="data:image/jpeg;base64,"+data.picture;
+      await image.decode();
+      if(!current())return;
+      this.frameImage=image;
+      this.frameTime=new Date();
+      this.frameBoxes=data.boxes;
+      this.drawPreview();
+      if(!Array.isArray(data.boxes))el("previewAuto").checked=false;
+    }catch{
+      if(!current())return;
+      this.frameImage=null;
+      el("previewCanvas").hidden=true;
+      el("previewCanvas").width=1;
+      el("previewLegend").replaceChildren();
+      el("previewAuto").checked=false;
+      el("previewCaption").textContent=this.t("previewFailed");
+    }finally{
+      if(current()){
+        this.frameRequest=null;
+        el("previewRefresh").disabled=false;
+        if(el("previewAuto").checked)this.previewTimer=setTimeout(()=>this.fetchPreview(),5000);
+      }
+    }
+  }
+
+  drawPreview(){
+    if(!this.frameImage)return;
+    const el=this.el;
+    const canvas=el("previewCanvas");
+    canvas.width=this.frameImage.naturalWidth;
+    canvas.height=this.frameImage.naturalHeight;
+    canvas.hidden=false;
+    const ctx=canvas.getContext("2d");
+    const {width:w,height:h}=canvas;
+    ctx.drawImage(this.frameImage,0,0);
+    const marks=el("previewMarks").checked;
+    const hits=this.frameBoxes;
+    const size=Math.max(14,Math.round(w/48));
+    ctx.font="600 "+size+"px system-ui";
+    ctx.textBaseline="top";
+    const legend=el("previewLegend");
+    legend.replaceChildren();
+    const counts=new Map();
+    for(const [kind,score,left,top,right,bottom] of hits || []){
+      const label=this.translate(this.classes[kind]);
+      counts.set(label,(counts.get(label)||0)+1);
+      if(!marks)continue;
+      const x=left*w,y=top*h;
+      const box=[x,y,(right-left)*w,(bottom-top)*h];
+      const color=kind===0?"#48e6ff":"#ffcf51";
+      ctx.strokeStyle="#091828";
+      ctx.lineWidth=Math.max(4,size/4);
+      ctx.strokeRect(...box);
+      ctx.strokeStyle=color;
+      ctx.lineWidth=Math.max(2,size/8);
+      ctx.strokeRect(...box);
+      const text=label+" "+score+"%";
+      const length=Math.min(w,Math.ceil(ctx.measureText(text).width)+12);
+      const tx=Math.max(0,Math.min(x,w-length));
+      const ty=Math.max(0,Math.min(h-size-10,y>=size+10?y-size-10:y));
+      ctx.fillStyle=color;
+      ctx.fillRect(tx,ty,length,size+9);
+      ctx.fillStyle="#091828";
+      ctx.fillText(text,tx+6,ty+3,length-10);
+    }
+    const summary=[...counts].map(([label,n])=>n+" × "+label).join(" · ");
+    legend.textContent=summary;
+    const status=!Array.isArray(hits)?"previewNoAI":hits.length?"previewHits":"previewNone";
+    el("previewCaption").textContent=this.frameTime.toLocaleTimeString(this.language)+" · "+this.t(status);
+    canvas.setAttribute("aria-label",this.camera.name+" · "+(summary||this.t(status)));
+  }
+
   async start() {
     const root = this.attachShadow({mode:"open"});
     root.innerHTML = `
@@ -614,6 +757,14 @@ class ReolinkRooms extends HTMLElement {
         #general .choices>.helpPair>label{height:100%;box-sizing:border-box}
         #contextRow .helpPair:has(>label){max-width:460px}
         .roomCard summary .contextHelp{margin-inline-start:4px}
+        #previewCard[hidden],#previewCard [hidden]{display:none!important}
+        #previewCard{box-sizing:border-box;min-width:0;background:var(--card-background-color)}
+        #previewCanvas{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain;background:#101316;border-radius:10px}
+        #previewCaption{color:var(--secondary-text-color);font-size:14px;margin:10px 0 5px}
+        #previewLegend{margin-bottom:10px;font-weight:500;overflow-wrap:anywhere}
+        #previewCard .row>.helpPair{flex:1 1 184px;min-width:0}
+        #previewCard small{display:block;line-height:1.55;margin-top:8px;color:var(--secondary-text-color)}
+        #previewCard label{display:flex;align-items:center;gap:8px;min-height:44px}
       </style>
       <dialog id="helpDialog" aria-labelledby="helpTitle" aria-describedby="helpDescription">
         <h2 id="helpTitle"></h2>
@@ -683,6 +834,21 @@ class ReolinkRooms extends HTMLElement {
             <div class="row"><small data-label="resetHint"></small><button type="button" id="resetPrefs" data-label="resetPrefs"></button></div>
           </details>
         </section>
+        <details id="previewCard" class="wide roomCard" hidden>
+          <summary><span data-label="previewTitle"></span></summary>
+          <div class="previewBody">
+            <canvas id="previewCanvas" role="img" hidden></canvas>
+            <div id="previewCaption" role="status"></div>
+            <div id="previewLegend"></div>
+            <div class="row">
+              <button id="previewRefresh" type="button" data-label="previewRefresh"></button>
+              <label><input id="previewMarks" type="checkbox" checked> <span data-label="previewMarks"></span></label>
+              <label><input id="previewAuto" type="checkbox"> <span data-label="previewAuto"></span></label>
+            </div>
+            <small data-label="previewNote"></small>
+            <small id="previewBattery" hidden data-label="previewBattery"></small>
+          </div>
+        </details>
         <div id="configHost" class="wide" role="tabpanel" hidden></div>
         <div id="calibration" role="tabpanel" aria-labelledby="roomTab">
         <section class="wide"><div class="row">
@@ -752,6 +918,7 @@ class ReolinkRooms extends HTMLElement {
         </div>
       </main>`;
     this.el = id => root.getElementById(id);
+    this.initPreview();
     root.querySelector("ha-menu-button").hass = this.ha;
     this.language ??= panelLanguage(this.ha);
     if(typeof this.el("helpDialog").showModal==="function")this.installHelp();
@@ -952,7 +1119,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0130");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0140");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1010,6 +1177,7 @@ class ReolinkRooms extends HTMLElement {
   localize(){
     this.refreshHelp();
     this.lang=this.language;
+    if(this.frameImage)this.drawPreview();
     if(this.camera){
       for(const option of this.el("topic").options)option.text=this.t(option.value+"Tab");
       this.updateTabs();
@@ -1287,6 +1455,9 @@ class ReolinkRooms extends HTMLElement {
     const cameras=!!this.cameraTabs;
     const general=!!this.generalOpen;
     el("general").hidden=!general;
+    const showPreview=!general && this.currentView==="device" && !!this.camera;
+    el("previewCard").hidden=!showPreview;
+    if(!showPreview && (this.frameRequest || this.frameImage || el("previewCard").open))this.clearPreview();
     if(el("topicHelpButton")?.replaceWith && !general){
       const view=this.currentView || "device";
       const tip=this.helpButton(view+"Tab");
@@ -1351,6 +1522,7 @@ class ReolinkRooms extends HTMLElement {
     const el=this.el;
     const cam=this.camera;
     if(!cam || !this.settings || !this.currentView)return;
+    el("previewBattery").hidden=this.settings.data?.battery!==true;
     const open=this.guiding && !this.generalOpen;
     el("guide").hidden=!open;
     el("guideToggle").textContent=this.t(open?"pauseGuide":cam.guide==="done"?"restartGuide":"startGuide");
@@ -1426,6 +1598,7 @@ class ReolinkRooms extends HTMLElement {
       }
     }
     const previousKey=this.camera?.key;
+    if(previousKey!==el("camera").value)this.clearPreview();
     this.camera=this.cameras.find(c=>c.key===el("camera").value);
     if(this.settings && this.settings.key!==this.camera.key){
       this.settings.key=this.camera.key;

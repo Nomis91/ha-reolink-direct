@@ -36,6 +36,10 @@ These preferences are saved per Home Assistant profile in the current browser. *
 
 In **Camera**, **Detection** and **Streams**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
 
+## Camera preview
+
+Expand **Camera → Camera preview** to load a snapshot and mark people in cyan and other supported objects in yellow. Toggle markers to compare the same frame. The percentage is model confidence. Refresh once or request another image five seconds after each completed check. Repeated snapshots may wake a battery camera. Collapse the panel or change channels or topics to stop. The preview does not require RTSP and does not publish sensor events.
+
 ## Detection recipes
 
 **People.** A native person event is a signal from the camera. For a count, press the people check button and inspect the local count sensor. The first run downloads the model. Start with a 60-second interval for a mains-powered camera or 300 seconds for a battery device. Frequent snapshots can wake the camera. Brief visits between snapshots may be missed. [Timing and model details in German](erkennung.md)

@@ -14,6 +14,7 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
   if(data.action==="auto"||data.action==="frame")return {points:structuredClone(points),picture:"test",resolution:[2560,1440],preset:"argus4",profiles};
   if(data.action==="optical")return {width:2.5,depth:2.8,edges:[2.5,2.8,2.5,2.8],points,mismatch:0,tilt_effect:.1,hints:[]};
  }};
+ context.clearTimeout=()=>{};
  await p.start();
  // Context help must work without contacting Home Assistant or selecting a different camera.
  const helpCalls=calls.length;
@@ -49,6 +50,55 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  for(const hit of sources.matchAll(/<(?:button|input|select|textarea)\b[^>]*? id="(\w+)"/g)){
    assert.ok(hit[1]==="helpClose" || keys.includes(hit[1]),hit[1]);
  }
+ // The same frame must drive both the boxes and the image. Never paint a late channel.
+ context.document.hidden=false;
+ context.Image=class{naturalWidth=640;naturalHeight=360;async decode(){}};
+ context.clearTimeout=()=>{};
+ const pending=[];
+ context.setTimeout=(fn,ms)=>pending.push([fn,ms]);
+ const callsBefore=calls.length;
+ const oldApi=p.api;
+ const oldClasses=p.classes;
+ p.classes={0:"Person",56:"Stuhl"};
+ const drawn=[];
+ p.el("previewCanvas").getContext=()=>({
+   drawImage(){drawn.length=0;},strokeRect(...box){drawn.push(box);},
+   fillText(){},fillRect(){},measureText(){return {width:75};}
+ });
+ fields.previewCard.hidden=false;
+ fields.previewCard.open=true;
+ fields.previewMarks.checked=true;
+ fields.previewAuto.checked=true;
+ p.api=async mode=>{
+   assert.equal(mode,"annotated");
+   return {picture:"sample",boxes:[[0,93,0.25,0.25,0.75,0.75],[56,79,0,0,0.5,1]]};
+ };
+ await p.fetchPreview();
+ assert.deepEqual(drawn[0],[160,90,320,180]);
+ assert.equal(drawn.length,4);
+ assert.equal(pending[0][1],5000);
+ fields.previewMarks.checked=false;
+ fields.previewMarks.onchange();
+ assert.equal(drawn.length,0);
+ assert.match(fields.previewLegend.textContent,/Person/);
+ let deliver;
+ p.api=()=>new Promise(resolve=>{deliver=resolve;});
+ const late=p.fetchPreview();
+ p.clearPreview();
+ deliver({picture:"old",boxes:[]});
+ await late;
+ assert.equal(p.frameImage,null);
+ assert.equal(fields.previewCanvas.hidden,true);
+ assert.equal(fields.previewAuto.checked,false);
+ fields.previewCard.open=true;
+ p.api=async()=>({picture:"frame",boxes:null});
+ await p.fetchPreview();
+ assert.ok(fields.previewCaption.textContent.includes(p.t("previewNoAI")));
+ p.clearPreview();
+ p.api=oldApi;
+ p.classes=oldClasses;
+ assert.equal(calls.length,callsBefore);
+ console.log("Preview overlay, timing, unavailable model and late frame cancellation OK");
  console.log("Bilingual local dialogs and deep links OK",keys.length);
 
  fields.height.value='2';fields.height.oninput();

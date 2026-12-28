@@ -10,6 +10,19 @@ from vision import DIGEST
 from inference import infer, weights
 
 
+class PreviewTest(unittest.TestCase):
+    def test_padding_and_edges(self):
+        from unittest.mock import patch
+        from vision import detect, preview_boxes
+
+        boxes = [(0.92, 0, -20, 45, 320, 420), (0.76, 56, 320, 0, 670, 180)]
+        with patch("vision.detect_boxes", return_value=((640, 360), boxes)):
+            self.assertEqual(preview_boxes(None, b"", [0, 56]), [
+                [0, 92, 0, 0.125, 0.5, 1], [56, 76, 0.5, 0, 1, 0.5]
+            ])
+            self.assertEqual(detect(None, b"", [0, 56])[0][2:], (150/640, 1.0))
+
+
 @unittest.skipUnless(os.getenv("YOLOX_TEST_MODEL"), "Provide YOLOX_TEST_MODEL to compare runtimes")
 class RuntimeTest(unittest.TestCase):
     def test_graph(self):

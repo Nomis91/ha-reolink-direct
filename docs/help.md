@@ -1075,3 +1075,29 @@ Select the corner number, then tap the floor in the photo. Mark all four clockwi
 ### Apply
 
 Write the adjacent value only. Check the response afterwards. Note the initial value and select an available option. If a conflict occurs, refresh and compare the current value before reapplying.
+
+## Camera preview
+
+<a name="previewrefresh"></a>
+
+### Refresh image
+
+Get one snapshot and analyze this exact frame locally.
+
+Expand **Camera → Camera preview**. A person should get a cyan box. If analysis fails, check model availability and the camera connection.
+
+<a name="previewmarks"></a>
+
+### Show markers
+
+Toggle boxes and labels on the same image. This does not fetch another frame.
+
+Compare the outline with the subject on the same frame. The list stays visible. Even high-confidence classifications can be wrong.
+
+<a name="previewauto"></a>
+
+### Refresh every 5 s
+
+Fetch another frame five seconds after each completed check. Collapse the preview to stop.
+
+Use repeated snapshots only when needed. Battery cameras can wake up. Switching channels or topics stops the preview. Scheduled scans keep their own interval.

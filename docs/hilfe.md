@@ -1075,3 +1075,29 @@ Wähle die Nummer der Ecke und tippe dann auf den Boden im Foto. Markiere alle v
 ### Übernehmen
 
 Schreibt nur den zugehörigen Wert auf die Kamera. Kontrolliere danach die Rückmeldung. Notiere den Ausgangswert. Wähle eine vom Gerät angebotene Option und bestätige sie. Bei einer Konfliktmeldung den aktuellen Wert erneut laden und vergleichen.
+
+## Kameravorschau
+
+<a name="previewrefresh"></a>
+
+### Bild aktualisieren
+
+Ruft ein einzelnes Bild ab. Die lokale Analyse verwendet genau diesen Bildausschnitt.
+
+Öffne **Kamera → Kameravorschau**. Eine Person im Bild sollte einen blauen Rahmen erhalten. Prüfe bei fehlender Analyse den ersten Modellabruf und die Verbindung.
+
+<a name="previewmarks"></a>
+
+### Markierungen anzeigen
+
+Blendet nur Rahmen und Beschriftungen ein oder aus. Das aktuelle Bild bleibt erhalten.
+
+Vergleiche bei unveränderter Aufnahme die Position des Rahmens mit dem Motiv. Die Trefferliste bleibt sichtbar. Ein hoher Prozentwert kann trotzdem falsch sein.
+
+<a name="previewauto"></a>
+
+### Alle 5 s aktualisieren
+
+Fordert fünf Sekunden nach jeder abgeschlossenen Auswertung das nächste Bild an. Zuklappen beendet die Folge.
+
+Aktiviere die Folge nur bei Bedarf. Bildabrufe können Akkukameras wecken. Ein Themen- oder Kanalwechsel stoppt sie. Die automatische Personenprüfung läuft nach ihrem eigenen Zeitplan weiter.

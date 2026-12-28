@@ -32,6 +32,10 @@ Reolink Direct verbindet Reolink-Kameras über das lokale Netzwerk mit Home Assi
 | Eine Bodenfläche einmessen und Zonen im Grundriss anzeigen | [Raum, Objektiv und Kalibrierung](docs/raum.md) |
 | Verbindungsprobleme lösen, aktualisieren oder entfernen | [Betrieb und Fehlerhilfe](docs/betrieb.md) |
 
+## Kameravorschau
+
+Unter **Kamera → Kameravorschau** ein aktuelles Einzelbild mit markierten Personen und Objekten öffnen. Über **Alle 5 s aktualisieren** kannst du neue Bilder anfordern. [Vorschau bedienen](docs/panel.md#kameravorschau)
+
 ## Hilfe direkt im Panel
 
 Tippe auf **?** neben einer Funktion. Der Kurztext öffnet sich lokal. Über **Ausführliche Anleitung öffnen** gelangst du zum passenden Abschnitt auf GitHub. [Alle Funktionen](docs/hilfe.md) · [Control reference](docs/help.md)

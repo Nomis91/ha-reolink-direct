@@ -28,6 +28,16 @@ In der **Kameraübersicht** siehst du die geladenen Kameras und Kanäle, Modell,
 
 **Systeminformationen** zeigt die Versionen von Reolink Direct und Home Assistant sowie die Sprache des Panels. **Ansicht zurücksetzen** stellt die Themen-Tabs und die Standardauswahl für dein Profil in diesem Browser wieder her. Kameraeinstellungen, offene Eingaben, Raumdaten und Einrichtungsfortschritt bleiben erhalten.
 
+## Kameravorschau
+
+Öffne **Kamera → Kameravorschau**. Das Aufklappen lädt ein Einzelbild und startet die lokale Bildauswertung. Türkise Kästen markieren Personen, gelbe Kästen weitere unterstützte Objektklassen. Unter dem Bild stehen die Anzahlen pro Klasse. Prozentwerte beschreiben die Einschätzung des Modells. Die Vorschau berücksichtigt alle vom Grundriss unterstützten Klassen, auch ohne gespeicherten Raum.
+
+- **Markierungen anzeigen** blendet die Rahmen auf derselben Aufnahme ein oder aus.
+- **Bild aktualisieren** holt ein neues Foto. Beim ersten Mal kann der [Modelldownload](erkennung.md) dauern.
+- **Alle 5 s aktualisieren** wartet nach jeder Auswertung fünf Sekunden. Dieser Modus ist standardmäßig aus. Zuklappen oder Wechseln der Kamera oder des Themas beendet ihn. Häufige Aufnahmen belasten Akkus. Bei Hintergrundbetrieb stoppt die Ansicht.
+
+Die Uhrzeit bezeichnet den Empfang im Panel. Ein leeres Erkennungsergebnis und eine fehlgeschlagene Analyse werden getrennt angezeigt. Die Vorschau schreibt weder Kameraeinstellungen noch Sensorstände. Sie benötigt keine RTSP-Verbindung. Die Integration speichert die Aufnahme nicht als Datei.
+
 ## Einstellungen finden und übernehmen
 
 Öffne **Kamera**, **Erkennung** oder **Streams**. Ab vier Einstellungen erscheint das Suchfeld **In diesem Tab suchen**. Gib zum Beispiel `Status` oder `Bildrate` ein. Die Suche prüft die Bezeichnungen der Gruppen und Regler. Bei mehreren Wörtern müssen alle vorkommen. Treffer werden aufgeklappt. Mit **Esc** oder durch Leeren der Suche kehrst du zu den vorher geöffneten Gruppen zurück. Andere Tabs und Kameras beginnen mit einer leeren Suche. Ein Filter ändert keine Werte.
