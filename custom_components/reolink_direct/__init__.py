@@ -22,6 +22,9 @@ def connect(data):
                 bc_only=True, bc_connection=ConnectionEnum(data["transport"]) if data.get("transport", "auto") != "auto" else ConnectionEnum.unknown, uid=data["uid"])
 
 
+from .events import AlarmIndex
+
+
 class CameraCoordinator(DataUpdateCoordinator):
     def __init__(self, hass, entry, host):
         super().__init__(hass, _LOGGER, name=entry.title, config_entry=entry,
@@ -31,19 +34,25 @@ class CameraCoordinator(DataUpdateCoordinator):
 
         self.direct_events = False
         self.last_alarm = {}
+        self.alarm_source = {}
+        self.alarm_index = AlarmIndex(self)
         self.last_request = None
         self.expiry = {}
 
     def receive_alarm(self, channel):
         """Keep valid idle reports, and expire positive events independently per channel."""
-        if timer := self.expiry.pop(channel, None):
-            timer.cancel()
-        now = monotonic()
         states = {"motion": self.host.motion_detected(channel)}
         states.update({
             kind: self.host.ai_detected(kind, channel)
             for kind in self.host.ai_supported_types(channel)
         })
+        self.store_alarm(channel, states, "baichuan")
+
+    def store_alarm(self, channel, states, source):
+        if timer := self.expiry.pop(channel, None):
+            timer.cancel()
+        now = monotonic()
+        self.alarm_source[channel] = source
         self.last_alarm[channel] = (now, states)
         if any(states.values()):
             self.expiry[channel] = self.hass.loop.call_later(30, self.expire_alarm, channel)
@@ -84,6 +93,9 @@ class CameraCoordinator(DataUpdateCoordinator):
             if self.direct_events:
                 if any(not self.host.sleeping(ch) for ch in self.host.channels):
                     await self.request_events()
+                    for channel in self.host.channels:
+                        if not self.host.sleeping(channel):
+                            await self.alarm_index.check(channel)
             else:
                 await self.host.baichuan.check_subscribe_events()
         except CredentialsInvalidError as err:
@@ -166,6 +178,9 @@ async def async_setup_entry(hass, entry):
             coordinator.monitors = {channel: Monitor(entry, channel) for channel in channels}
         from .scanner import Scanner
         coordinator.scanners = {channel: Scanner(coordinator, channel) for channel in host.channels}
+        if coordinator.direct_events:
+            for channel, scanner in coordinator.scanners.items():
+                scanner.alarm_index = coordinator.alarm_index
         from .rooms import Room
         intervals = entry.options.get("scan_intervals", {})
         for channel, scanner in coordinator.scanners.items():

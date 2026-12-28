@@ -41,7 +41,7 @@ class Detection(CameraEntity, BinarySensorEntity):
     def extra_state_attributes(self):
         attributes = dict(super().extra_state_attributes or {})
         if self.coordinator.direct_events:
-            attributes["event_source"] = "baichuan"
+            attributes["event_source"] = self.coordinator.alarm_source.get(self.channel,"baichuan")
             attributes["event_received"] = self.channel in self.coordinator.last_alarm
         return attributes
 

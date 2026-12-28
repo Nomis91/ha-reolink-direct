@@ -14,7 +14,7 @@ class EventsTest(unittest.TestCase):
         coordinator = next(c for c in module.body if isinstance(c, ast.ClassDef)
                            and any(getattr(m, "name", "") == "receive_alarm" for m in c.body))
         methods = [m for m in coordinator.body if getattr(m, "name", "") in
-                   ("receive_alarm", "expire_alarm", "event_value")]
+                   ("receive_alarm", "store_alarm", "expire_alarm", "event_value")]
         self.clock = Mock(return_value=0)
         scope = {"monotonic": self.clock}
         exec(compile(ast.Module(body=methods, type_ignores=[]), "events", "exec"), scope)
@@ -22,9 +22,30 @@ class EventsTest(unittest.TestCase):
             ai_detected=Mock(return_value=False), ai_supported_types=lambda ch: ["people","vehicle","dog_cat"])
         self.co = SimpleNamespace(host=self.host, direct_events=True, last_alarm={}, expiry={},
             hass=SimpleNamespace(loop=Mock()), async_set_updated_data=Mock())
+        self.co.alarm_source={}
+        self.co.store_alarm=lambda *args:scope["store_alarm"](self.co,*args)
         self.co.expire_alarm = lambda ch: scope["expire_alarm"](self.co, ch)
         self.receive = lambda ch: scope["receive_alarm"](self.co, ch)
         self.value = lambda ch, kind: scope["event_value"](self.co, ch, kind)
+
+    def test_no_replay_and_per_channel_index(self):
+        scope = {"monotonic": self.clock}
+        exec((ROOT / "events.py").read_text("utf8"), scope)
+        scope["monotonic"] = self.clock
+        index = scope["AlarmIndex"](self.co)
+        self.clock.return_value = 120
+        index.apply(0, {"people": 300}, 0)
+        self.assertIs(self.value(0, "people"), False)
+        self.assertIsNone(self.value(1, "people"))
+        index.apply(0, {"people": 4}, 1)
+        self.assertTrue(self.value(0, "people"))
+        self.clock.return_value = 139
+        index.apply(0, {"people": 23}, 1)
+        self.assertEqual(self.co.last_alarm[0][0], 120)
+        self.clock.return_value = 151
+        self.assertFalse(self.value(0, "people"))
+        index.apply(1, {}, 0)
+        self.assertIsNone(self.value(1, "motion"))
 
     def test_idle_survives_timeout_and_no_report_stays_unknown(self):
         self.assertIsNone(self.value(0, "people"))

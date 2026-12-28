@@ -27,6 +27,7 @@ class Scanner:
         self.busy = False
         self.closed = False
         self.room = None
+        self.alarm_index = None
         self.performance = Performance()
         self.objects = {}
 
@@ -147,6 +148,8 @@ class Scanner:
         else:
             if not self.closed:
                 async_dispatcher_send(self.hass, self.signal, count)
+            if self.alarm_index is not None and not self.closed:
+                await self.alarm_index.check(self.channel)
         finally:
             self.busy = False
             if self.interval and not self.closed:

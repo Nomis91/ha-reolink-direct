@@ -4,6 +4,9 @@
 
 ## Ereignisse bei Akkukameras
 
+Prüfe unter **Kamera → PIR**, ob der Bewegungssensor aktiv ist. Ein Personenrahmen im Livebild der App kann auch bei ausgeschaltetem PIR erscheinen. Für schlafende Akkukameras ohne lokalen Webhook gibt es zusätzlich einen Abgleich mit den Ereignisklassen des kamerainternen Aufnahmeverzeichnisses. Dafür sind eine mit Ereignisdaten beschriebene Speicherkarte und eine kompatible Firmware nötig. Der Abgleich nutzt bestehende Wachphasen und Bildprüfungen. Ältere Aufnahmen lösen keinen neuen Alarm aus. Das Attribut `event_source` zeigt `recording_index` für die Auswertung der Kameraeinträge oder `baichuan` für Direktmeldungen. Ohne Einträge können kurze Ereignisse zwischen Prüfungen unbemerkt bleiben.
+
+
 Bei einer direkten Baichuan-Verbindung zeigt **Unbekannt** vor der ersten Ereignismeldung an, dass noch kein verlässlicher Zustand vorliegt. Eine Bestätigung des Abonnements ist kein Bewegungswert. Die erste Meldung liefert den Kanalzustand. Eine Entwarnung setzt die betroffenen Melder sofort auf **Aus**. Bleibt die Entwarnung beim Einschlafen aus, endet das aktive Signal nach 30 Sekunden. **Aus** bezeichnet das Ende des Ereignisses und garantiert keinen leeren Raum. Bei einem Verbindungsfehler bleibt die Home-Assistant-Verfügbarkeitsprüfung wirksam.
 
 Das Bild **Grundriss** zeigt bis zur ersten gespeicherten Einmessung eine Einrichtungsanleitung. Das Attribut `calibrated` wechselt nach dem Speichern auf `true`. [Raum einmessen](raum.md)
