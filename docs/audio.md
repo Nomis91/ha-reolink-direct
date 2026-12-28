@@ -2,6 +2,14 @@
 
 [Startseite](../README.md) · [Installation](installation.md) · [Bedienung](panel.md) · [Erkennung](erkennung.md) · [Räume](raum.md) · [Fehlerhilfe](betrieb.md)
 
+## Akkukamera ohne RTSP
+
+Öffne **Audio → Live-Ton starten** für die ausgewählte Kamera. Der lokale Baichuan-Stream liefert Bild und Ton gemeinsam. Die Integration verwirft die Videodaten und dekodiert die Audiospur in Home Assistant. Die Wiedergabe endet bei **Ton stoppen**, beim Tab- oder Kamerawechsel und beim Verlassen der Seite. Das Einschalten benötigt ein Administratorkonto und eine direkt erreichbare Kamera. Die Funktion ist abhängig von Firmware und Audioformat.
+
+Für den Pegelverlauf und die Melder die eigene Quelle **Eigenes Mikrofon (Baichuan)** wählen, die Analyse einschalten und speichern. Live-Wiedergabe und Analyse nutzen einen gemeinsamen Eingang. Eine gespeicherte externe Tonquelle hat für die Analyse Vorrang. Beim Mithören wird das Mikrofon der ausgewählten Kamera verwendet.
+
+**Akku:** Der dauerhafte Empfang verhindert den normalen Ruhezustand. Zum kurzen Prüfen nur den Live-Ton starten und danach stoppen. Die Integration aktiviert die Analyse beim Update nicht von selbst.
+
 ## Pegelverlauf lesen
 
 Unter **Audio** zeigt das Panel den aktuellen Pegel und die Spitze der letzten 60 Sekunden. Jeder Balken steht für den höchsten 100-ms-Effektivpegel einer Sekunde. Die Skala reicht von −96 bis 0 dBFS. Werte näher an 0 sind lauter. Die Messung bezieht sich auf den digitalen Stream und liefert keinen kalibrierten Schalldruckpegel.

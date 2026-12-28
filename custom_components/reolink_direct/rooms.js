@@ -7,6 +7,7 @@ function helpAnchor(heading){
 }
 
 const HELP={
+  micPlay: ["Live-Ton starten","Listen live","Öffnet das eigene Mikrofon der Kamera über das lokale Netzwerk. Stoppe den Ton zum Energiesparen. Die Analyse bleibt unabhängig davon eingestellt.","Open the camera microphone over the local network. Stop listening to save battery. Analysis is configured separately."],
   visionReload: ["Erkennungsstatus abrufen", "Refresh detection status", "Liest die letzten Messwerte und Kamerameldungen des Kanals, ohne ein Bild anzufordern.", "Read the last measurements and camera events for this channel without requesting a frame."],
   previewSource: ["Erkennungsquelle", "Detection source", "Beide Quellen zeigt Kameraereignisse im Bild und markiert lokal gefundene Kandidaten derselben Klasse pink. Die Kamera liefert keine Koordinaten.", "Both sources displays camera reports in the frame and marks matching local candidates in pink. The camera supplies no coordinates."],
   audioChart: ["Audiopegel","Audio level","Der aktuelle Pegel und die Spitzen der letzten Minute helfen beim Einstellen der Rufschwelle. 0 dBFS ist die digitale Obergrenze.","Use the current level and last minute of peaks to adjust call sensitivity. 0 dBFS is digital full scale."],
@@ -642,6 +643,7 @@ class ReolinkRooms extends HTMLElement {
     this.onPreviewVisibility=()=>{
       if(document.hidden){
         this.clearPreview();
+        this.settings?.stopMicrophone?.();
         this.settings?.stopLevel?.();
       }else this.settings?.resumeLevel?.();
     };
@@ -654,6 +656,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   disconnectedCallback(){
+    this.settings?.stopMicrophone?.();
     this.settings?.stopLevel?.();
     if(!this.el)return;
     document.removeEventListener?.("visibilitychange",this.onPreviewVisibility);
@@ -1310,7 +1313,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0161");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0170");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1677,7 +1680,10 @@ class ReolinkRooms extends HTMLElement {
     const rooms=view==="room";
     el("calibration").hidden=general || !rooms;
     el("configHost").hidden=general || rooms;
-    if(general || rooms || view!=="audio")this.settings?.stopLevel?.();
+    if(general || rooms || view!=="audio"){
+      this.settings?.stopMicrophone?.();
+      this.settings?.stopLevel?.();
+    }
     else this.settings?.resumeLevel?.();
     const host=el(rooms?"calibration":"configHost");
     this.tabs=[el("generalTab")];

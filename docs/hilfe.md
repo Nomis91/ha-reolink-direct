@@ -1123,3 +1123,9 @@ Prüfe unter **Kamera → Kameravorschau** ein aktuelles Bild. Vergleiche unter 
 Liest die letzten Messwerte und Kamerameldungen des Kanals, ohne ein Bild anzufordern.
 
 Prüfe unter **Kamera → Kameravorschau** ein aktuelles Bild. Vergleiche unter **Erkennung → Erkennungsstatus und Leistung** den letzten Gerätestatus und die lokalen Zeiten. [Messwerte und Erkennung](erkennung.md)
+
+<a name="micplay"></a>
+
+### Live-Ton starten
+
+Öffne **Audio → Live-Ton starten**. Für eine Akkukamera ohne RTSP wird der Ton lokal aus dem Reolink-Bildstrom entnommen. **Ton stoppen** beendet die Wiedergabe. Die laufende Audioanalyse kann den gleichen Ton weiter verwenden. [Ton einrichten](audio.md)

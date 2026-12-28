@@ -1,7 +1,7 @@
 """Optional per-channel audio monitoring."""
 from time import monotonic
 import asyncio
-from contextlib import suppress
+from contextlib import aclosing, suppress
 
 import logging
 from urllib.parse import urlsplit
@@ -86,10 +86,15 @@ class Monitor:
             self.update(self.level)
             _LOGGER.warning("Lokale Spracherkennung fehlgeschlagen (Kanal %s)", self.channel)
 
-    async def read_stream(self):
+    async def frames(self):
         coordinator = self.entry.runtime_data
         host = coordinator.host
         options = self.entry.options
+        if not options.get("audio_source") and self.channel in getattr(coordinator, "direct_audio", {}):
+            async with aclosing(coordinator.direct_audio[self.channel].frames()) as direct:
+                async for frame in direct:
+                    yield frame
+            return
         if source := options.get("audio_source"):
             url = await camera.async_get_stream_source(coordinator.hass, source)
         elif host.rtsp_enabled:
@@ -99,6 +104,26 @@ class Monitor:
         if not url or urlsplit(url).scheme.lower() != "rtsp":
             raise ConnectionError
         binary = ffmpeg.get_ffmpeg_manager(coordinator.hass).binary
+        proc = await asyncio.create_subprocess_exec(
+            binary, "-nostdin", "-loglevel", "error", "-rtsp_transport", "tcp",
+            "-i", url, "-map", "0:a:0", "-vn", "-ac", "1", "-ar", "16000",
+            "-f", "s16le", "pipe:1", stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL,
+        )
+        try:
+            while True:
+                async with asyncio.timeout(15):
+                    frame = await proc.stdout.readexactly(3200)
+                yield frame
+        finally:
+            if proc.returncode is None:
+                with suppress(ProcessLookupError):
+                    proc.kill()
+            await proc.communicate()
+
+    async def read_stream(self):
+        coordinator = self.entry.runtime_data
+        options = self.entry.options
         siren = None
         if "siren" in self.alerts:
             siren = Siren(options.get("siren_level", -40), options.get("siren_cycles", 2))
@@ -108,17 +133,9 @@ class Monitor:
             speech=bool(self.words), siren=siren,
             voice_filter="call" in self.alerts and options.get("voice_filter", False),
         )
-        proc = await asyncio.create_subprocess_exec(
-            binary, "-nostdin", "-loglevel", "error", "-rtsp_transport", "tcp",
-            "-i", url, "-map", "0:a:0", "-vn", "-ac", "1", "-ar", "16000",
-            "-f", "s16le", "pipe:1", stdout=asyncio.subprocess.PIPE,
-            stderr=asyncio.subprocess.DEVNULL,
-        )
-        try:
-            count = 0
-            while True:
-                async with asyncio.timeout(15):
-                    frame = await proc.stdout.readexactly(3200)
+        count = 0
+        async with aclosing(self.frames()) as frames:
+            async for frame in frames:
                 level, noise, call, clip = detector.feed(frame)
                 self.history.add(monotonic(), level)
                 if count % 10 == 0:
@@ -132,12 +149,6 @@ class Monitor:
                     self.trigger("siren")
                 if clip and self.words and (self.speech is None or self.speech.done()):
                     self.speech = coordinator.hass.async_create_task(self.recognize(clip))
-        finally:
-            if proc.returncode is None:
-                with suppress(ProcessLookupError):
-                    proc.kill()
-            await proc.communicate()
-
     async def run(self):
         while True:
             try:
@@ -145,7 +156,7 @@ class Monitor:
             except Exception:
                 self.speech_ok = False
                 self.update(None)
-                _LOGGER.debug("Kein RTSP-Audio auf Kanal %s", self.channel)
+                _LOGGER.debug("Kein Kamera-Audio auf Kanal %s", self.channel)
                 await asyncio.sleep(60)
 
     async def stop(self):

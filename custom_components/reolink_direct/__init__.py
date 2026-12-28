@@ -129,6 +129,15 @@ async def async_setup_entry(hass, entry):
             await host.baichuan.subscribe_events(webhook.async_generate_url(hass, hook, prefer_external=False))
         await coordinator.async_config_entry_first_refresh()
         from .audio import Monitor
+        from homeassistant.components import ffmpeg
+        from .microphone import Microphone, available
+
+        coordinator.direct_audio = {}
+        if not host.rtsp_enabled and available(host):
+            binary = ffmpeg.get_ffmpeg_manager(hass).binary
+            coordinator.direct_audio = {
+                ch: Microphone(host, ch, binary) for ch in host.channels
+            }
         coordinator.monitors = {}
         if entry.options.get("listen"):
             channels = list(host.channels)
@@ -177,6 +186,8 @@ async def async_unload_entry(hass, entry):
         return False
     for scanner in entry.runtime_data.scanners.values():
         await scanner.stop()
+    for mic in entry.runtime_data.direct_audio.values():
+        await mic.stop()
     if entry.runtime_data.expiry:
         entry.runtime_data.expiry.cancel()
     host = entry.runtime_data.host

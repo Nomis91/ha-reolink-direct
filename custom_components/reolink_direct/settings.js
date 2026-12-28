@@ -150,6 +150,14 @@ const nativeLabels={
   chartDisabled:["Aktiviere die Audioanalyse und speichere die Einstellungen, um den Pegel zu sehen.", "Enable audio analysis and save your settings to see levels."],
   chartOffline:["Keine aktuellen Messwerte. Prüfe die Tonquelle und den Audiostream.", "No recent samples. Check the audio source and stream."],
   chartError:["Pegelabruf fehlgeschlagen. Die Anzeige versucht es erneut.", "Level request failed. Retrying automatically."],
+  micPlay:["Live-Ton starten", "Listen live"],
+  micStop:["Ton stoppen", "Stop listening"],
+  micIdle:["Direkt von der Kamera · Live-Ton kostet Akku.", "Direct camera audio · Live listening drains the battery."],
+  micWaiting:["Verbindung zum Mikrofon …", "Connecting to microphone …"],
+  micPlaying:["Mikrofon live · Baichuan", "Live microphone · Baichuan"],
+  micFailed:["Kein Ton empfangen. Kamera wecken und erneut versuchen.", "No sound received. Wake the camera and retry."],
+  ownMic:["Eigenes Mikrofon (Baichuan)", "Built-in microphone (Baichuan)"],
+  micNote:["Die Audioanalyse hält die Kamera wach. Zum kurzen Mithören genügt Live-Ton starten.", "Analysis keeps this camera awake. For brief listening use Listen live."],
   levelValue:["Aktueller Pegel","Current level"],
   Auto:["Automatisch","Automatic"],Color:["Farbe","Color"],"Black&White":["Schwarz-Weiß","Black and white"],
   Off:["Aus","Off"],Other:["Sonstige","Other"],"50HZ":["50 Hz","50 Hz"],"60HZ":["60 Hz","60 Hz"]
@@ -205,7 +213,8 @@ const style = `
   .filterSettings{display:inline-block;width:calc(100% - 40px);max-width:460px;margin:0 0 14px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color)}
   [hidden]{display:none!important}
   .soundChart{box-sizing:border-box;min-width:0;border:1px solid var(--divider-color);padding:16px;border-radius:14px;background:var(--card-background-color);margin-bottom:16px}
-  .soundHeader{display:flex;align-items:center;gap:4px}
+  .soundHeader{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .soundHeader small{flex:1 1 152px;line-height:1.45}
   .soundHeader h3{margin:0;font:500 17px system-ui}
   .soundChart canvas{display:block;width:100%;height:156px}
   .soundValues,.soundAxis{display:flex;justify-content:space-between;gap:8px;color:var(--secondary-text-color);font-size:13px}
@@ -266,6 +275,7 @@ export class CameraSettings {
   }
 
   async load(){
+    this.stopMicrophone();
     this.stopLevel();
     this.meter=null;
     this.samples=null;
@@ -300,7 +310,7 @@ export class CameraSettings {
     if(!this.data)return;
     try{
       if(!this.ui[lang]){
-        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=0161",{cache:"no-cache"});
+        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=0170",{cache:"no-cache"});
         if(!response.ok)throw Error();
         this.ui[lang]=await response.json();
       }
@@ -320,6 +330,7 @@ export class CameraSettings {
   }
 
   render(){
+    this.stopMicrophone();
     this.stopLevel();
     this.meter=null;
     // Capture open flags before replacing translated controls, even before a toggle event.
@@ -539,6 +550,79 @@ export class CameraSettings {
     }finally{this.saving=false;this.sync();}
   }
 
+  stopMicrophone(reason="micIdle"){
+    const state=this.liveMic;
+    this.liveMic=null;
+    if(!state)return;
+    clearTimeout(state.timeout);
+    if(state.unsubscribe)Promise.resolve(state.unsubscribe()).catch(()=>{});
+    state.context.close().catch(()=>{});
+    state.toggle.textContent=this.t("micPlay");
+    state.message.textContent=this.t(reason);
+  }
+
+  async startMicrophone(toggle,message){
+    if(this.liveMic){
+      this.stopMicrophone();
+      return;
+    }
+    const key=this.panel.camera.key;
+    const context=new AudioContext({latencyHint:"interactive"});
+    const state={context,toggle,message,at:0};
+    this.liveMic=state;
+    toggle.textContent=this.t("micStop");
+    message.textContent=this.t("micWaiting");
+    const watchdog=delay=>{
+      clearTimeout(state.timeout);
+      state.timeout=setTimeout(()=>{
+        if(this.liveMic===state)this.stopMicrophone("micFailed");
+      },delay);
+    };
+    watchdog(36000);
+    try{
+      await context.resume();
+      if(this.liveMic!==state)return;
+      const unsub=await this.panel.ha.connection.subscribeMessage(event=>{
+        if(this.liveMic!==state || this.panel.camera?.key!==key)return;
+        if(!event.pcm || event.ended){
+          this.stopMicrophone("micFailed");
+          return;
+        }
+        const raw=atob(event.pcm);
+        const pcm=context.createBuffer(1,raw.length/2,16000);
+        const samples=pcm.getChannelData(0);
+        for(let i=0;i<samples.length;i++){
+          const sample=raw.charCodeAt(2*i) | (raw.charCodeAt(2*i+1)<<8);
+          samples[i]=((sample<<16)>>16)/32768;
+        }
+        const player=context.createBufferSource();
+        player.buffer=pcm;
+        player.connect(context.destination);
+        const now=context.currentTime;
+        if(state.at<now || state.at>now+0.75)state.at=now+0.15;
+        player.start(state.at);
+        state.at+=pcm.duration;
+        if(message.textContent!==this.t("micPlaying"))message.textContent=this.t("micPlaying");
+        watchdog(16000);
+      },{type:"reolink_direct/room",action:"audio_live",key});
+      if(this.liveMic!==state)await unsub();
+      else state.unsubscribe=unsub;
+    }catch{
+      if(this.liveMic===state)this.stopMicrophone("micFailed");
+    }
+  }
+
+  renderMicrophone(){
+    const row=node("div",undefined,"soundHeader");
+    const message=node("small",this.t("micIdle"));
+    message.setAttribute("role","status");
+    const toggle=button(this.t("micPlay"),()=>this.startMicrophone(toggle,message));
+    row.append(toggle);
+    if(this.panel.helpButton)row.append(this.panel.helpButton("micPlay"));
+    row.append(message);
+    this.grid.before(row);
+  }
+
   renderLevel(){
     const chart=node("section",undefined,"soundChart");
     const header=node("div",undefined,"soundHeader");
@@ -554,6 +638,7 @@ export class CameraSettings {
     axis.append(node("span","−60 s"),node("span","−30 s"),node("span",this.t("chartNow")));
     chart.append(header,output,canvas,axis,note);
     this.grid.before(chart);
+    if(this.data.direct_mic)this.renderMicrophone();
     this.meter={chart,output,canvas,note};
     this.drawLevel();
     this.resumeLevel();
@@ -673,7 +758,7 @@ export class CameraSettings {
         }else{
           let options;
           if(key==="language")options=this.strings.selector.speech_language.options;
-          else if(key==="audio_source")options={"":this.t(this.data.rtsp?"own":"ownStream"),...this.data.sources};
+          else if(key==="audio_source")options={"":this.t(this.data.rtsp?"own":this.data.direct_mic?"ownMic":"ownStream"),...this.data.sources};
           else options={"":this.t("none"),...this.data.engines};
           input=choices(options,value);
         }
@@ -689,7 +774,8 @@ export class CameraSettings {
         this.fields.set(key,input);
       }
       if(section==="sound"){
-        if(!this.data.rtsp && !this.data.shared)card.append(node("p",this.t("noSource")));
+        if(this.data.direct_mic)card.append(node("p",this.t("micNote")));
+        else if(!this.data.rtsp && !this.data.shared)card.append(node("p",this.t("noSource")));
       }
       if(section==="speech"){
         if(!Object.keys(this.data.engines).length)card.append(node("p",this.t("noEngine")));

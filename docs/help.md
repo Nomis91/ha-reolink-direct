@@ -1123,3 +1123,9 @@ Open **Camera → Camera preview** for a fresh snapshot. Under **Detection → D
 Read the last measurements and camera events for this channel without requesting a frame.
 
 Open **Camera → Camera preview** for a fresh snapshot. Under **Detection → Detection status and performance**, review cached AI flags and timings. [Detection guide](english.md)
+
+<a name="micplay"></a>
+
+### Listen live
+
+Open **Audio → Listen live**. On a battery camera without RTSP the audio comes from the local Reolink stream. Stop playback when done. An active audio monitor can still use the same stream. [Audio guide](english.md)

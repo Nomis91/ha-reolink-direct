@@ -117,7 +117,7 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "guide", "levels", "recognition", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
+    vol.Required("action"): vol.In(["list", "guide", "audio_probe", "audio_live", "levels", "recognition", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
     vol.Optional("control"): vol.All(str, vol.Length(min=1, max=48)),
     vol.Optional("desired"): vol.Any(bool, int, str),
     vol.Optional("expected"): vol.Any(None, bool, int, float, str),
@@ -183,6 +183,17 @@ async def room_command(hass, connection, msg):
             "camera": native_status(entry.runtime_data, channel),
             "performance": scanner.performance.status(),
         })
+        return
+    if action in ("audio_probe", "audio_live"):
+        from . import microphone
+
+        mic = entry.runtime_data.direct_audio.get(channel)
+        if mic is None:
+            connection.send_error(msg["id"], "unsupported", "Direct microphone unavailable")
+        elif action == "audio_probe":
+            connection.send_result(msg["id"], await microphone.probe(mic))
+        else:
+            await microphone.subscribe(hass, connection, msg["id"], mic, websocket_api)
         return
     if action == "levels":
         monitor = entry.runtime_data.monitors.get(channel)
@@ -273,5 +284,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=0161", require_admin=True,
+        module_url=url + "?v=0170", require_admin=True,
     )

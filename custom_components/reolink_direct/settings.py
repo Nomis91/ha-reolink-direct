@@ -76,6 +76,7 @@ def snapshot(hass, entry, channel):
         "sources": cameras,
         "engines": engines,
         "shared": len(entry.runtime_data.host.channels) > 1,
+        "direct_mic": channel in getattr(entry.runtime_data, "direct_audio", {}),
         "rtsp": bool(entry.runtime_data.host.rtsp_enabled),
     }
 
@@ -101,7 +102,7 @@ def save_audio(hass, entry, values, previous):
         if values["audio_source"]:
             if values["audio_source"] not in cameras:
                 return "invalid_source"
-        elif not entry.runtime_data.host.rtsp_enabled:
+        elif not entry.runtime_data.host.rtsp_enabled and not getattr(entry.runtime_data, "direct_audio", {}):
             return "no_rtsp"
 
     options = {**entry.options, **values, "words": words}
