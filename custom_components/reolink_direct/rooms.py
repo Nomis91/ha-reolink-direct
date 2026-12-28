@@ -249,8 +249,7 @@ async def room_command(hass, connection, msg):
             })
             return
         if action in ("picture", "frame", "auto"):
-            async with asyncio.timeout(35):
-                frame = await scanner.host.get_snapshot(channel, stream="main")
+            frame = await scanner.snapshot()
             if not frame:
                 raise ValueError("Kein Kamerabild empfangen.")
             result, (w,h) = await hass.async_add_executor_job(preview, frame)

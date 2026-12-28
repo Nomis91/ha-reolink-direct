@@ -133,6 +133,7 @@ class AudioPipeline(unittest.IsolatedAsyncioTestCase):
                  "homeassistant.components.binary_sensor", "homeassistant.components.sensor",
                  "homeassistant.helpers", "homeassistant.helpers.event")
         modules = {name: ModuleType(name) for name in names}
+        modules["homeassistant.core"] = SimpleNamespace(callback=lambda func: func)
         modules["audio_test"].CameraEntity = type("CameraEntity", (), {})
         modules["audio_test.detection"] = sys.modules["detection"]
         modules["homeassistant.components.binary_sensor"].BinarySensorEntity = object

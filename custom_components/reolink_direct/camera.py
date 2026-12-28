@@ -25,4 +25,4 @@ class DirectCamera(CameraEntity, Camera):
             return await self.host.get_rtsp_stream_source(self.channel, stream=self.quality)
 
     async def async_camera_image(self, width=None, height=None):
-        return await self.host.get_snapshot(self.channel, stream=self.quality)
+        return await self.coordinator.scanners[self.channel].snapshot(self.quality)

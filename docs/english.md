@@ -50,7 +50,7 @@ Each camera channel provides a **Detected objects** sensor. Scheduled or manual 
 
 ## Camera events and local analysis
 
-On direct battery connections the Person sensor accepts immediate camera alarms and positive local scans while automatic checks are enabled. A positive scan lasts up to the greater of 120 seconds and the configured interval plus 45 seconds. A new scan replaces it. Errors and disabling checks remove local confirmation. Use `camera_event` for the native alarm and `local_presence` for the local confirmation. The source is `local_image` when only the image confirms a person.
+On direct battery connections the Person sensor accepts immediate camera alarms and positive local scans while automatic checks are enabled. A positive scan lasts up to the greater of 120 seconds and the configured interval plus 45 seconds. A new scan replaces it. Transient snapshot failures are retried once within the 35-second deadline. A missed automatic snapshot preserves the previous result until its original expiry. Analysis errors, failed manual checks and disabling checks remove local confirmation. Use `camera_event` for the native alarm and `local_presence` for the local confirmation. The source is `local_image` when only the image confirms a person.
 
 Select **Both sources**, **Camera detection** or **Local image analysis** in Camera preview. Camera reports are the last known channel events. They may refer to a different moment and have no coordinates. Local analysis uses all 80 COCO classes on the displayed frame. Compare sources separately. Only the local model draws boxes.
 

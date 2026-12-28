@@ -8,6 +8,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 
+from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
+
 from . import DOMAIN
 from .recognition import OBJECTS, Performance, object_positions, summarize
 from .vision import detect, load_model
@@ -27,6 +29,10 @@ class Scanner:
         self.cancel = None
         self.task = None
         self.busy = False
+        self.idle = asyncio.Event()
+        self.idle.set()
+        self.snapshot_lock = asyncio.Lock()
+        self.pending_frames = {}
         self.closed = False
         self.room = None
         self.alarm_index = None
@@ -74,9 +80,9 @@ class Scanner:
             return
         self.task = asyncio.current_task()
         try:
-            await self.scan()
+            await self.scan(automatic=True)
         except HomeAssistantError as exc:
-            _LOGGER.warning("Automatische Bildprüfung Kanal %s: %s", self.channel, exc)
+            _LOGGER.warning("Automatische BildprÃƒÂ¼fung Kanal %s: %s", self.channel, exc)
         finally:
             self.task = None
 
@@ -90,15 +96,61 @@ class Scanner:
                     self.hass.data[key] = await self.hass.async_add_executor_job(load_model, directory)
         return self.hass.data[key], lock
 
+    async def snapshot(self, stream="main"):
+        """Serialize reads per channel and share a frame with overlapping callers."""
+        if self.closed:
+            return None
+        async with asyncio.timeout(35):
+            pending = self.pending_frames.get(stream)
+            if pending is not None:
+                return await asyncio.shield(pending)
+            pending = asyncio.get_running_loop().create_future()
+            self.pending_frames[stream] = pending
+            try:
+                async with self.snapshot_lock:
+                    image = await self._read_snapshot(stream)
+            except asyncio.CancelledError:
+                pending.cancel()
+                raise
+            except Exception as exc:
+                pending.set_exception(exc)
+                pending.exception()  # The initiating caller raises directly.
+                raise
+            else:
+                pending.set_result(image)
+                return image
+            finally:
+                self.pending_frames.pop(stream, None)
+
+    async def _read_snapshot(self, stream):
+        """Retry one transient failure within the caller's original deadline."""
+        for attempt in range(2):
+            if self.closed:
+                return None
+            try:
+                image = await self.host.get_snapshot(self.channel, stream=stream)
+            except CredentialsInvalidError:
+                raise
+            except (ReolinkError, OSError):
+                if attempt or self.closed:
+                    raise
+            else:
+                if image or attempt or self.closed:
+                    return None if self.closed else image
+            await asyncio.sleep(1)
+
     async def annotated_frame(self, local=True, read_events=None):
         """Read a single frame without publishing sensor or floor plan events."""
+        if self.busy and not self.closed:
+            async with asyncio.timeout(55):
+                await self.idle.wait()
         if self.busy or self.closed:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="scan_busy")
         self.busy = True
+        self.idle.clear()
         started = monotonic()
         try:
-            async with asyncio.timeout(35):
-                jpeg = await self.host.get_snapshot(self.channel, stream="main")
+            jpeg = await self.snapshot()
             if not jpeg or self.closed:
                 raise ValueError("no_frame")
             # Capture the event state before waiting for model loading or other channels.
@@ -123,22 +175,41 @@ class Scanner:
             return jpeg, boxes, events
         finally:
             self.busy = False
+            self.idle.set()
             if self.interval and self.cancel is None and not self.closed:
                 self.configure(self.interval)
 
-    async def scan(self):
+    async def scan(self, *, automatic=False):
         if self.closed or self.busy:
             raise HomeAssistantError(
                 translation_domain=DOMAIN, translation_key="scan_busy",
             )
         self.busy = True
+        self.idle.clear()
         started = monotonic()
         if self.cancel:
             self.cancel()
             self.cancel = None
         try:
-            async with asyncio.timeout(35):
-                jpeg = await self.host.get_snapshot(self.channel, stream="main")
+            try:
+                jpeg = await self.snapshot()
+            except CredentialsInvalidError:
+                raise
+            except (ReolinkError, OSError) as exc:
+                if not automatic:
+                    raise
+                jpeg = None
+                reason = type(exc).__name__
+            else:
+                reason = "no_frame"
+            if not jpeg and automatic:
+                # Leave the original expiry timers running. A failed read is not an empty image.
+                if not self.closed:
+                    _LOGGER.warning(
+                        "Automatic snapshot failed for %s channel %s (%s)",
+                        self.coordinator.config_entry.title, self.channel, reason,
+                    )
+                return
             if not jpeg:
                 raise HomeAssistantError(
                     translation_domain=DOMAIN, translation_key="no_frame",
@@ -181,6 +252,7 @@ class Scanner:
                 await self.alarm_index.check(self.channel)
         finally:
             self.busy = False
+            self.idle.set()
             if self.interval and not self.closed:
                 # Skip missed deadlines instead of queueing more battery wake-ups.
                 delay = max(10, self.interval - (monotonic() - started))
@@ -188,6 +260,7 @@ class Scanner:
 
     async def stop(self):
         self.closed = True
+        self.idle.set()
         self.configure(0)
         if self.task:
             self.task.cancel()

@@ -17,7 +17,7 @@ Für Dashboards und Automationen liefert `people` die Personenzahl, `total` die 
 
 Für eine Person, die längere Zeit ruhig sitzt, verwende **Person im Bild**. Der Sensor aktualisiert sich mit dem eingestellten Prüfintervall. Bei 300 Sekunden kann das Ergebnis bis zur nächsten Prüfung fünf Minuten alt sein. Für eine schnellere Reaktion wähle in Reolink Direct unter Erkennung ein kürzeres Intervall. Das erhöht den Stromverbrauch.
 
-**Person** reagiert sofort auf Kameraereignisse. Bei direkt angebundenen Akkukameras wie der Argus bestätigt zusätzlich jedes automatisch geprüfte Bild mit Person die Anwesenheit. So bleibt der Sensor nach Ende des 30-Sekunden-Alarms aktiv. Ein leeres Bild, ein Prüfungsfehler oder das Abschalten der Automatik beendet die lokale Bestätigung. Ein aktiver Kameraalarm hat weiterhin Vorrang.
+**Person** reagiert sofort auf Kameraereignisse. Bei direkt angebundenen Akkukameras wie der Argus bestätigt zusätzlich jedes automatisch geprüfte Bild mit Person die Anwesenheit. So bleibt der Sensor nach Ende des 30-Sekunden-Alarms aktiv. Ein leeres Bild, ein Auswertungsfehler oder das Abschalten der Automatik beendet die lokale Bestätigung. Ein aktiver Kameraalarm hat weiterhin Vorrang.
 
 Das Intervall der jeweiligen Kamera zum Zeitpunkt der Prüfung bestimmt die Gültigkeit. Bei 60 Sekunden gilt die Bestätigung maximal 120 Sekunden, bei 300 Sekunden maximal 345 Sekunden. Jedes neue Ergebnis ersetzt das vorherige. Bei Intervall 0 zählen allein Kameraereignisse. Für Automationen liefert das Attribut `camera_event` den Kamerazustand bei direkter Ereignisverbindung und `local_presence` die lokale Bestätigung. Bei alleiniger Bildbestätigung zeigt `event_source` den Wert `local_image`.
 
@@ -93,7 +93,7 @@ Bei einer manuellen oder zeitgesteuerten Personenprüfung bleibt der Sensorwert 
 3. Für regelmäßige Prüfungen im Seitenmenü **Reolink Direct → Erkennung** das Intervall einstellen und übernehmen. Der Wert gilt pro Kamera bzw. Kanal.
 4. Beobachte **Personen im Bild**. Bei einer Automatisierung zur Anwesenheit auch die Zustände `unknown` und `unavailable` berücksichtigen. Ein fehlgeschlagener Abruf liefert keine zuverlässige Null.
 
-Die Schaltfläche **Personen jetzt prüfen** ruft ein einzelnes Hauptbild ab. **Personen im Bild** zeigt die geschätzte Anzahl und **Person im Bild** meldet mindestens eine erkannte Person. Bei Abruffehlern werden beide Werte unverfügbar. Erfolgreiche Ergebnisse gelten mindestens 120 Sekunden, bei längeren Intervallen bis 45 Sekunden nach der nächsten geplanten Prüfung.
+Die Schaltfläche **Personen jetzt prüfen** ruft ein einzelnes Hauptbild ab. **Personen im Bild** zeigt die geschätzte Anzahl und **Person im Bild** meldet mindestens eine erkannte Person. Bei einem vorübergehenden Abruffehler wiederholt die Integration den Abruf einmal innerhalb von 35 Sekunden. Scheitert die automatische Abfrage erneut, bleibt das letzte Ergebnis bis zu seinem ursprünglichen Ablauf gültig. Ein manueller Fehler setzt die Werte sofort auf unverfügbar. Erfolgreiche Ergebnisse gelten mindestens 120 Sekunden, bei längeren Intervallen bis 45 Sekunden nach der nächsten geplanten Prüfung.
 
 ## Prüfintervall wählen
 

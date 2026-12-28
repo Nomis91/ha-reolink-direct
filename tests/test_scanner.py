@@ -14,6 +14,11 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
                      "homeassistant.exceptions", "homeassistant.helpers.dispatcher",
                      "homeassistant.helpers.event"):
             modules[name] = ModuleType(name)
+        self.library_error = type("ReolinkError", (Exception,), {})
+        self.credentials_error = type("CredentialsInvalidError", (self.library_error,), {})
+        modules["reolink_aio.exceptions"] = SimpleNamespace(
+            ReolinkError=self.library_error, CredentialsInvalidError=self.credentials_error,
+        )
         modules["camera_test"].DOMAIN = "rd"
         modules["camera_test.vision"].load_model = Mock()
         modules["camera_test.vision"].detect = Mock()
@@ -119,6 +124,52 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.second.performance.status()["samples"], 1)
         self.assertIsNone(self.first.performance.status())
         self.assertAlmostEqual(self.timer.call_args.args[1], 60, delta=1)
+
+    async def test_transient_snapshot_retries_once_without_publishing_failure(self):
+        for failure in (None, TimeoutError(), self.library_error(), ConnectionError()):
+            self.host.get_snapshot.reset_mock()
+            self.host.get_snapshot.side_effect = [failure, b"fresh"]
+            with patch("asyncio.sleep", new=AsyncMock()):
+                await self.first.scan()
+            self.assertEqual(self.host.get_snapshot.await_count, 2)
+            self.assertEqual(self.send.call_args.args[-1], 2)
+        self.host.get_snapshot.reset_mock()
+        self.host.get_snapshot.side_effect = self.credentials_error()
+        with self.assertRaises(self.credentials_error):
+            await self.first.snapshot()
+        self.assertEqual(self.host.get_snapshot.await_count, 1)
+
+    async def test_preview_waits_for_scan_and_parallel_reads_share_one_image(self):
+        release = asyncio.Event()
+        async def read(channel, stream):
+            await release.wait()
+            return b"one"
+        self.host.get_snapshot.side_effect = read
+        scan = asyncio.create_task(self.first.scan())
+        await asyncio.sleep(0)
+        preview = asyncio.create_task(self.first.annotated_frame(local=False))
+        other = asyncio.create_task(self.first.snapshot())
+        await asyncio.sleep(0)
+        release.set()
+        await scan
+        self.assertEqual(await other, b"one")
+        self.assertEqual((await preview)[0], b"one")
+        self.assertEqual(self.host.get_snapshot.await_count, 2)
+        await self.first.snapshot("sub")
+        self.assertEqual(self.host.get_snapshot.await_count, 3)
+
+    async def test_missed_interval_does_not_clear_or_extend_previous_result(self):
+        self.first.coordinator.config_entry.title = "Test"
+        self.first.configure(60)
+        await self.first.scan()
+        self.send.reset_mock()
+        self.host.get_snapshot.side_effect = [None, None]
+        with patch("asyncio.sleep", new=AsyncMock()), self.assertLogs("camera_test.scanner"):
+            await self.first.run(None)
+        self.send.assert_not_called()
+        self.assertEqual(self.first.objects["person"], 2)
+        self.assertEqual(self.timer.call_args.args[2], self.first.run)
+        self.assertFalse(self.first.busy)
 
     async def test_failed_image_reschedules(self):
         self.first.configure(90)

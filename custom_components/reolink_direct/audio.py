@@ -9,6 +9,7 @@ from urllib.parse import urlsplit
 from homeassistant.components import camera, ffmpeg, stt
 from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.components.sensor import SensorEntity
+from homeassistant.core import callback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers import entity_registry as er
 
@@ -221,6 +222,7 @@ class Alert(AudioEntity, BinarySensorEntity):
             self._attr_is_on = True
             self.async_write_ha_state()
 
+    @callback
     def reset(self, now):
         self.cancel_timer = None
         self._attr_is_on = False
