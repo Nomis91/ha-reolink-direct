@@ -222,6 +222,7 @@ async def reload_audio(hass, entry):
     # Changing the local scan interval must not disconnect the camera.
     for opts in (before, current):
         opts.pop("scan_intervals", None)
+        opts.pop("scan_modes", None)
         opts.pop("battery_live", None)
     if before != current:
         await hass.config_entries.async_reload(entry.entry_id)

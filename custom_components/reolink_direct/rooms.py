@@ -207,6 +207,7 @@ async def room_command(hass, connection, msg):
         connection.send_result(msg["id"], {
             "camera": native_status(entry.runtime_data, channel),
             "rtsp": bool(scanner.host.rtsp_enabled),
+            "effective_interval": scanner.effective_interval,
             "statistics": scanner.performance.statistics(),
             "performance": scanner.performance.status(),
         })

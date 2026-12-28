@@ -1,6 +1,7 @@
 """Schedule independent local snapshot checks per camera channel."""
 import asyncio
 import logging
+from math import ceil
 from time import monotonic
 
 from homeassistant.core import callback
@@ -26,6 +27,12 @@ class Scanner:
         self.channel = channel
         self.signal = f"{coordinator.config_entry.entry_id}_vision_{channel}"
         self.interval = 0
+        options = getattr(coordinator.config_entry, "options", {})
+        self.auto_interval = options.get("scan_modes", {}).get(str(channel), "automatic") == "automatic"
+        self.group = self.hass.data.setdefault(DOMAIN + "_scan_group", set())
+        self.group.add(self)
+        self.duration = None
+        self.compute = None
         self.cancel = None
         self.task = None
         self.busy = False
@@ -41,6 +48,23 @@ class Scanner:
         self.positions = []
         self.position_config = None
 
+    @property
+    def effective_interval(self):
+        """Start-to-start target, respecting the user's minimum and shared model capacity."""
+        if not self.interval or not self.auto_interval:
+            return self.interval
+        # The model runs serially. Avoid adding the queue twice to the full cycle.
+        load = sum(cam.compute or 0 for cam in self.group if cam.interval and not cam.closed)
+        return max(self.interval, ceil(max(self.duration or 0, load) + 10))
+
+    def observe(self, seconds, analysis):
+        """Follow increases immediately and ease back toward shorter cycles."""
+        def smooth(old, new):
+            return new if old is None or new >= old else 0.75 * old + 0.25 * new
+
+        self.duration = smooth(self.duration, seconds)
+        self.compute = smooth(self.compute, analysis)
+
     @callback
     def configure(self, seconds):
         if self.cancel:
@@ -50,7 +74,7 @@ class Scanner:
         if not seconds:
             self.update_presence(False)
         if seconds and not self.busy and not self.closed:
-            self.cancel = async_call_later(self.hass, seconds, self.run)
+            self.cancel = async_call_later(self.hass, self.effective_interval, self.run)
 
     @callback
     def update_presence(self, present):
@@ -60,7 +84,7 @@ class Scanner:
             self.person_expiry()
             self.person_expiry = None
         if present and self.interval and self.alarm_index is not None and not self.closed:
-            ttl = max(120, self.interval + 45)
+            ttl = max(120, self.effective_interval + 45)
             self.person_expiry = async_call_later(self.hass, ttl, self.expire_presence)
         if not self.closed and was_present != (self.person_expiry is not None):
             self.coordinator.async_update_listeners()
@@ -253,7 +277,9 @@ class Scanner:
             except Exception:
                 self.performance.record(started, received, begin, monotonic(), failed=True)
                 raise
-            self.performance.record(started, received, begin, monotonic())
+            finished = monotonic()
+            self.performance.record(started, received, begin, finished)
+            self.observe(finished - started, finished - begin)
             self.objects = summarize(hits)
             count = self.objects.get("person", 0)
             config = self.room.config if self.room else None
@@ -283,11 +309,12 @@ class Scanner:
             self.idle.set()
             if self.interval and not self.closed:
                 # Skip missed deadlines instead of queueing more battery wake-ups.
-                delay = max(10, self.interval - (monotonic() - started))
+                delay = max(10, self.effective_interval - (monotonic() - started))
                 self.cancel = async_call_later(self.hass, delay, self.run)
 
     async def stop(self):
         self.closed = True
+        self.group.discard(self)
         self.idle.set()
         self.configure(0)
         if self.task:

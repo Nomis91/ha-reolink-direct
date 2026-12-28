@@ -139,6 +139,8 @@ const HELP={
   setting_update_available: ["Verfügbare Firmware", "Available firmware", "Zeigt einen bekannten Hinweis. Öffnen startet keine Aktualisierung.", "Shows known update information. Viewing it does not install firmware."],
   setting_sync_time: ["Uhrzeit mit NTP synchronisieren", "Sync time with NTP", "Gleicht die Kamerazeit ab. Vergleiche anschließend den Zeitstempel im Bild.", "Synchronize the clock and check the timestamp on the image."],
   setting_reboot: ["Neu starten", "Restart camera", "Unterbricht Bild und Ereignisse während des Neustarts. Plane eine freie Zeit ein.", "Video and events pause during restart. Choose a quiet time."],
+  setting_scan_mode: ["Prüfmodus", "Scan mode", "Automatisch passt das Intervall an die gesamte Bearbeitungszeit an. Manuell verwendet den Sekundenwert dieser Kamera. Bei 0 Sekunden bleiben beide Modi pausiert.", "Automatic adjusts to the whole processing cycle. Manual uses the seconds set for this camera. Zero pauses both modes."],
+  setting_effective_interval: ["Aktuelles Zielintervall", "Current target interval", "Abstand zwischen zwei geplanten Starts. Die Automatik berücksichtigt Bildabruf, Modellwartezeit und Auswertung. Unter Erkennung im Leistungsbereich den Status aktualisieren, um den neuesten Wert zu sehen.", "Time between scheduled starts, including capture, model queue and analysis. Refresh detection status to see the latest value."],
   setting_people_interval: ["Intervall der lokalen Personenprüfung", "Local person scan interval", "Prüft lokal Einzelbilder in Sekunden. 0 pausiert die Automatik. Kurze Besuche zwischen Prüfungen können fehlen.", "Check snapshots locally at this interval in seconds. Zero pauses automatic checks. Brief visits can be missed."],
   setting_main_bit_rate: ["Bitrate Hauptstream", "Main stream bit rate", "Mehr Daten für Details im Hauptstream erhöhen die Netzlast.", "More detail in the main stream increases bandwidth use."],
   setting_sub_bit_rate: ["Bitrate Nebenstream", "Substream bit rate", "Senke die Bitrate für eine flüssigere Vorschau bei schwachem WLAN.", "Lower the bit rate for a smoother preview on weak Wi-Fi."],
@@ -205,6 +207,7 @@ const PANEL_TEXT = {
   timingGood: {"de":"Zwei Schlüsselbilder empfangen", "en":"Two keyframes received"},
   timingBad: {"de":"Streamprüfung fehlgeschlagen", "en":"Stream test failed"},
   timingPending: {"de":"Keine Messungen vorhanden", "en":"No measurements yet"},
+  scanTarget: {"de":"Zielintervall", "en":"Target interval"},
   visionMeasure: {"de": "Bildabruf, Modellwartezeit und lokale Analyse der letzten Prüfung. Der Mittelwert umfasst bis zu 30 erfolgreiche Auswertungen im letzten Fenster.", "en": "Snapshot, model wait and analysis for the last check. The average includes successful analyses within the last 30 checks."},
   visionEmpty: {"de": "Noch keine lokale Prüfung. Öffne Kamera → Kameravorschau und lade ein Bild.", "en": "No local check yet. Open Camera → Camera preview to load a frame."},
   visionInfo: {"de": "Erkennungsstatus und Leistung", "en": "Detection status and performance"},
@@ -658,6 +661,11 @@ class ReolinkRooms extends HTMLElement {
       this.nativeEvents(el("visionEvents"),data.camera);
       this.showPerformance(el("visionMetrics"),data.performance,true);
       this.showTimings(data.statistics);
+      if(Number.isFinite(data.effective_interval)){
+        const line=document.createElement("div");
+        line.textContent=this.t("scanTarget")+" "+data.effective_interval+" s";
+        el("visionMetrics").append(line);
+      }
       el("probeStream").hidden=!data.rtsp;
     }catch{
       if(request!==this.visionRequest)return;

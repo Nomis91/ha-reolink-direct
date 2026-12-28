@@ -109,6 +109,36 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
             await self.first.scan()
         self.assertFalse(sensor.is_on)
 
+    async def test_adaptive_period_includes_wait_and_shared_analysis(self):
+        self.first.configure(10)
+        self.second.configure(30)
+        self.first.observe(32.2, 20)
+        self.assertEqual(self.first.effective_interval, 43)
+        self.second.observe(39, 25)
+        self.assertEqual(self.first.effective_interval, 55)
+        self.assertEqual(self.second.effective_interval, 55)
+        self.first.auto_interval = False
+        self.assertEqual(self.first.effective_interval, 10)
+        self.assertEqual(self.second.effective_interval, 55)
+        self.first.configure(0)
+        self.assertEqual(self.first.effective_interval, 0)
+        self.assertEqual(self.second.effective_interval, 49)
+        self.second.observe(20, 15)
+        self.assertEqual(self.second.effective_interval, 45)
+        self.second.configure(300)
+        self.assertEqual(self.second.effective_interval, 300)
+        await self.second.stop()
+        self.assertNotIn(self.second, self.first.group)
+
+    async def test_scan_reschedules_using_measured_wall_time(self):
+        self.first.configure(10)
+        with patch.dict(self.first.scan.__globals__, {"monotonic": Mock(side_effect=[
+            0, 0, 0, 1, 1, 12, 32, 32
+        ])}):
+            await self.first.scan()
+        self.assertEqual(self.first.effective_interval, 42)
+        self.assertEqual(self.timer.call_args.args[1], 10)
+
     async def test_independent_channels_and_disable(self):
         self.first.configure(300)
         cancel = self.timer.return_value

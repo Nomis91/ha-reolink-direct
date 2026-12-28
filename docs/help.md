@@ -902,6 +902,18 @@ Adjust the built-in baby crying detector. Test separately from local audio analy
 
 Open **Detection** on the desired channel and locate **Baby crying sensitivity**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
 
+<a name="setting_scan_mode"></a>
+### Scan mode
+
+Automatic adjusts to the whole processing cycle. Manual uses the seconds set for this camera. Zero pauses both modes.
+
+Automatic scheduling takes the larger of the complete check duration and the combined inference time of enabled channels, adds ten seconds and respects the configured minimum. A 32-second check, 25 seconds of shared inference and a 10-second minimum give a 42-second target. Decreases are smoothed. The first check uses the configured interval. Manual mode keeps at least ten seconds of rest after completion. This setting applies to local snapshot checks.
+
+<a name="setting_effective_interval"></a>
+### Current target interval
+
+Time between scheduled starts, including capture, model queue and analysis. Refresh detection status to see the latest value.
+
 <a name="setting_people_interval"></a>
 
 ### Local person scan interval

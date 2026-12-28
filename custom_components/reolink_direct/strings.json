@@ -255,6 +255,13 @@
           "solar_only": "Only while charging from solar",
           "until_limit": "Start with power and run to cutoff"
         }
+      },
+      "scan_mode": {
+        "name": "Scan mode",
+        "state": {
+          "automatic": "Automatic",
+          "manual": "Manual"
+        }
       }
     },
     "image": {

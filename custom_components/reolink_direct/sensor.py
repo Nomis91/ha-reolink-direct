@@ -63,6 +63,8 @@ class PeopleCount(VisionResult, SensorEntity):
             scanner = self.coordinator.scanners[self.channel]
             attributes["local_objects"] = dict(scanner.objects)
             attributes["local_performance"] = scanner.performance.status()
+            attributes["effective_interval_s"] = scanner.effective_interval
+            attributes["scan_mode"] = "automatic" if scanner.auto_interval else "manual"
         return attributes
 
     @property

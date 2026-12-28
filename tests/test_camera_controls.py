@@ -166,6 +166,22 @@ class CameraControls(unittest.IsolatedAsyncioTestCase):
             await camera.change(self.coordinator,1,"volume",75,86,False)
         self.host.set_volume.assert_awaited_once_with(1,volume=75)
 
+    async def test_mode_persists_only_for_selected_channel(self):
+        scanner = self.coordinator.scanners[0]
+        scanner.auto_interval = True
+        scanner.effective_interval = 200
+        scanner.configure = Mock()
+        self.coordinator.async_update_listeners = Mock()
+        await camera.change(self.coordinator, 0, "scan_mode", "manual", "automatic", False)
+        self.assertFalse(scanner.auto_interval)
+        scanner.configure.assert_called_once_with(180)
+        opts = self.coordinator.hass.config_entries.async_update_entry.call_args.kwargs["options"]
+        self.assertEqual(opts, {"words":["hilfe"], "scan_modes":{"0":"manual"}})
+        self.assertEqual(self.coordinator.scanners[1].interval, 0)
+        self.coordinator.async_update_listeners.assert_called_once()
+        with self.assertRaises(camera.ControlError):
+            await camera.change(self.coordinator, 0, "scan_mode", "automatic", "automatic", False)
+
     async def test_interval_without_registered_number(self):
         scanner=self.coordinator.scanners[0]
         scanner.configure=lambda seconds:setattr(scanner,"interval",seconds)

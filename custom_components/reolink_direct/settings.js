@@ -67,7 +67,7 @@ const topics = {
   alerts:["device","alerts","email ftp push siren_event"],
   maintain:["device","maintain","model firmware update_available sync_time reboot"],
   private:["device","private","privacy"],
-  interval:["detection","autoCheck","people_interval motion"],
+  interval:["detection","autoCheck","scan_mode people_interval effective_interval motion"],
   detection:["detection","aiSensitivity","baby"],
   mic:["audio","mic","record_audio volume"]
 };
@@ -137,7 +137,7 @@ const nativeLabels={
   applied:["Änderung bestätigt","Change confirmed"],
   invalid:["Eingabe prüfen","Check the value"],
   batteryHint:["Häufiges Prüfen verkürzt die Akkulaufzeit.","Frequent checks reduce battery life."],
-  interval:["0 s deaktiviert die Bildprüfung. 10-Sekunden-Schritte.","0 s disables checks. Use 10-second steps."],
+  interval:["Automatisch: Mindestabstand. Manuell: fester Abstand. 0 s pausiert beide Modi.","Automatic: minimum interval. Manual: fixed interval. Zero pauses both modes."],
   picture:["Bild und Nachtsicht","Image and night vision"],
   lens:["Fokus und Zoom","Focus and zoom"],ptz:["Tracking und Startposition","Tracking and home position"],
   record:["Aufzeichnung","Recording"],alerts:["Ereignisaktionen","Event actions"],
@@ -166,6 +166,10 @@ const nativeLabels={
   siren_event:["Sirene bei Ereignis","Siren on event"],volume:["Lautstärke","Volume"],
   model:["Modell","Model"],firmware:["Installierte Firmware","Installed firmware"],update_available:["Verfügbare Firmware","Available firmware"],
   sync_time:["Uhrzeit mit NTP synchronisieren","Sync time with NTP"],reboot:["Neu starten","Restart camera"],
+  scan_mode:["Prüfmodus","Scan mode"],
+  automatic:["Automatisch","Automatic"],
+  manual:["Manuell","Manual"],
+  effective_interval:["Aktuelles Zielintervall (s)","Current target interval (s)"],
   people_interval:["Intervall der lokalen Personenprüfung","Local person scan interval"],
   main_bit_rate:["Bitrate Hauptstream","Main stream bit rate"],sub_bit_rate:["Bitrate Nebenstream","Substream bit rate"],
   main_frame_rate:["Bildrate Hauptstream","Main stream frame rate"],sub_frame_rate:["Bildrate Nebenstream","Substream frame rate"],

@@ -10,6 +10,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
         LiveMode(coordinator, ch, "live_mode", None)
         for ch, live in coordinator.battery_live.items() if live.supported
     )
+    async_add_entities(
+        ScanMode(coordinator, ch, "scan_mode", None) for ch in coordinator.scanners
+    )
     host = coordinator.host
     entities = []
     for channel in host.channels:
@@ -54,3 +57,19 @@ class LiveMode(CameraEntity, SelectEntity):
 
     async def async_select_option(self, option):
         await self.coordinator.battery_live[self.channel].configure(mode=option)
+
+
+class ScanMode(CameraEntity, SelectEntity):
+    """Choose whether processing time can extend this channel's interval."""
+
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_options = ["automatic", "manual"]
+
+    @property
+    def current_option(self):
+        return "automatic" if self.coordinator.scanners[self.channel].auto_interval else "manual"
+
+    async def async_select_option(self, option):
+        from .camera_controls import Catalog
+        async with self.coordinator.control_lock:
+            await Catalog(self.coordinator, self.channel).configure_mode(option)

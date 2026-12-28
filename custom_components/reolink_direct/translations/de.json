@@ -255,6 +255,13 @@
           "solar_only": "Nur bei Solarladung",
           "until_limit": "Mit Strom starten, bis zur Akku-Grenze weiterlaufen"
         }
+      },
+      "scan_mode": {
+        "name": "Prüfmodus",
+        "state": {
+          "automatic": "Automatisch",
+          "manual": "Manuell"
+        }
       }
     },
     "image": {

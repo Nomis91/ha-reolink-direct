@@ -169,8 +169,25 @@ class Catalog:
                 self.add("live_mode", "select", live.mode, lambda value: live.configure(mode=value),
                          options=list(MODES), confirm=True)
         scanner = self.runtime.scanners[ch]
+        if hasattr(scanner, "auto_interval"):
+            self.add("scan_mode", "select", "automatic" if scanner.auto_interval else "manual",
+                     self.configure_mode, options=["automatic", "manual"])
+            self.add("effective_interval", "info", scanner.effective_interval)
         self.add("people_interval", "number", scanner.interval, self.configure_interval,
                  min=0, max=86400, step=10, unit="s")
+
+    async def configure_mode(self, mode):
+        if mode not in ("automatic", "manual"):
+            raise ValueError("invalid_mode")
+        entry = self.runtime.config_entry
+        modes = {**entry.options.get("scan_modes", {}), str(self.ch): mode}
+        self.runtime.hass.config_entries.async_update_entry(
+            entry, options={**entry.options, "scan_modes": modes}
+        )
+        scanner = self.runtime.scanners[self.ch]
+        scanner.auto_interval = mode == "automatic"
+        scanner.configure(scanner.interval)
+        self.runtime.async_update_listeners()
 
     async def configure_interval(self, seconds):
         entry = self.runtime.config_entry

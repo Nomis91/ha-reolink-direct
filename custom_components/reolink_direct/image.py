@@ -57,7 +57,7 @@ class Plan(CameraEntity, ImageEntity):
             self.cancel()
         self.cancel = None
         if self.room.results is not None:
-            self.cancel = async_call_later(self.hass, max(120, self.scanner.interval+45), self.expire)
+            self.cancel = async_call_later(self.hass, max(120, self.scanner.effective_interval+45), self.expire)
         self.async_write_ha_state()
 
     async def expire(self, now):

@@ -902,6 +902,18 @@ Stellt die kamerainterne Erkennung von Babygeschrei ein. Prüfe sie getrennt von
 
 Öffne **Erkennung** für den gewünschten Kanal und suche nach **Babyschrei-Empfindlichkeit**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
 
+<a name="setting_scan_mode"></a>
+### Prüfmodus
+
+Automatisch passt das Intervall an die gesamte Bearbeitungszeit an. Manuell verwendet den Sekundenwert dieser Kamera. Bei 0 Sekunden bleiben beide Modi pausiert.
+
+Die Automatik verwendet den größeren Wert aus der gesamten Prüfzeit und der Summe der lokalen Analysezeiten aller aktiven Kanäle. Zehn Sekunden Reserve kommen hinzu. Das eingestellte Intervall ist die Untergrenze. Beispiel: Bei 32 Sekunden Gesamtzeit, 25 Sekunden gemeinsamer Rechenzeit und 10 Sekunden Untergrenze beträgt der Startabstand 42 Sekunden. Bei sinkender Last verkürzt sich das Intervall schrittweise. Nach dem Neustart gilt bis zur ersten Messung der eingestellte Wert. Im manuellen Modus bleibt nach Abschluss mindestens zehn Sekunden Pause. Die Einstellung betrifft lokale Einzelbildprüfungen.
+
+<a name="setting_effective_interval"></a>
+### Aktuelles Zielintervall
+
+Abstand zwischen zwei geplanten Starts. Die Automatik berücksichtigt Bildabruf, Modellwartezeit und Auswertung. Unter Erkennung im Leistungsbereich den Status aktualisieren, um den neuesten Wert zu sehen.
+
 <a name="setting_people_interval"></a>
 
 ### Intervall der lokalen Personenprüfung
