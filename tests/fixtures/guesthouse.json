@@ -1,0 +1,8 @@
+[
+  {"id":"breakfast","targets":[["person",91,43,279,341],["person",516,90,715,341]]},
+  {"id":"hall","targets":[["suitcase",187,138,272,340]]},
+  {"id":"driveway","targets":[["person",421,108,481,271],["car",378,128,679,304]]},
+  {"id":"jacket_and_dog","targets":[["dog",217,187,402,266]]},
+  {"id":"infrared_corridor","targets":[["person",159,32,214,177]]},
+  {"id":"laundry_pair","targets":[["person",53,6,129,231],["person",426,22,710,341]]}
+]

@@ -6,7 +6,7 @@
 
 Für eine Person, die längere Zeit ruhig sitzt, verwende **Person im Bild**. Der Sensor aktualisiert sich mit dem eingestellten Prüfintervall. Bei 300 Sekunden kann das Ergebnis bis zur nächsten Prüfung fünf Minuten alt sein. Für eine schnellere Reaktion wähle in Reolink Direct unter Erkennung ein kürzeres Intervall. Das erhöht den Stromverbrauch.
 
-**Person** folgt der kamerainternen Ereignismeldung. Ein Rahmen im Reolink-Livebild allein reicht dafür nicht aus. Die lokale Analyse prüft bei fehlendem Personentreffer das gleiche Bild mit vertauschten Rot- und Blaukanälen erneut. Sie übernimmt nur Personentreffer ab 60 Prozent im zweiten Durchlauf. Das benötigt zusätzliche Rechenzeit.
+**Person** folgt der kamerainternen Ereignismeldung. Ein Rahmen im Reolink-Livebild allein reicht dafür nicht aus. Für die lokale Personenerkennung wertet die Integration dasselbe Bild zweimal aus, auch wenn sie bereits eine Person gefunden hat. Der zweite Durchlauf vertauscht Rot und Blau und passt die Größe kleiner Eingangsbilder an. Die Integration gleicht die Treffer anhand der Objektklasse und Position ab. Bei einem unsicheren Personentreffer prüft sie höchstens einen vergrößerten Ausschnitt. Das erhöht die Rechenzeit pro Bild. Beide Durchläufe und die Detailprüfung verwenden dieselbe Kameraaufnahme.
 
 ## Ereignisse bei Akkukameras
 
@@ -108,3 +108,18 @@ Jeder Eintrag erzeugt ein Gerät mit Modell und Firmware. Die Kanäle eines Host
 Das Gerät zeigt die tatsächlichen Entitäts-IDs unter **Einstellungen → Geräte & Dienste → Reolink Direct**. Für eine Automation als Auslöser die gewünschte Personen- oder Tierentität auswählen und den Wechsel von aus auf ein verwenden. Mit einem realen Ereignis kontrollieren, dass die Entität wieder auf aus wechselt.
 
 **Beispiel für einen Bewegungsmelder** · Erstelle in Home Assistant eine Automation mit einem Zustandsauslöser für die tatsächliche Bewegungsentität. Wähle den Wechsel von **Aus** nach **Ein** und zunächst eine Benachrichtigung als Aktion. Prüfe den Verlauf nach einem Durchgang. Für eine schnelle Reaktion ist ein zuverlässig eintreffendes Kameraereignis sinnvoll, für eine dauerhafte Zählung das Abfrageintervall.
+
+## Bildtests wiederholen
+
+Unter `tests/fixtures` liegen 18 synthetische Szenen mit Personen in unterschiedlichen Größen, Verdeckungen, Nachtbildern und menschenleeren Räumen. Jede PNG-Datei enthält sechs Ansichten. Die gleichnamige JSON-Datei legt die Zielobjekte je Ansicht von links oben nach rechts unten fest. Pro Ziel folgen auf den englischen Klassenschlüssel die Pixelkoordinaten der linken oberen und rechten unteren Ecke innerhalb der Ansicht.
+
+Aus dem Repository mit Python, NumPy und Pillow ausführen. `YOLOX_TEST_MODEL` auf die lokale Kopie der [YOLOX-Gewichte](https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/object_detection_yolox/object_detection_yolox_2022nov.onnx) setzen. Der Test prüft die Prüfsumme und verwendet den Code der Integration.
+
+```powershell
+$env:YOLOX_TEST_MODEL = 'C:/Modelle/yolox.onnx'
+python -B -m unittest discover -s tests -p test_camera_frames.py -v
+```
+
+Der Test wertet die Ausgangsgröße und zwei komprimierte Varianten mit 320 und 160 Pixeln Breite aus. Ein Treffer braucht dieselbe Klasse und mindestens 30 Prozent Schnittfläche im Verhältnis zur Vereinigungsfläche der beiden Rahmen. Jeder Rahmen zählt einmal. Zusätzliche Personen lassen den Test fehlschlagen. Bei Gegenständen wird geprüft, ob die ausgewählten Zielobjekte erkannt wurden. Weitere sichtbare Einrichtungsgegenstände sind nicht vollständig annotiert.
+
+In der Ausgangsgröße müssen alle markierten Ziele gefunden werden. Bei den kleinen Varianten gelten Mindestwerte, weil Verdeckung und Kompression Bilddetails zerstören. Das Protokoll nennt jeden verfehlten Treffer. Mit `REOLINK_TEST_SCENES` kann zusätzlich eine lokale JSON-Datei mit passender PNG-Datei für sechs private Szenen angegeben werden. Die Tests erzeugen keine Ereignisse in Home Assistant.

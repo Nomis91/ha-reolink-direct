@@ -1,0 +1,8 @@
+[
+  {"id":"night_bicycle","targets":[["bicycle",73,217,254,341]]},
+  {"id":"distant_walker","targets":[["person",644,60,662,111],["car",0,142,216,325]]},
+  {"id":"warehouse_pair","targets":[["person",68,112,305,342],["person",640,93,666,164]]},
+  {"id":"coat_on_chair","targets":[["laptop",477,128,672,284],["cup",586,266,658,334]]},
+  {"id":"infrared","targets":[["person",114,116,172,232],["truck",553,61,768,248]]},
+  {"id":"crouching","targets":[["person",346,114,466,286],["suitcase",560,114,625,267]]}
+]

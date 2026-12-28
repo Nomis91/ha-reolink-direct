@@ -1,0 +1,8 @@
+[
+  {"id":"rain","targets":[["person",459,80,479,111],["car",55,213,158,285]]},
+  {"id":"behind_boxes","targets":[["person",162,60,207,171],["bicycle",518,196,768,340]]},
+  {"id":"shadow_pair","targets":[["person",79,108,95,141],["person",647,226,692,326]]},
+  {"id":"coat_and_hat","targets":[["handbag",301,55,383,218]]},
+  {"id":"back_row","targets":[["person",109,209,204,332]]},
+  {"id":"vacuum","targets":[["suitcase",502,182,636,341]]}
+]

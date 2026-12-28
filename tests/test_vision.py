@@ -21,7 +21,7 @@ class PreviewTest(unittest.TestCase):
         from importlib.util import module_from_spec, spec_from_file_location
 
         frame = BytesIO()
-        Image.new("RGB", (64, 32), (20, 50, 90)).save(frame, "PNG")
+        Image.new("RGB", (640, 320), (20, 50, 90)).save(frame, "PNG")
         outputs = np.zeros((8400, 85), dtype=np.float32)
         outputs[0, :5] = [1, 1, 0, 0, 1]
         outputs[0, 7] = .8
@@ -31,7 +31,7 @@ class PreviewTest(unittest.TestCase):
         alternate[1, 4:6] = [1, .48]
         package = ModuleType("test_vision_package")
         backend = ModuleType("test_vision_package.inference")
-        backend.infer = Mock(side_effect=[outputs, alternate])
+        backend.infer = Mock(side_effect=[outputs, alternate, np.zeros_like(outputs)])
         spec = spec_from_file_location("test_vision_package.vision", base_vision.__file__)
         vision = module_from_spec(spec)
         spec.loader.exec_module(vision)
@@ -40,11 +40,41 @@ class PreviewTest(unittest.TestCase):
         ):
             _, boxes = vision.detect_boxes(None, frame.getvalue(), range(80))
             self.assertEqual([box[1] for box in boxes], [2, 0])
-            self.assertEqual(backend.infer.call_args.args[1][0, 0].tolist(), [90, 50, 20])
+            self.assertEqual(backend.infer.call_args_list[1].args[1][0, 0].tolist(), [90, 50, 20])
             backend.infer.reset_mock()
-            backend.infer.side_effect = [alternate]
-            vision.detect_boxes(None, frame.getvalue(), [0])
+            first = alternate.copy()
+            first[1, 4:6] = 0
+            second = first.copy()
+            second[100, :6] = [1, 1, 0, 0, 1, .67]
+            backend.infer.side_effect = [first, second]
+            _, people = vision.detect_boxes(None, frame.getvalue(), [0])
+            self.assertEqual(len(people), 2)
+            self.assertEqual(backend.infer.call_count, 2)
+            backend.infer.reset_mock()
+            backend.infer.side_effect = [outputs]
+            vision.detect_boxes(None, frame.getvalue(), [2])
             backend.infer.assert_called_once()
+
+    def test_magnification_rejects_unconfirmed_person_but_keeps_second(self):
+        from vision import _merge_detections
+
+        phantom = (.45, 0, 100, 100, 150, 200)
+        person = (.43, 0, 300, 90, 370, 210)
+        confirmed = (.42, 0, 297, 91, 369, 208)
+        kept, weak = _merge_detections([phantom, person], [confirmed], ratio=4)
+        self.assertEqual(kept, [person])
+        self.assertIsNone(weak)
+
+    def test_recheck_preserves_distinct_people_and_rejects_duplicates(self):
+        from vision import _merge_detections
+
+        person = (.9, 0, 100, 100, 200, 300)
+        torso = (.8, 0, 110, 110, 195, 190)
+        second = (.72, 0, 220, 100, 300, 290)
+        uncertain = (.27, 0, 400, 200, 430, 270)
+        kept, weak = _merge_detections([person], [torso, second, uncertain], ratio=1)
+        self.assertEqual(kept, [person, second])
+        self.assertEqual(weak, uncertain)
 
     def test_padding_and_edges(self):
         from unittest.mock import patch
