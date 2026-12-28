@@ -91,3 +91,7 @@ Local detection checks a second colour order even after finding a person. It can
 The detector checks for duplicate torso boxes and can use the detail crop to verify small people against the original image. Automatic checks use the main snapshot. Tiny thumbnails can lose distant people even after enlargement.
 
 For a separate report, run `python -B tests/test_camera_frames.py ../frames/indoor.json ../frames/outdoor.json` with labelled sheets outside the repository. The report lists matches, extra people and false alarms in empty scenes at original width, 640, 320 and 160 pixels. Small, medium and large refer to visible height below 20%, from 20% to below 50%, and at least 50% of the frame. These groups describe apparent size. Occlusion can make a nearby person look small.
+
+## Camera timing statistics
+
+Open Detection, expand Detection status and performance, then refresh. The rolling windows cover 30 snapshot operations and 30 local checks per channel since loading. Channel wait measures contention with other requests. Transfer includes retries. Model wait includes loading and queueing. Total ends when inference completes. Failed requests are listed separately. P95 uses nearest rank. The main stream test decodes two new keyframes using the Home Assistant dashboard stream.

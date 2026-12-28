@@ -1121,6 +1121,8 @@ Prüfe unter **Kamera → Kameravorschau** ein aktuelles Bild. Vergleiche unter 
 
 Die Prüfung startet bei Bedarf den RTSP-Hauptstream über Home Assistant und wartet bis zu 25 Sekunden auf zwei neue Schlüsselbilder. Beide müssen dekodierbar sein. Ein erfolgreicher Test bestätigt den Empfang für dieses Zeitfenster. Es werden nur Zeiten und Status zurückgegeben.
 
+Bei einem gemeldeten Ausfall wartet die Integration zwei Sekunden. Ist derselbe Stream weiter ausgefallen, fordert sie einen Neuaufbau an. Pro Minute erfolgt maximal ein solcher Versuch. Home Assistant regelt weitere Versuche. Der Zähler zeigt die von der Integration angeforderten Neuverbindungen seit dem Laden an.
+
 <a name="visionreload"></a>
 
 ### Erkennungsstatus abrufen

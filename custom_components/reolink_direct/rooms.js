@@ -179,6 +179,8 @@ const PANEL_TEXT = {
   visionAge: {"de": "Vor {n} s", "en": "{n} s ago"},
   visionFailures: {"de": "Fehler", "en": "Errors"},
   visionChecks: {"de": "Erfolgreiche Prüfungen", "en": "Successful scans"},
+  timingReconnect: {"de":"Neuverbindungen seit dem Laden", "en":"Reconnects since loading"},
+  timingQueue: {"de":"Warten auf Kamera", "en":"Channel wait"},
   timingTitle: {"de":"Zeitstatistik pro Kamera", "en":"Timing by camera"},
   timingNote: {"de":"Jeweils die letzten 30 Abrufe und 30 lokalen Prüfungen seit dem Laden. P95 zeigt die Zeit, in der 95 % der erfolgreichen Vorgänge abgeschlossen waren. Die Wartezeit umfasst das Laden des Modells und die Warteschlange anderer Kameras.", "en":"Last 30 captures and 30 local checks since loading. P95 is the time within which 95% of successful operations finished. Wait includes model loading and the queue for other cameras."},
   timingPhase: {"de":"Schritt", "en":"Stage"},
@@ -615,7 +617,7 @@ class ReolinkRooms extends HTMLElement {
     };
     const seconds=n=>Number.isFinite(n)?this.format(n/1000)+" s":"–";
     row([this.t("timingPhase"),this.t("timingCount"),"Min",this.t("timingAverage"),"P95","Max"],true);
-    for(const [key,label] of [["capture","timingFetch"],["image","visionImage"],["wait","visionWait"],["analysis","visionTime"],["total","visionTotal"]]){
+    for(const [key,label] of [["capture","timingFetch"],["queue","timingQueue"],["transfer","visionImage"],["wait","visionWait"],["analysis","visionTime"],["total","visionTotal"]]){
       const group=stats[key];
       if(group?.count)row([this.t(label),group.count,...["min","mean","p95","max"].map(k=>seconds(group[k]))]);
     }
@@ -689,7 +691,7 @@ class ReolinkRooms extends HTMLElement {
       try{
         const data=await this.api("stream_probe");
         if(this.camera?.key!==key)return;
-        status.textContent=data.status==="ok"?this.t("timingGood")+" · "+data.elapsed+" ms":this.t("timingBad")+" · "+data.status;
+        status.textContent=data.status==="ok"?this.t("timingGood")+" · "+data.elapsed+" ms · "+this.t("timingReconnect")+" "+data.reconnects:this.t("timingBad")+" · "+data.status;
       }catch{
         if(this.camera?.key===key)status.textContent=this.t("timingBad");
       }finally{

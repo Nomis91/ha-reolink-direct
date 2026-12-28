@@ -42,3 +42,12 @@ Vor dem Update ein Backup anlegen. Über HACS aktualisieren oder nur den Kompone
 Es gibt keine allgemeine Freigabe aller Kameramodelle oder garantierte Mindestversion. Die Funktionen gelten pro Kanal. Mehrere Kanäle eines Hosts teilen ein Gerät. Eine automatische UID-Auflösung über die Cloud gehört nicht zum Verbindungsweg.
 
 Für den Praxistest zunächst eine Kamera hinzufügen, Modell und Firmware abgleichen und beide Bilder prüfen. Dann einen Bewegungs- und einen Personenalarm mit der App vergleichen, Rücksetzung kontrollieren und nach einem Neustart wiederholen. Einstellungsänderungen einzeln prüfen und auf den dokumentierten Ausgangswert zurückstellen. Abschließend eine zweite Kamera mit übernommenen Zugangsdaten hinzufügen und die Zuordnung der Ereignisse kontrollieren.
+
+## Zeitstatistik pro Kamera
+
+Im Panel unter **Erkennung** die Kamera auswählen, **Erkennungsstatus und Leistung** öffnen und **Status aktualisieren** drücken. Die Anzeige liest nur Messwerte. Die Prüfung des Hauptstreams fordert zwei aktuelle Schlüsselbilder über Home Assistant an.
+
+- **Alle Bildabrufe** umfasst auch manuelle Vorschauen. Bei parallelen Abrufen gleicher Qualität zählt die gemeinsame Anfrage einmal. **Warten auf Kamera** erfasst die Zeit bis zur Freigabe des Kanals. **Bildabruf** enthält die Übertragung inklusive möglicher Wiederholung.
+- **Lokale Auswertung** misst die Analyse auf dem Home-Assistant-System. Die Modellwartezeit umfasst das Laden des Modells und die Wartezeit auf andere Analysen. Die Gesamtzeit beginnt vor dem Bildabruf und endet nach der Auswertung.
+- Das Fenster enthält bis zu 30 Abrufe und 30 Prüfungen je Kanal. Fehler zählen separat. Für P95 wird der 95. Prozentwert auf den nächsten Rang aufgerundet. Bei weniger als 20 Messwerten entspricht er dem Maximum. Ein Neuladen leert die Statistik. Die Liste zeigt nur Zeiten und Fehlerarten.
+- Automatische Bildprüfungen haben insgesamt 70 Sekunden für den Bildabruf und bis zu 33 Sekunden pro Versuch. Für interaktive Bildabrufe gelten 35 Sekunden insgesamt und 17 Sekunden pro Versuch. Die Ereignissuche einer direkt angebundenen Akkukamera teilt ihre Sperre mit der Bildabfrage.

@@ -3,6 +3,7 @@ import asyncio
 from time import monotonic
 
 from homeassistant.components.camera import Camera, CameraEntityFeature
+from homeassistant.core import callback
 from . import CameraEntity
 
 
@@ -23,9 +24,49 @@ class DirectCamera(CameraEntity, Camera):
         if stream == "main":
             coordinator.main_cameras[channel] = self
         self.probe_lock = asyncio.Lock()
+        self.reconnecting = None
+        self.last_reconnect = float("-inf")
+        self.reconnects = 0
         if self.host.rtsp_enabled:
             self._attr_supported_features = CameraEntityFeature.STREAM
             self.stream_options["rtsp_transport"] = "tcp"
+
+    async def async_create_stream(self):
+        """Keep HA's shared worker and signal failures to the camera entity."""
+        stream = await super().async_create_stream()
+        if stream is not None:
+            stream.set_update_callback(self._stream_changed)
+        return stream
+
+    @callback
+    def _stream_changed(self):
+        """One early reconnect per minute, then leave backoff to HA."""
+        self.async_write_ha_state()
+        stream = self.stream
+        if not stream or stream.available:
+            if self.reconnecting is not None:
+                self.reconnecting.cancel()
+                self.reconnecting = None
+            return
+        if self.reconnecting is None and monotonic() - self.last_reconnect >= 60:
+            self.reconnecting = self.hass.loop.call_later(2, self._retry_stream, stream)
+
+    @callback
+    def _retry_stream(self, stream):
+        self.reconnecting = None
+        if self.stream is not stream or stream.available:
+            return
+        self.last_reconnect = monotonic()
+        self.reconnects += 1
+        stream.update_source(stream.source)
+
+    async def async_will_remove_from_hass(self):
+        if self.reconnecting is not None:
+            self.reconnecting.cancel()
+            self.reconnecting = None
+        if self.stream is not None:
+            self.stream.set_update_callback(self.async_write_ha_state)
+        await super().async_will_remove_from_hass()
 
     async def probe_stream(self):
         """Check two fresh keyframes through the same stream used by the dashboard."""
@@ -49,7 +90,7 @@ class DirectCamera(CameraEntity, Camera):
                         delays.append(round(1000 * (monotonic() - begin)))
             except Exception as exc:
                 return {"status": type(exc).__name__, "frames": len(delays)}
-            return {"status": "ok", "frames": len(delays), "ms": delays,
+            return {"status": "ok", "frames": len(delays), "ms": delays, "reconnects": self.reconnects,
                     "elapsed": round(1000 * (monotonic() - started))}
 
     async def stream_source(self):

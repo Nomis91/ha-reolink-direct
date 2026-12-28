@@ -1121,6 +1121,8 @@ Open **Camera → Camera preview** for a fresh snapshot. Under **Detection → D
 
 Home Assistant starts the main RTSP stream on demand and waits up to 25 seconds for two new decodable keyframes. A successful result covers this sample window. Only timings and status are returned.
 
+After a reported outage the integration waits two seconds. If the same stream is still down it asks Home Assistant to reconnect once per minute at most. Home Assistant handles further backoff. The counter shows requests made by this integration since loading.
+
 <a name="visionreload"></a>
 
 ### Refresh detection status

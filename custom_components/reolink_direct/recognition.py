@@ -162,6 +162,9 @@ class Performance:
         stats = {key: self._summary([s[key] for s in complete])
                  for key in ("image", "analysis", "wait", "total")}
         stats["capture"] = self._summary([s["ms"] for s in self.frames if not s["error"]])
+        successful = [s for s in self.frames if not s["error"]]
+        stats["queue"] = self._summary([s["queue"] for s in successful])
+        stats["transfer"] = self._summary([round(s["ms"] - s["queue"], 1) for s in successful])
         stats["requests"] = len(self.frames)
         stats["retries"] = sum(s["attempts"] > 1 for s in self.frames)
         stats["failures"] = sum(bool(s["error"]) for s in self.frames)

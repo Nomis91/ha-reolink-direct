@@ -55,7 +55,7 @@ class RecognitionTest(unittest.TestCase):
     def test_capture_timeouts_percentiles_and_wait(self):
         stats = Performance()
         stats.capture(35, 2, "TimeoutError")
-        stats.capture(.5, 1, stream="sub")
+        stats.capture(.5, 1, stream="sub", queue=.125)
         for i in range(1, 21):
             stats.record(0, .125, .375, .375 + i)
         data = stats.statistics()
@@ -64,6 +64,8 @@ class RecognitionTest(unittest.TestCase):
         self.assertEqual(data["wait"]["mean"], 250)
         self.assertEqual(data["total"]["max"], 20375)
         self.assertEqual(data["capture"]["mean"], 500)
+        self.assertEqual(data["transfer"]["mean"], 375)
+        self.assertEqual(data["queue"]["mean"], 125)
         self.assertEqual((data["requests"], data["retries"], data["failures"]), (2, 1, 1))
         self.assertNotIn("at", data["latest"][0])
         self.assertEqual(data["latest"][1]["error"], "TimeoutError")
