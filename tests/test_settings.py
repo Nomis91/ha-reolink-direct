@@ -37,7 +37,9 @@ class PanelTest(unittest.TestCase):
     def test_settings_use_only_the_selected_channel(self):
         controls = self.module.camera_controls
         controls.describe.return_value = [{"key":"pir","type":"switch","value":True}]
+        self.entry.runtime_data.host.supported = lambda channel, feature: channel == 0 and feature == "battery"
         data = self.module.snapshot(self.hass, self.entry, 1)
+        self.assertFalse(data["battery"])
         controls.describe.assert_called_once_with(self.entry.runtime_data, 1)
         self.module.er.async_entries_for_config_entry.assert_not_called()
         self.assertEqual(data["controls"], controls.describe.return_value)

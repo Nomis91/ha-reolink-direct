@@ -67,6 +67,7 @@ def snapshot(hass, entry, channel):
     cameras, engines = sources(hass, entry)
     monitor = entry.runtime_data.monitors.get(channel)
     return {
+        "battery": entry.runtime_data.host.supported(channel, "battery") is True,
         "controls": camera_controls.describe(entry.runtime_data, channel),
         "level": monitor.level if monitor else None,
         "audio": current_audio(entry.options),

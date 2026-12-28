@@ -14,7 +14,6 @@ const labels = {
     retry:"Erneut laden", apply:"Übernehmen", applied:"Änderung übernommen.", failed:"Änderung fehlgeschlagen. Kamera und Eingabe prüfen.",
     available:"Nur unterstützte Einstellungen sind sichtbar. Änderungen werden einzeln übernommen.",
     offline:"Nicht verfügbar", seconds:"Sekunden", other:"Weitere Funktionen",
-    interval:"0 deaktiviert die automatische Prüfung. Schritte von 10 Sekunden. Häufige Prüfungen erhöhen den Akkuverbrauch.",
     own:"Kameraeigener Nebenstream", none:"Keine Auswahl", missing:"Nicht verfügbar",
     sound:"Tonquelle und Analyse", noise:"Geräusche", call:"Laute Rufe", siren:"Sirenen", speech:"Wörter und Sätze",
     shared:"Diese Audioeinstellungen gelten für alle Kanäle dieses Geräts.",
@@ -41,7 +40,6 @@ const labels = {
     retry:"Reload", apply:"Apply", applied:"Change applied.", failed:"Change failed. Check the camera and your input.",
     available:"Only supported controls are shown. Apply each change separately.",
     offline:"Unavailable", seconds:"Seconds", other:"More controls",
-    interval:"Use 0 to turn off automatic checks. Use 10-second steps. Frequent checks increase battery use.",
     own:"Camera substream", none:"None selected", missing:"Unavailable",
     sound:"Audio source and analysis", noise:"Sounds", call:"Loud calls", siren:"Sirens", speech:"Words and phrases",
     shared:"Audio settings apply to all channels of this device.",
@@ -94,7 +92,8 @@ const nativeLabels={
   pending:["Noch nicht übernommen","Pending changes"],
   applied:["Änderung bestätigt","Change confirmed"],
   invalid:["Eingabe prüfen","Check the value"],
-  interval:["0 s deaktiviert die Bildprüfung. 10-Sekunden-Schritte. Häufiges Prüfen verkürzt die Akkulaufzeit.","0 s disables checks. Use 10-second steps. Frequent checks reduce battery life."],
+  batteryHint:["Häufiges Prüfen verkürzt die Akkulaufzeit.","Frequent checks reduce battery life."],
+  interval:["0 s deaktiviert die Bildprüfung. 10-Sekunden-Schritte.","0 s disables checks. Use 10-second steps."],
   picture:["Bild und Nachtsicht","Image and night vision"],
   lens:["Fokus und Zoom","Focus and zoom"],ptz:["Tracking und Startposition","Tracking and home position"],
   record:["Aufzeichnung","Recording"],alerts:["Ereignisaktionen","Event actions"],
@@ -437,7 +436,7 @@ export class CameraSettings {
         const row=this.row(card,title,input);
         apply=button(this.t("save_action"),()=>this.apply(item.key));
         row.append(apply);
-        if(item.key.endsWith("_interval"))row.append(node("small",this.t("interval")));
+        if(item.key.endsWith("_interval"))row.append(node("small",this.t("interval")+(this.data.battery===true?" "+this.t("batteryHint"):"")));
         input.oninput=()=>{
           const next=input.type==="checkbox"?input.checked:input.value;
           if(String(next)===String(item.value))this.edits.delete(item.key);

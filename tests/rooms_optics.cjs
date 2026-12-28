@@ -96,7 +96,7 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  assert.deepEqual(views,["device","detection","streams","audio","reload"]);
  // The guide stores progress only. It must not issue camera commands.
  p.settings.dirty=false;
- p.settings.data={controls:[{key:"pir"}],rtsp:false};
+ p.settings.data={battery:true,controls:[{key:"pir"}],rtsp:false};
  fields.guideToggle.focus=()=>{};
  fields.generalTab.focus=()=>{};
  const progress=[];

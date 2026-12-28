@@ -58,7 +58,7 @@ const PANEL_TEXT = {
   guideDone: {"de": "Einrichtung abgeschlossen. Wähle oben eine weitere Kamera oder starte den Assistenten erneut.", "en": "Setup complete. Choose another camera above or restart the wizard."},
   guidePending: {"de": "Speichere oder verwirf zuerst die offenen Änderungen im jeweiligen Tab.", "en": "Save or discard pending changes in the relevant tab first."},
   guideError: {"de": "Fortschritt konnte nicht gespeichert werden. Versuche es erneut.", "en": "Could not save your progress. Try again."},
-  guideBattery: {"de": "Prüfe den PIR-Sensor. Häufige Bildabfragen belasten den Akku. Behalte die Vorgaben bei, wenn du unsicher bist.", "en": "Check the PIR sensor. Frequent image checks use more battery. Keep the current values if unsure."},
+  guideBattery: {"de": "Häufige Bildabfragen belasten den Akku. Behalte die Vorgaben bei, wenn du unsicher bist.", "en": "Frequent image checks use more battery. Keep the current values if unsure."},
   guideDevice: {"de": "Prüfe Modell und Bildmodus. Änderungen an der Kamera gelten auch in der Reolink-App. Du kannst jeden Schritt unverändert übernehmen.", "en": "Check the model and image mode. Camera changes also apply in the Reolink app. You can leave each step unchanged."},
   guideAI: {"de": "Prüfe die Empfindlichkeit für Personen. Erhöhe die Verzögerung, wenn kurze Bewegungen häufig Fehlalarme auslösen.", "en": "Check person sensitivity. Increase the delay if brief movements cause false alarms."},
   guideLocal: {"de": "Prüfe das Intervall für die lokale Personenerkennung. Kürzere Abstände liefern schneller Ergebnisse und erhöhen die Last.", "en": "Check the local person detection interval. Shorter intervals give faster results and increase load."},
@@ -1119,7 +1119,7 @@ class ReolinkRooms extends HTMLElement {
     const data=this.settings.data;
     const has=key=>data?.controls?.some(item=>item.key===key);
     const tips={
-      device:has("pir")?"guideBattery":"guideDevice",
+      device:data?.battery===true?"guideBattery":"guideDevice",
       detection:has("ai_people") || has("ai_person")?"guideAI":"guideLocal",
       streams:"guideVideo",
       audio:data?.rtsp?"guideSound":"guideSource",
