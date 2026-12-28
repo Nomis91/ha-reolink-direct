@@ -44,6 +44,10 @@ In **Audio**, select **Listen live** to use the local Baichuan microphone on sup
 
 Open **Audio** with analysis enabled. Bars show the highest 100 ms RMS value each second for one minute. Gaps mean missing samples. Compare quiet periods and calls, then adjust the dashed threshold and save. Levels are digital dBFS, with 0 at full scale. The chart uses the existing source and opens no extra stream.
 
+## Detected objects
+
+Each camera channel provides a **Detected objects** sensor. Scheduled or manual checks produce a summary such as **2 × Person, 1 × Dog** in the system language. An empty frame shows **No objects**. Missing or expired results are unavailable. Use `people` for the person count, `total` for all detections and `counts` for the full mapping by class, even when the displayed text is shortened.
+
 ## Camera events and local analysis
 
 On direct battery connections the Person sensor accepts immediate camera alarms and positive local scans while automatic checks are enabled. A positive scan lasts up to the greater of 120 seconds and the configured interval plus 45 seconds. A new scan replaces it. Errors and disabling checks remove local confirmation. Use `camera_event` for the native alarm and `local_presence` for the local confirmation. The source is `local_image` when only the image confirms a person.

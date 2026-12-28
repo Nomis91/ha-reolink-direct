@@ -9,6 +9,18 @@ from recognition import OBJECTS, Performance, native_status, summarize
 
 
 class RecognitionTest(unittest.TestCase):
+    def test_camera_summary(self):
+        from recognition import detection_summary
+        counts = {"dog": 1, "person": 2}
+        self.assertEqual(detection_summary(counts, "de-DE"), "2 × Person, 1 × Hund")
+        self.assertEqual(detection_summary(counts, "fr"), "2 × Person, 1 × Dog")
+        self.assertEqual(detection_summary({}, "de"), "Keine Objekte")
+        all_kinds = summarize([(i, .9, .1, .4) for i in range(80)])
+        label = detection_summary(all_kinds, "en")
+        self.assertLessEqual(len(label), 255)
+        self.assertTrue(label.endswith("…"))
+        self.assertEqual(len(all_kinds), 80)
+
     def test_all_coco_classes_and_distinct_counts(self):
         self.assertEqual(len(OBJECTS), 80)
         self.assertEqual(len(set(OBJECTS)), 80)

@@ -2,6 +2,17 @@
 
 [Startseite](../README.md) · [Installation](installation.md) · [Bedienung](panel.md) · [Audio](audio.md) · [Räume](raum.md) · [Fehlerhilfe](betrieb.md)
 
+## Erkannte Objekte pro Kamera
+
+Unter **Einstellungen → Geräte & Dienste → Reolink Direct → Kamera auswählen** zeigt **Erkannte Objekte** die letzte lokale Auswertung, etwa **2 × Person, 1 × Hund**. Die Sprache folgt der Home-Assistant-Systemsprache. Eine erfolgreiche Prüfung ohne Treffer ergibt **Keine Objekte**. Bei fehlendem oder abgelaufenem Bild ist der Sensor unverfügbar. Stelle unter **Erkennung** das Prüfintervall der Kamera ein oder verwende **Personen jetzt prüfen**.
+
+Für Dashboards und Automationen liefert `people` die Personenzahl, `total` die Gesamtzahl und `counts` alle Klassen mit sprachunabhängigen Schlüsseln. Bei vielen Klassen wird nur der Anzeigetext gekürzt. Beispiel für die Anzahl der Hunde mit angepasster Entitäts-ID
+
+```jinja
+{% set counts = state_attr('sensor.deine_kamera_erkannte_objekte', 'counts') %}
+{{ counts.get('dog', 0) if counts is mapping else none }}
+```
+
 ## Person oder Person im Bild?
 
 Für eine Person, die längere Zeit ruhig sitzt, verwende **Person im Bild**. Der Sensor aktualisiert sich mit dem eingestellten Prüfintervall. Bei 300 Sekunden kann das Ergebnis bis zur nächsten Prüfung fünf Minuten alt sein. Für eine schnellere Reaktion wähle in Reolink Direct unter Erkennung ein kürzeres Intervall. Das erhöht den Stromverbrauch.

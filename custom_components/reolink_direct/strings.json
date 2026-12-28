@@ -154,6 +154,9 @@
       }
     },
     "sensor": {
+      "detected_objects": {
+        "name": "Detected objects"
+      },
       "object_positions": {
         "name": "Object positions"
       },

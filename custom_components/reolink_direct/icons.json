@@ -90,6 +90,9 @@
       }
     },
     "sensor": {
+      "detected_objects": {
+        "default": "mdi:shape-outline"
+      },
       "object_positions": {
         "default": "mdi:map-marker-multiple"
       },

@@ -91,6 +91,22 @@ def object_key(kind):
     return OBJECTS[kind][1].lower().replace(" ", "_")
 
 
+def detection_summary(counts, language):
+    """Keep the Home Assistant state short and stable across confidence changes."""
+    german = language.lower().split("-")[0] == "de"
+    if not counts:
+        return "Keine Objekte" if german else "No objects"
+    parts = []
+    for kind, labels in enumerate(OBJECTS):
+        count = counts.get(object_key(kind), 0)
+        if count:
+            parts.append(f"{count} × {labels[0 if german else 1]}")
+    while len(", ".join(parts)) > 250:
+        parts.pop()
+    result = ", ".join(parts)
+    return result + ", …" if len(parts) < len(counts) else result
+
+
 def object_positions(hits, points=None):
     """Keep duplicate classes and image coordinates even without a calibrated floor."""
     if points is None:

@@ -5,6 +5,7 @@ from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, Sen
 from homeassistant.const import PERCENTAGE
 from . import CameraEntity
 from .vision_entity import VisionResult
+from .recognition import detection_summary
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -13,6 +14,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
         PeopleCount(coordinator, channel, "people_count", None)
+        for channel in coordinator.scanners
+    )
+    async_add_entities(
+        DetectedObjects(coordinator, channel, "detected_objects", None)
         for channel in coordinator.scanners
     )
     async_add_entities(
@@ -53,6 +58,25 @@ class PeopleCount(VisionResult, SensorEntity):
     @property
     def native_value(self):
         return self.count
+
+
+class DetectedObjects(VisionResult, SensorEntity):
+    """Readable summary and complete class counts for a single camera channel."""
+
+    @property
+    def native_value(self):
+        if self.count is None:
+            return None
+        scanner = self.coordinator.scanners[self.channel]
+        return detection_summary(scanner.objects, self.hass.config.language)
+
+    @property
+    def extra_state_attributes(self):
+        attributes = dict(super().extra_state_attributes or {})
+        if self.count is not None:
+            counts = dict(self.coordinator.scanners[self.channel].objects)
+            attributes.update(counts=counts, total=sum(counts.values()), people=self.count)
+        return attributes
 
 
 class ObjectPositions(VisionResult, SensorEntity):
