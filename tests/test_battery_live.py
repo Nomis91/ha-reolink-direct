@@ -7,7 +7,11 @@ import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
 sys.path.append(str(Path(__file__).resolve().parents[1] / "custom_components/reolink_direct"))
-import power
+with patch.dict(sys.modules, {"reolink_aio.exceptions": SimpleNamespace(
+    CredentialsInvalidError=type("CredentialsInvalidError", (Exception,), {}),
+    ReolinkError=type("ReolinkError", (Exception,), {}),
+)}):
+    import power
 
 
 class BatteryTest(unittest.IsolatedAsyncioTestCase):
@@ -64,6 +68,26 @@ class BatteryTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(saved["battery_live"]["1"]["limit"],40)
         self.assertEqual(saved["battery_live"]["2"],{"mode":"disabled","limit":55})
 
+    async def test_manual_refresh_stops_running_feed_on_unplug_or_error(self):
+        for reason in ("waiting_power", "missing_data", "low_battery"):
+            self.live.mode = "external_only"
+            self.live.frame = b"current"
+            self.live.status = "running"
+            self.live.video = asyncio.create_task(asyncio.Event().wait())
+            self.report.update(adapterStatus="adapter", chargeStatus=1, batteryPercent=80)
+            self.host.baichuan.get_battery_info.side_effect = None
+            if reason == "waiting_power":
+                self.report.update(adapterStatus="none", chargeStatus=0)
+            elif reason == "low_battery":
+                self.report["batteryPercent"] = self.live.limit
+            else:
+                self.host.baichuan.get_battery_info.side_effect = OSError()
+            with patch("asyncio.sleep", new=AsyncMock()):
+                await self.live.refresh()
+            self.assertIsNone(self.live.frame)
+            self.assertIsNone(self.live.video)
+            self.assertEqual(self.live.status, reason)
+
     async def test_video_probe_never_arms_and_closes_video(self):
         done = asyncio.Event()
         async def frames(*args):
@@ -82,9 +106,21 @@ class BatteryTest(unittest.IsolatedAsyncioTestCase):
             await self.live.test_video()
             self.assertEqual(self.live.test_result, "low_battery")
 
+    async def test_wake_timeout_retries_once_and_rejects_bad_credentials(self):
+        bc = self.host.baichuan
+        bc.get_battery_info.side_effect = [TimeoutError(), None]
+        with patch("asyncio.sleep", new=AsyncMock()):
+            self.assertEqual(await self.live.refresh(), ("solar", "charging", 72))
+        self.assertEqual(bc.get_battery_info.await_count, 2)
+        bc.get_battery_info.reset_mock()
+        bc.get_battery_info.side_effect = power.CredentialsInvalidError()
+        self.assertEqual(await self.live.refresh(), ("unknown", "unknown", None))
+        self.assertEqual(bc.get_battery_info.await_count, 1)
+
     async def test_failed_read_discards_cached_power(self):
         self.host.baichuan.get_battery_info.side_effect=TimeoutError()
-        self.assertEqual(await self.live.refresh(), ("unknown","unknown",None))
+        with patch("asyncio.sleep", new=AsyncMock()):
+            self.assertEqual(await self.live.refresh(), ("unknown","unknown",None))
         self.host.baichuan.get_battery_info.side_effect=None
         self.assertEqual(await self.live.refresh(), ("solar","charging",72))
 

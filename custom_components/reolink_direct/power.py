@@ -4,6 +4,8 @@ from contextlib import aclosing, suppress
 import logging
 from time import monotonic
 
+from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
+
 _LOGGER = logging.getLogger(__name__)
 
 MODES = ("disabled", "external_only", "solar_only", "until_limit")
@@ -156,15 +158,37 @@ class BatteryLive:
         if scanner.alarm_index is not None and hasattr(scanner.alarm_index, 'locks'):
             lock = scanner.alarm_index.locks.setdefault(self.channel, lock)
         try:
-            async with asyncio.timeout(15):
+            async with asyncio.timeout(16):
                 async with lock:
-                    await self.host.baichuan.get_battery_info(self.channel)
+                    for attempt in range(2):
+                        if self.closed:
+                            return ("unknown", "unknown", None)
+                        try:
+                            async with asyncio.timeout(7):
+                                await self.host.baichuan.get_battery_info(self.channel)
+                            break
+                        except CredentialsInvalidError:
+                            raise
+                        except (ReolinkError, OSError):
+                            if attempt or self.closed:
+                                raise
+                            await asyncio.sleep(1)
         except Exception as exc:
             self.read_failed = True
+            if self.video and not self.video.done():
+                await self._stop_video()
+                self.publish("missing_data")
             _LOGGER.debug("Battery read failed on channel %s (%s)", self.channel, type(exc).__name__)
         else:
             self.read_failed = False
             self.last_verified = monotonic()
+        if self.video and not self.video.done():
+            decision = permission(self.mode, self.limit, self.power, self.status == "running", self.depleted)
+            if decision != "running":
+                if decision == "low_battery":
+                    self.depleted = True
+                await self._stop_video()
+                self.publish(decision)
         self.coordinator.async_update_listeners()
         return self.power
 
@@ -184,7 +208,7 @@ class BatteryLive:
                 return
             self.test_result = "video_error"
             try:
-                async with asyncio.timeout(16):
+                async with asyncio.timeout(13):
                     async with aclosing(video_frames(self.host, self.channel, self.coordinator.hass)) as frames:
                         jpeg = await anext(frames)
                         if jpeg and jpeg.startswith(b"\xff\xd8") and jpeg.endswith(b"\xff\xd9"):
