@@ -88,6 +88,28 @@ ENGLISH_LABELS = {
 }
 
 
+def setup_hint(language):
+    """Render an instruction instead of fabricated room geometry."""
+    from io import BytesIO
+    from PIL import Image, ImageDraw, ImageFont
+
+    image = Image.new("RGB", (880, 264), "#eff5fa")
+    draw = ImageDraw.Draw(image)
+    german = language.startswith("de")
+    lines = (
+        ("Grundriss noch nicht eingerichtet", "Raum in Reolink Direct einmessen und speichern.",
+         "Kamera auswählen > Räume einmessen > Kamerabild laden")
+        if german else
+        ("Floor plan not set up yet", "Calibrate and save a room in Reolink Direct.",
+         "Select camera > Room calibration > Load camera image")
+    )
+    for y, size, line in zip((46, 112, 169), (35, 26, 24), lines):
+        draw.text((36, y), line, fill="#193853", font=ImageFont.load_default(size=size))
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
 def draw_plan(config, results, language="en"):
     """Render a dashboard-ready plan without including the camera image."""
     from io import BytesIO

@@ -2,6 +2,12 @@
 
 [Startseite](../README.md) · [Installation](installation.md) · [Bedienung](panel.md) · [Audio](audio.md) · [Räume](raum.md) · [Fehlerhilfe](betrieb.md)
 
+## Ereignisse bei Akkukameras
+
+Bei einer direkten Baichuan-Verbindung zeigt **Unbekannt** vor der ersten Ereignismeldung an, dass noch kein verlässlicher Zustand vorliegt. Eine Bestätigung des Abonnements ist kein Bewegungswert. Die erste Meldung liefert den Kanalzustand. Eine Entwarnung setzt die betroffenen Melder sofort auf **Aus**. Bleibt die Entwarnung beim Einschlafen aus, endet das aktive Signal nach 30 Sekunden. **Aus** bezeichnet das Ende des Ereignisses und garantiert keinen leeren Raum. Bei einem Verbindungsfehler bleibt die Home-Assistant-Verfügbarkeitsprüfung wirksam.
+
+Das Bild **Grundriss** zeigt bis zur ersten gespeicherten Einmessung eine Einrichtungsanleitung. Das Attribut `calibrated` wechselt nach dem Speichern auf `true`. [Raum einmessen](raum.md)
+
 ## Zwei Quellen vergleichen
 
 Öffne **Kamera → Kameravorschau** und wähle eine Quelle. Die Auswahl gilt für die Vorschau. Die Binärsensoren der Kamera und das Prüfintervall behalten ihre Einstellungen.

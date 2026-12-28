@@ -1,5 +1,4 @@
 """Events from the camera."""
-from time import monotonic
 from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
 from . import CameraEntity
 from .vision_entity import VisionResult
@@ -39,12 +38,12 @@ class Detection(CameraEntity, BinarySensorEntity):
         self.kind = key
 
     @property
-    def available(self):
+    def extra_state_attributes(self):
+        attributes = dict(super().extra_state_attributes or {})
         if self.coordinator.direct_events:
-            received = self.coordinator.last_alarm.get(self.channel)
-            if received is None or monotonic() - received >= 30:
-                return False
-        return super().available
+            attributes["event_source"] = "baichuan"
+            attributes["event_received"] = self.channel in self.coordinator.last_alarm
+        return attributes
 
     async def async_update(self):
         if self.coordinator.direct_events:
@@ -53,11 +52,7 @@ class Detection(CameraEntity, BinarySensorEntity):
 
     @property
     def is_on(self):
-        if self.kind == "motion":
-            return self.host.motion_detected(self.channel)
-        return self.host.ai_detected(self.kind, self.channel)
-
-
+        return self.coordinator.event_value(self.channel, self.kind)
 
 
 class Presence(VisionResult, BinarySensorEntity):

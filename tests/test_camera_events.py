@@ -1,0 +1,60 @@
+"""Regression checks for direct camera event reports and floor plan setup."""
+import ast
+from pathlib import Path
+from types import SimpleNamespace
+import unittest
+from unittest.mock import Mock
+
+ROOT = Path(__file__).resolve().parents[1] / "custom_components/reolink_direct"
+
+
+class EventsTest(unittest.TestCase):
+    def setUp(self):
+        module = ast.parse((ROOT / "__init__.py").read_text("utf8"))
+        coordinator = next(c for c in module.body if isinstance(c, ast.ClassDef)
+                           and any(getattr(m, "name", "") == "receive_alarm" for m in c.body))
+        methods = [m for m in coordinator.body if getattr(m, "name", "") in
+                   ("receive_alarm", "expire_alarm", "event_value")]
+        self.clock = Mock(return_value=0)
+        scope = {"monotonic": self.clock}
+        exec(compile(ast.Module(body=methods, type_ignores=[]), "events", "exec"), scope)
+        self.host = SimpleNamespace(motion_detected=Mock(return_value=False),
+            ai_detected=Mock(return_value=False), ai_supported_types=lambda ch: ["people","vehicle","dog_cat"])
+        self.co = SimpleNamespace(host=self.host, direct_events=True, last_alarm={}, expiry={},
+            hass=SimpleNamespace(loop=Mock()), async_set_updated_data=Mock())
+        self.co.expire_alarm = lambda ch: scope["expire_alarm"](self.co, ch)
+        self.receive = lambda ch: scope["receive_alarm"](self.co, ch)
+        self.value = lambda ch, kind: scope["event_value"](self.co, ch, kind)
+
+    def test_idle_survives_timeout_and_no_report_stays_unknown(self):
+        self.assertIsNone(self.value(0, "people"))
+        self.receive(0)
+        self.clock.return_value=600
+        for key in ["motion", "people", "vehicle", "dog_cat"]:
+            self.assertIs(self.value(0, key),False)
+        self.assertIsNone(self.value(1, "people"))
+        self.assertIsNone(self.value(0, "unsupported"))
+
+    def test_motion_expiry_preserves_other_channels_and_explicit_clear(self):
+        self.host.motion_detected.return_value=True
+        self.host.ai_detected.side_effect=lambda key,ch:key=="people"
+        self.receive(0)
+        self.clock.return_value=15
+        self.receive(1)
+        self.clock.return_value=30
+        self.co.expire_alarm(0)
+        self.assertIs(self.value(0, "people"),False)
+        self.assertIs(self.value(0, "motion"),False)
+        self.assertTrue(self.value(1, "people"))
+        self.assertIn(1,self.co.expiry)
+        self.host.motion_detected.return_value=False
+        self.host.ai_detected.side_effect=None
+        self.receive(1)
+        self.assertIs(self.value(1,"people"),False)
+        self.assertFalse(self.co.expiry)
+
+    def test_mains_camera_uses_native_value(self):
+        self.co.direct_events=False
+        self.host.ai_detected.return_value=True
+        self.assertTrue(self.value(2,"vehicle"))
+        self.host.ai_detected.assert_called_once_with("vehicle",2)

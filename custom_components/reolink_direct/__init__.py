@@ -32,20 +32,40 @@ class CameraCoordinator(DataUpdateCoordinator):
         self.direct_events = False
         self.last_alarm = {}
         self.last_request = None
-        self.expiry = None
+        self.expiry = {}
 
     def receive_alarm(self, channel):
-        """Only report fresh alarm data, never a subscription acknowledgement."""
-        if not self.host.motion_detected(channel) and not any(
-            self.host.ai_detected(kind, channel) for kind in self.host.ai_supported_types(channel)
-        ):
-            self.last_alarm.pop(channel, None)
-        else:
-            self.last_alarm[channel] = monotonic()
+        """Keep valid idle reports, and expire positive events independently per channel."""
+        if timer := self.expiry.pop(channel, None):
+            timer.cancel()
+        now = monotonic()
+        states = {"motion": self.host.motion_detected(channel)}
+        states.update({
+            kind: self.host.ai_detected(kind, channel)
+            for kind in self.host.ai_supported_types(channel)
+        })
+        self.last_alarm[channel] = (now, states)
+        if any(states.values()):
+            self.expiry[channel] = self.hass.loop.call_later(30, self.expire_alarm, channel)
         self.async_set_updated_data(self.host)
-        if self.expiry:
-            self.expiry.cancel()
-        self.expiry = self.hass.loop.call_later(30, self.async_set_updated_data, self.host)
+
+    def expire_alarm(self, channel):
+        """End a push pulse when a battery camera sleeps before sending the clear."""
+        self.expiry.pop(channel, None)
+        self.async_set_updated_data(self.host)
+
+    def event_value(self, channel, kind):
+        if not self.direct_events:
+            if kind == "motion":
+                return self.host.motion_detected(channel)
+            return self.host.ai_detected(kind, channel)
+        if channel not in self.last_alarm:
+            return None
+        received, states = self.last_alarm[channel]
+        active = states.get(kind)
+        if active is True and monotonic() - received >= 30:
+            return False
+        return active
 
     async def request_events(self):
         """Request native Baichuan events on the existing local connection."""
@@ -188,8 +208,9 @@ async def async_unload_entry(hass, entry):
         await scanner.stop()
     for mic in entry.runtime_data.direct_audio.values():
         await mic.stop()
-    if entry.runtime_data.expiry:
-        entry.runtime_data.expiry.cancel()
+    for timer in entry.runtime_data.expiry.values():
+        timer.cancel()
+    entry.runtime_data.expiry.clear()
     host = entry.runtime_data.host
     host.baichuan.unregister_callback(entry.entry_id)
     try:

@@ -129,7 +129,8 @@ def native_status(coordinator, channel):
     try:
         states = {}
         for kind in host.ai_supported_types(channel):
-            active = host.ai_detected(kind, channel)
+            active = (coordinator.event_value(channel, kind) if getattr(coordinator, "direct_events", False)
+                      else host.ai_detected(kind, channel))
             states[kind] = active if isinstance(active, bool) else None
         return states
     except (KeyError, ValueError, TypeError, AttributeError):
