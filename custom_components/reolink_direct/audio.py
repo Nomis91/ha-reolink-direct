@@ -1,4 +1,5 @@
 """Optional per-channel audio monitoring."""
+from time import monotonic
 import asyncio
 from contextlib import suppress
 
@@ -12,7 +13,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers import entity_registry as er
 
 from . import CameraEntity
-from .detection import Detector, Siren, matches
+from .detection import Detector, LevelHistory, Siren, matches
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,6 +27,7 @@ class Monitor:
         self.alerts = [key for key, default in (("noise", True), ("call", True), ("siren", False))
                        if options.get(key, default)]
         self.listeners = {}
+        self.history = LevelHistory()
         self.level = None
         self.task = None
         self.speech = None
@@ -33,6 +35,8 @@ class Monitor:
 
     def update(self, level):
         self.level = level
+        if level is None:
+            self.history.last_at = None
         for entity in self.listeners.values():
             entity.async_write_ha_state()
 
@@ -116,6 +120,7 @@ class Monitor:
                 async with asyncio.timeout(15):
                     frame = await proc.stdout.readexactly(3200)
                 level, noise, call, clip = detector.feed(frame)
+                self.history.add(monotonic(), level)
                 if count % 10 == 0:
                     self.update(level)
                 count += 1

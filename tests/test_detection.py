@@ -225,3 +225,21 @@ class AudioPipeline(unittest.IsolatedAsyncioTestCase):
             await monitor.stop()
         proc.kill.assert_called_once()
         proc.communicate.assert_awaited_once()
+
+
+class LevelHistoryTest(unittest.TestCase):
+    def test_peak_silence_gaps_expiry_and_isolation(self):
+        from detection import LevelHistory
+
+        history = LevelHistory()
+        history.add(100.1, 0)
+        history.add(100.8, -24)
+        history.add(102.3, -96)
+        self.assertEqual(history.snapshot(102.5)["peaks"][-3:], [0, None, -96])
+        self.assertEqual(history.snapshot(102.5)["current"], -96)
+        self.assertIsNone(history.snapshot(105)["current"])
+        self.assertIsNone(LevelHistory().snapshot(103)["current"])
+        self.assertEqual(history.snapshot(162)["peaks"], [None]*60)
+        for second in range(200, 320):
+            history.add(second, -12)
+        self.assertEqual(len(history.samples), 60)

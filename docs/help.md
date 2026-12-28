@@ -1101,3 +1101,9 @@ Compare the outline with the subject on the same frame. The list stays visible. 
 Fetch another frame five seconds after each completed check. Collapse the preview to stop.
 
 Use repeated snapshots only when needed. Battery cameras can wake up. Switching channels or topics stops the preview. Scheduled scans keep their own interval.
+
+<a name="audiochart"></a>
+
+### Audio level
+
+Open **Audio**, enable analysis and save. Compare quiet background noise with a call. Bars represent the highest 100 ms RMS level per second. The dashed line follows the draft call threshold. Save audio to activate changes. Duration and voice filtering can prevent an alert even above the line. [Audio setup](english.md)

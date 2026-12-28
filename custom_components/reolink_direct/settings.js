@@ -142,6 +142,14 @@ const nativeLabels={
   ptzWarning:["Die Kamera bewegt sich. Die Einmessung danach prüfen.","The camera will move. Check the room calibration afterwards."],
   rebootWarning:["Bild und Erkennung werden vorübergehend unterbrochen.","Video and detection will be interrupted temporarily."],
   privacyWarning:["Der Zugriff auf das Kamerabild kann unterbrochen werden.","The camera feed may become unavailable."],
+  chartTitle:["Audiopegel · letzte 60 Sekunden", "Audio level · last 60 seconds"],
+  chartMax:["Spitze", "Peak"],
+  chartThreshold:["Rufschwelle", "Call threshold"],
+  chartNow:["Jetzt", "Now"],
+  chartLegend:["Balken: höchster Pegel je Sekunde. Gestrichelt: Rufschwelle. Lücken zeigen fehlende Messungen.", "Bars: highest level each second. Dashed line: call threshold. Gaps indicate missing samples."],
+  chartDisabled:["Aktiviere die Audioanalyse und speichere die Einstellungen, um den Pegel zu sehen.", "Enable audio analysis and save your settings to see levels."],
+  chartOffline:["Keine aktuellen Messwerte. Prüfe die Tonquelle und den Audiostream.", "No recent samples. Check the audio source and stream."],
+  chartError:["Pegelabruf fehlgeschlagen. Die Anzeige versucht es erneut.", "Level request failed. Retrying automatically."],
   levelValue:["Aktueller Pegel","Current level"],
   Auto:["Automatisch","Automatic"],Color:["Farbe","Color"],"Black&White":["Schwarz-Weiß","Black and white"],
   Off:["Aus","Off"],Other:["Sonstige","Other"],"50HZ":["50 Hz","50 Hz"],"60HZ":["60 Hz","60 Hz"]
@@ -196,6 +204,15 @@ const style = `
   *{box-sizing:border-box}
   .filterSettings{display:inline-block;width:calc(100% - 40px);max-width:460px;margin:0 0 14px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color)}
   [hidden]{display:none!important}
+  .soundChart{box-sizing:border-box;min-width:0;border:1px solid var(--divider-color);padding:16px;border-radius:14px;background:var(--card-background-color);margin-bottom:16px}
+  .soundHeader{display:flex;align-items:center;gap:4px}
+  .soundHeader h3{margin:0;font:500 17px system-ui}
+  .soundChart canvas{display:block;width:100%;height:156px}
+  .soundValues,.soundAxis{display:flex;justify-content:space-between;gap:8px;color:var(--secondary-text-color);font-size:13px}
+  .soundValues{flex-wrap:wrap;margin:8px 0 12px}
+  .soundValues strong{display:block;color:var(--primary-text-color);font-size:clamp(14px,2.1vw,18px);font-weight:500;font-variant-numeric:tabular-nums}
+  .soundAxis{margin:2px 0 10px 34px}
+  .soundChart small{display:block;color:var(--secondary-text-color);line-height:1.45}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px;align-items:start}
   details,footer{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,14px);padding:16px;min-width:0}
   summary{display:flex;align-items:center;gap:12px;min-height:44px;list-style:none;cursor:pointer;font-size:17px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
@@ -249,6 +266,9 @@ export class CameraSettings {
   }
 
   async load(){
+    this.stopLevel();
+    this.meter=null;
+    this.samples=null;
     const token=++this.request;
     this.data=null;
     this.query="";
@@ -280,7 +300,7 @@ export class CameraSettings {
     if(!this.data)return;
     try{
       if(!this.ui[lang]){
-        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=0140",{cache:"no-cache"});
+        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=0150",{cache:"no-cache"});
         if(!response.ok)throw Error();
         this.ui[lang]=await response.json();
       }
@@ -300,6 +320,8 @@ export class CameraSettings {
   }
 
   render(){
+    this.stopLevel();
+    this.meter=null;
     // Capture open flags before replacing translated controls, even before a toggle event.
     if(!this.filterActive){
       for(const [key,card] of this.cards)this.expanded.set(key,card.open);
@@ -517,7 +539,118 @@ export class CameraSettings {
     }finally{this.saving=false;this.sync();}
   }
 
+  renderLevel(){
+    const chart=node("section",undefined,"soundChart");
+    const header=node("div",undefined,"soundHeader");
+    const title=node("h3",this.t("chartTitle"));
+    header.append(title);
+    if(this.panel.helpButton)header.append(this.panel.helpButton("audioChart"));
+    const output=node("div",undefined,"soundValues");
+    const canvas=node("canvas");
+    canvas.setAttribute("role","img");
+    canvas.setAttribute("aria-label",this.t("chartTitle"));
+    const note=node("small");
+    const axis=node("div",undefined,"soundAxis");
+    axis.append(node("span","−60 s"),node("span","−30 s"),node("span",this.t("chartNow")));
+    chart.append(header,output,canvas,axis,note);
+    this.grid.before(chart);
+    this.meter={chart,output,canvas,note};
+    this.drawLevel();
+    this.resumeLevel();
+  }
+
+  stopLevel(){
+    clearTimeout(this.levelTimer);
+    this.levelTimer=null;
+    this.levelToken=null;
+  }
+
+  resumeLevel(){
+    if(!this.meter || this.levelToken || this.levelTimer || this.view!=="audio" ||
+        this.root.host.hidden || this.panel.isConnected===false || document.hidden ||
+        !this.data?.audio.listen || !this.meter.canvas.getContext)return;
+    const token={};
+    this.levelToken=token;
+    this.panel.api("levels").then(result=>{
+      if(this.levelToken!==token)return;
+      this.samples=result;
+      this.drawLevel(!result?"chartOffline":null);
+    }).catch(()=>{
+      if(this.levelToken!==token)return;
+      this.samples=null;
+      this.drawLevel("chartError");
+    }).finally(()=>{
+      if(this.levelToken!==token)return;
+      this.levelToken=null;
+      this.levelTimer=setTimeout(()=>{
+        this.levelTimer=null;
+        this.resumeLevel();
+      },2000);
+    });
+  }
+
+  drawLevel(issue=null){
+    if(!this.meter)return;
+    const {canvas,note,output}=this.meter;
+    const enabled=this.data.audio.listen;
+    const samples=this.samples;
+    const peaks=samples?.peaks || [];
+    const peak=Math.max(...peaks.filter(Number.isFinite));
+    const threshold=this.audio.threshold===""?NaN:Number(this.audio.threshold);
+    const current=samples?.current;
+    const fmt=n=>Number.isFinite(n)?n.toLocaleString(this.language,{maximumFractionDigits:1})+" dBFS":"–";
+    output.replaceChildren();
+    for(const [key,value] of [["levelValue",current],["chartMax",peak],["chartThreshold",threshold]]){
+      const metric=node("span");
+      metric.append(this.t(key),node("strong",fmt(value)));
+      output.append(metric);
+    }
+    const message=!enabled?"chartDisabled":issue || (!Number.isFinite(current)?"chartOffline":"chartLegend");
+    note.textContent=this.t(message);
+    canvas.setAttribute("aria-label",[this.t("chartTitle"),this.t("levelValue"),fmt(current),this.t("chartMax"),fmt(peak),note.textContent].join(" · "));
+    if(!canvas.getContext)return;
+    const width=Math.max(254,canvas.clientWidth || 640);
+    const height=156;
+    const scale=Math.min(3,window.devicePixelRatio || 1);
+    canvas.width=Math.round(width*scale);
+    canvas.height=height*scale;
+    const ctx=canvas.getContext("2d");
+    ctx.scale(scale,scale);
+    const left=34,step=(width-left)/60;
+    const y=n=>9+Math.min(96,Math.max(0,-n))*1.42;
+    const theme=getComputedStyle(canvas);
+    const color=(key,fallback)=>theme.getPropertyValue(key).trim()||fallback;
+    ctx.font="12px system-ui";
+    ctx.textBaseline="middle";
+    ctx.textAlign="right";
+    ctx.strokeStyle=color("--divider-color","#8886");
+    ctx.fillStyle=color("--secondary-text-color","#808080");
+    for(const db of [0,-24,-48,-72,-96]){
+      ctx.fillText(String(db),left-6,y(db));
+      ctx.beginPath();
+      ctx.moveTo(left,y(db));
+      ctx.lineTo(width,y(db));
+      ctx.stroke();
+    }
+    ctx.fillStyle=color("--primary-color","#039be5");
+    peaks.forEach((value,i)=>{
+      if(!Number.isFinite(value))return;
+      const top=y(value);
+      ctx.fillRect(left+i*step,top,Math.max(1,step-1),Math.max(2,y(-96)-top));
+    });
+    if(Number.isFinite(threshold)){
+      ctx.strokeStyle=color("--warning-color","#e89a20");
+      ctx.setLineDash([6,4]);
+      ctx.lineWidth=2;
+      ctx.beginPath();
+      ctx.moveTo(left,y(threshold));
+      ctx.lineTo(width,y(threshold));
+      ctx.stroke();
+    }
+  }
+
   renderAudio(){
+    this.renderLevel();
     const config=this.strings.options.step.init;
     this.deviceControls();
     this.root.prepend(node("p",config.description));
@@ -547,6 +680,7 @@ export class CameraSettings {
         input.name=key;
         input.oninput=()=>{
           this.audio[key]=input.type==="checkbox"?input.checked:input.value;
+          if(key==="threshold")this.drawLevel();
           this.audioDirty=Object.keys(this.audio).some(k=>String(this.audio[k])!==String(this.data.audio[k]));
           this.feedback(this.audioDirty?"pending":null);
           this.sync();
@@ -556,9 +690,6 @@ export class CameraSettings {
       }
       if(section==="sound"){
         if(!this.data.rtsp && !this.data.shared)card.append(node("p",this.t("noSource")));
-        if(Number.isFinite(this.data.level)){
-          card.append(node("p",this.t("levelValue")+": "+this.data.level+" dBFS"));
-        }
       }
       if(section==="speech"){
         if(!Object.keys(this.data.engines).length)card.append(node("p",this.t("noEngine")));
@@ -586,6 +717,7 @@ export class CameraSettings {
     this.sync();
     try{
       const saved=await this.panel.api("save_audio",{audio,previous:this.data.audio});
+      this.samples=null;
       this.data.audio=saved;
       this.audio={...saved};
       this.audioDirty=false;

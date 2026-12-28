@@ -2,6 +2,14 @@
 
 [Startseite](../README.md) · [Installation](installation.md) · [Bedienung](panel.md) · [Erkennung](erkennung.md) · [Räume](raum.md) · [Fehlerhilfe](betrieb.md)
 
+## Pegelverlauf lesen
+
+Unter **Audio** zeigt das Panel den aktuellen Pegel und die Spitze der letzten 60 Sekunden. Jeder Balken steht für den höchsten 100-ms-Effektivpegel einer Sekunde. Die Skala reicht von −96 bis 0 dBFS. Werte näher an 0 sind lauter. Die Messung bezieht sich auf den digitalen Stream und liefert keinen kalibrierten Schalldruckpegel.
+
+Vergleiche einige Sekunden Raumruhe mit einem Ruf. Verschiebe die Rufschwelle über den üblichen Hintergrundpegel und unter die typischen Rufe. Die gestrichelte Linie folgt der Eingabe. Erst nach **Audio speichern** gilt der Wert für die Erkennung. Dauer und Sprachfilter wirken zusätzlich.
+
+Home Assistant hält pro aktivem Kanal höchstens 60 Sekundenwerte im Arbeitsspeicher. Die Anzeige aktualisiert sich etwa alle zwei Sekunden, während der Audio-Tab sichtbar ist. Fehlende Daten bleiben als Lücke sichtbar. Der Verlauf öffnet keinen weiteren Stream. Bei externer Tonquelle zeigt er den Pegel dieses Mikrofons.
+
 ## Zuerst die Tonquelle prüfen
 
 1. Öffne **Reolink Direct → Audio** und wähle den Kanal. Deaktiviere für einen ersten Test die Worterkennung.

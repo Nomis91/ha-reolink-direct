@@ -148,3 +148,31 @@ class Detector:
             clip = b"".join(self.clip)
             self.clip = []
         return level, noise, call, clip
+
+
+class LevelHistory:
+    """One peak per second of decoded audio. Missing seconds stay empty."""
+
+    def __init__(self):
+        self.samples = deque(maxlen=60)
+        self.last = None
+        self.last_at = None
+
+    def add(self, now, level):
+        second = int(now)
+        if self.samples and self.samples[-1][0] == second:
+            level_peak = max(level, self.samples[-1][1])
+            self.samples[-1] = (second, level_peak)
+        else:
+            self.samples.append((second, level))
+        self.last = level
+        self.last_at = now
+
+    def snapshot(self, now):
+        start = int(now) - 59
+        values = [None] * 60
+        for second, value in self.samples:
+            if start <= second <= start + 59:
+                values[second - start] = value
+        fresh = self.last_at is not None and 0 <= now - self.last_at < 2
+        return {"current": self.last if fresh else None, "peaks": values}

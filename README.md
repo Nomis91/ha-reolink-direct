@@ -32,6 +32,10 @@ Reolink Direct verbindet Reolink-Kameras über das lokale Netzwerk mit Home Assi
 | Eine Bodenfläche einmessen und Zonen im Grundriss anzeigen | [Raum, Objektiv und Kalibrierung](docs/raum.md) |
 | Verbindungsprobleme lösen, aktualisieren oder entfernen | [Betrieb und Fehlerhilfe](docs/betrieb.md) |
 
+## Audiopegel
+
+Unter **Audio** kannst du den Pegel der letzten Minute mit der Rufschwelle vergleichen. [Diagramm lesen und Schwelle einstellen](docs/audio.md#pegelverlauf-lesen)
+
 ## Kameravorschau
 
 Unter **Kamera → Kameravorschau** ein aktuelles Einzelbild mit markierten Personen und Objekten öffnen. Über **Alle 5 s aktualisieren** kannst du neue Bilder anfordern. [Vorschau bedienen](docs/panel.md#kameravorschau)

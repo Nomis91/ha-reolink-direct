@@ -8,7 +8,7 @@ function field(){
     checkValidity(){return this.reportValidity();},
     reportValidity(){return this.type!=="number" || (this.value!=="" && +this.value>=this.min && +this.value<=this.max);}};
 }
-const context={
+const context={clearTimeout(){},
   document:{createElement:field,createTextNode:v=>v},
   Option:class{constructor(title,id){this.text=title;this.value=id;}},
   fetch:async url=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(dir+"translations/"+url.split("/").pop().split("?")[0],"utf8"))}),
@@ -202,5 +202,60 @@ const host={attachShadow(){return {...field(),host:this};}};
  for(const key of ["setting_people_interval","setting_listen","saveAudio","revertAudio","retry","findSetting"]){
    assert.ok(helpKeys.has(key),key);
  }
+ // Draw zero and digital silence, leave missing seconds blank and ignore late results.
+ page.data.audio.listen=true;
+ page.audio.listen=true;
+ page.audio.threshold=-18;
+ page.show("audio");
+ const bars=[],lines=[];
+ const chart=page.meter;
+ const canvas=chart.canvas;
+ canvas.clientWidth=334;
+ canvas.getContext=()=>({
+   scale(){},fillText(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},
+   fillRect(...rect){bars.push(rect);},setLineDash(v){lines.push(v.length);}
+ });
+ context.window={devicePixelRatio:2};
+ context.getComputedStyle=()=>({getPropertyValue(){return "";}});
+ context.document.hidden=false;
+ let timer=null;
+ context.setTimeout=(fn,ms)=>{timer={fn,ms};return timer;};
+ context.clearTimeout=()=>{timer=null;};
+ const oldApi=panel.api;
+ const samples=Array(60).fill(null);
+ samples[0]=-96;
+ samples[59]=0;
+ let requests=0;
+ panel.api=async action=>{
+   assert.equal(action,"levels");
+   requests++;
+   return {current:0,peaks:samples};
+ };
+ page.resumeLevel();
+ page.resumeLevel();
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(requests,1);
+ assert.equal(timer.ms,2000);
+ assert.equal(bars.length,2);
+ assert.ok(bars[1][3]>bars[0][3]);
+ assert.equal(lines.at(-1),2);
+ assert.match(chart.canvas["aria-label"],/0 dBFS/);
+ assert.equal(chart.note.textContent,page.t("chartLegend"));
+ let respond;
+ panel.api=()=>new Promise(resolve=>{respond=resolve;});
+ timer.fn();
+ page.stopLevel();
+ respond({current:-88,peaks:[]});
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(page.samples.current,0);
+ assert.equal(timer,null);
+ page.samples=null;
+ page.drawLevel();
+ assert.equal(chart.note.textContent,page.t("chartOffline"));
+ page.data.audio.listen=false;
+ page.drawLevel();
+ assert.equal(chart.note.textContent,page.t("chartDisabled"));
+ panel.api=oldApi;
+ console.log("Audio level chart: silence, zero, thresholds, missing samples and late replies OK");
  console.log("Settings: topic tabs, independent disclosure, hidden validation, direct per-camera settings, drafts, localization, audio save and camera race OK");
 })().catch(err=>{console.error(err);process.exitCode=1;});

@@ -36,6 +36,10 @@ These preferences are saved per Home Assistant profile in the current browser. *
 
 In **Camera**, **Detection** and **Streams**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
 
+## Audio level chart
+
+Open **Audio** with analysis enabled. Bars show the highest 100 ms RMS value each second for one minute. Gaps mean missing samples. Compare quiet periods and calls, then adjust the dashed threshold and save. Levels are digital dBFS, with 0 at full scale. The chart uses the existing source and opens no extra stream.
+
 ## Camera preview
 
 Expand **Camera → Camera preview** to load a snapshot and mark people in cyan and other supported objects in yellow. Toggle markers to compare the same frame. The percentage is model confidence. Refresh once or request another image five seconds after each completed check. Repeated snapshots may wake a battery camera. Collapse the panel or change channels or topics to stop. The preview does not require RTSP and does not publish sensor events.

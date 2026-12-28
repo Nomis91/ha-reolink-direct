@@ -1101,3 +1101,9 @@ Vergleiche bei unveränderter Aufnahme die Position des Rahmens mit dem Motiv. D
 Fordert fünf Sekunden nach jeder abgeschlossenen Auswertung das nächste Bild an. Zuklappen beendet die Folge.
 
 Aktiviere die Folge nur bei Bedarf. Bildabrufe können Akkukameras wecken. Ein Themen- oder Kanalwechsel stoppt sie. Die automatische Personenprüfung läuft nach ihrem eigenen Zeitplan weiter.
+
+<a name="audiochart"></a>
+
+### Audiopegel
+
+Öffne **Audio** und aktiviere die Analyse. Speichere und warte auf einen neuen Messwert. Beobachte den Raum zuerst bei Ruhe und dann bei einem normalen Ruf. Pro Sekunde bleibt der höchste gemessene 100-ms-Pegel als Balken sichtbar. Die gestrichelte Linie folgt dem eingegebenen Rufschwellwert. Erst **Audio speichern** aktiviert den neuen Wert für die Erkennung. Die Mindestdauer und der Stimmfilter können Treffer unterdrücken. [Audio einrichten](audio.md)

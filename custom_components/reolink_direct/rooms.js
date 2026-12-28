@@ -2,6 +2,7 @@
 const VIEWS = ["device","detection","streams","audio","room"];
 const HELP_URL="https://github.com/Nomis91/ha-reolink-direct/blob/main/docs/";
 const HELP={
+  audioChart: ["Audiopegel","Audio level","Der aktuelle Pegel und die Spitzen der letzten Minute helfen beim Einstellen der Rufschwelle. 0 dBFS ist die digitale Obergrenze.","Use the current level and last minute of peaks to adjust call sensitivity. 0 dBFS is digital full scale."],
   previewMarks: ["Markierungen anzeigen", "Show markers", "Blendet nur Rahmen und Beschriftungen ein oder aus. Das aktuelle Bild bleibt erhalten.", "Toggle boxes and labels on the same image. This does not fetch another frame."],
   previewAuto: ["Alle 5 s aktualisieren", "Refresh every 5 s", "Fordert fünf Sekunden nach jeder abgeschlossenen Auswertung das nächste Bild an. Zuklappen beendet die Folge.", "Fetch another frame five seconds after each completed check. Collapse the preview to stop."],
   previewRefresh: ["Bild aktualisieren", "Refresh image", "Ruft ein einzelnes Bild ab. Die lokale Analyse verwendet genau diesen Bildausschnitt.", "Get one snapshot and analyze this exact frame locally."],
@@ -513,16 +514,21 @@ class ReolinkRooms extends HTMLElement {
     };
     el("previewMarks").onchange=()=>this.drawPreview();
     this.onPreviewVisibility=()=>{
-      if(document.hidden)this.clearPreview();
+      if(document.hidden){
+        this.clearPreview();
+        this.settings?.stopLevel?.();
+      }else this.settings?.resumeLevel?.();
     };
     document.addEventListener?.("visibilitychange",this.onPreviewVisibility);
   }
 
   connectedCallback(){
+    this.settings?.resumeLevel?.();
     if(this.onPreviewVisibility)document.addEventListener?.("visibilitychange",this.onPreviewVisibility);
   }
 
   disconnectedCallback(){
+    this.settings?.stopLevel?.();
     if(!this.el)return;
     document.removeEventListener?.("visibilitychange",this.onPreviewVisibility);
     this.clearPreview();
@@ -1119,7 +1125,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0140");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0150");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1479,6 +1485,8 @@ class ReolinkRooms extends HTMLElement {
     const rooms=view==="room";
     el("calibration").hidden=general || !rooms;
     el("configHost").hidden=general || rooms;
+    if(general || rooms || view!=="audio")this.settings?.stopLevel?.();
+    else this.settings?.resumeLevel?.();
     const host=el(rooms?"calibration":"configHost");
     this.tabs=[el("generalTab")];
     const select=(tab,active)=>{

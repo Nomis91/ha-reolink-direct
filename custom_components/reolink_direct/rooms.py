@@ -1,5 +1,6 @@
 """Admin-only measurement editor. Store geometry per config entry and channel."""
 import asyncio
+from time import monotonic
 from base64 import b64encode
 from io import BytesIO
 from pathlib import Path
@@ -115,7 +116,7 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "guide", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
+    vol.Required("action"): vol.In(["list", "guide", "levels", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
     vol.Optional("control"): vol.All(str, vol.Length(min=1, max=48)),
     vol.Optional("desired"): vol.Any(bool, int, str),
     vol.Optional("expected"): vol.Any(None, bool, int, float, str),
@@ -173,6 +174,11 @@ async def room_command(hass, connection, msg):
             connection.send_error(msg["id"], str(exc), str(exc))
             return
         connection.send_result(msg["id"], controls)
+        return
+    if action == "levels":
+        monitor = entry.runtime_data.monitors.get(channel)
+        result = monitor.history.snapshot(monotonic()) if monitor else None
+        connection.send_result(msg["id"], result)
         return
     if action == "settings":
         connection.send_result(msg["id"], settings.snapshot(hass, entry, channel))
@@ -248,5 +254,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=0140", require_admin=True,
+        module_url=url + "?v=0150", require_admin=True,
     )
