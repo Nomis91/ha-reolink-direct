@@ -109,6 +109,18 @@
       },
       "siren": {
         "name": "Sirene (Tonwechsel)"
+      },
+      "external_power": {
+        "name": "Externe Versorgung"
+      },
+      "solar_panel": {
+        "name": "Solarpanel angeschlossen"
+      },
+      "battery_charging": {
+        "name": "Akku lädt"
+      },
+      "stream_active": {
+        "name": "Dauerstream aktiv"
       }
     },
     "number": {
@@ -135,6 +147,9 @@
       },
       "ai_other": {
         "name": "KI-Empfindlichkeit {kind}"
+      },
+      "battery_reserve": {
+        "name": "Akku-Untergrenze"
       }
     },
     "switch": {
@@ -168,6 +183,44 @@
       },
       "battery": {
         "name": "Akku"
+      },
+      "power_input": {
+        "name": "Stromquelle",
+        "state": {
+          "battery": "Akku",
+          "adapter": "Netzteil",
+          "solar": "Solarpanel",
+          "external": "Extern · Typ unbekannt",
+          "unknown": "Unbekannt"
+        }
+      },
+      "charge_state": {
+        "name": "Ladestatus",
+        "state": {
+          "state": "Ladestatus",
+          "charging": "Lädt",
+          "full": "Voll",
+          "discharging": "Entlädt",
+          "unknown": "Unbekannt"
+        }
+      },
+      "live_status": {
+        "name": "Status des Dauerstreams",
+        "state": {
+          "status": "Status des Dauerstreams",
+          "mode": "Dauerstream",
+          "disabled": "Aus",
+          "checking": "Prüfe Stromquelle",
+          "waiting_power": "Wartet auf Strom",
+          "waiting_sun": "Wartet auf Solarladung",
+          "low_battery": "Akku-Schutz aktiv",
+          "starting": "Verbindung wird aufgebaut",
+          "running": "Livebild aktiv",
+          "missing_data": "Akkudaten fehlen",
+          "video_error": "Video unterbrochen",
+          "audio_busy": "Mikrofon belegt",
+          "unsupported": "Kein direkter Videokanal"
+        }
       }
     },
     "camera": {
@@ -176,6 +229,9 @@
       },
       "sub": {
         "name": "Standardauflösung"
+      },
+      "battery_feed": {
+        "name": "Akku-Livebild"
       }
     },
     "select": {
@@ -190,6 +246,15 @@
       },
       "sub_frame_rate": {
         "name": "Standardauflösung Bildrate"
+      },
+      "live_mode": {
+        "name": "Dauerstream",
+        "state": {
+          "disabled": "Aus",
+          "external_only": "Nur mit externer Versorgung",
+          "solar_only": "Nur bei Solarladung",
+          "until_limit": "Mit Strom starten, bis zur Akku-Grenze weiterlaufen"
+        }
       }
     },
     "image": {

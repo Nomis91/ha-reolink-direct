@@ -9,6 +9,11 @@ AI_TYPES = {"people", "vehicle", "dog_cat", "face", "animal"}
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
+        PowerFlag(coordinator, ch, key, None)
+        for ch in coordinator.battery_live
+        for key in ("battery_charging", "external_power", "solar_panel", "stream_active")
+    )
+    async_add_entities(
         Presence(coordinator, channel, "local_person", None)
         for channel in coordinator.scanners
     )
@@ -74,3 +79,25 @@ class Presence(VisionResult, BinarySensorEntity):
     @property
     def is_on(self):
         return None if self.count is None else self.count > 0
+
+
+class PowerFlag(CameraEntity, BinarySensorEntity):
+    @property
+    def is_on(self):
+        live = self.coordinator.battery_live[self.channel]
+        source, charge, _ = live.power
+        if self.flag == "stream_active":
+            return live.active
+        if self.flag == "battery_charging":
+            return None if charge == "unknown" else charge == "charging"
+        if source == "unknown":
+            return None
+        if self.flag == "solar_panel":
+            return None if source == "external" else source == "solar"
+        return source != "battery"
+
+    def __init__(self, coordinator, channel, key, name):
+        super().__init__(coordinator, channel, key, name)
+        self.flag = key
+        if key == "battery_charging":
+            self._attr_device_class = BinarySensorDeviceClass.BATTERY_CHARGING

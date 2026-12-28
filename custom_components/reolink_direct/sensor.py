@@ -12,6 +12,16 @@ async def async_setup_entry(hass, entry, async_add_entities):
     from .audio import Level
 
     coordinator = entry.runtime_data
+    from .power import SOURCES, STATES
+    async_add_entities(
+        PowerReading(coordinator, ch, key, index, options)
+        for ch in coordinator.battery_live
+        for key, index, options in [
+            ("power_input", 0, SOURCES),
+            ("charge_state", 1, ("discharging", "charging", "full", "unknown")),
+            ("live_status", None, STATES),
+        ]
+    )
     async_add_entities(
         PeopleCount(coordinator, channel, "people_count", None)
         for channel in coordinator.scanners
@@ -119,3 +129,24 @@ class ObjectPositions(VisionResult, SensorEntity):
             attributes["room"] = config["name"]
             attributes["coordinate_unit"] = "%" if config.get("relative") else "m"
         return attributes
+
+
+class PowerReading(CameraEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.ENUM
+
+    def __init__(self, coordinator, channel, key, index, options):
+        super().__init__(coordinator, channel, key, None)
+        self.index = index
+        self._attr_options = list(options)
+
+    @property
+    def native_value(self):
+        live = self.coordinator.battery_live[self.channel]
+        return live.status if self.index is None else live.power[self.index]
+
+    @property
+    def extra_state_attributes(self):
+        if self.index is not None:
+            return {}
+        live = self.coordinator.battery_live[self.channel]
+        return {"mode": live.mode, "reserve": live.limit, "consecutive_failures": live.failures}

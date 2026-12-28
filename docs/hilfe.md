@@ -1136,3 +1136,50 @@ Prüfe unter **Kamera → Kameravorschau** ein aktuelles Bild. Vergleiche unter 
 ### Live-Ton starten
 
 Öffne **Audio → Live-Ton starten**. Für eine Akkukamera ohne RTSP wird der Ton lokal aus dem Reolink-Bildstrom entnommen. **Ton stoppen** beendet die Wiedergabe. Die laufende Audioanalyse kann den gleichen Ton weiter verwenden. [Ton einrichten](audio.md)
+
+<a name="setting_power_input"></a>
+### Stromquelle
+
+Die Kamera meldet Akku, Netzteil oder Solarpanel. Beim Laden ohne Angabe zum Anschluss bleibt der Typ unbekannt.
+
+<a name="setting_charge_state"></a>
+### Ladestatus
+
+Zeigt Laden, Voll oder Entladen. Ein volles Gerät kann weiterhin am Netzteil hängen.
+
+<a name="setting_live_status"></a>
+### Status des Dauerstreams
+
+Der Status zeigt den Start, den letzten Stoppgrund und mögliche Verbindungsfehler. Aktualisiere die Einstellungen für den aktuellen Wert.
+
+<a name="setting_battery_percent"></a>
+### Akkustand
+
+Letzter gemeldeter Akkustand. Bei schlafenden Kameras kann der Wert älter sein.
+
+<a name="setting_battery_reserve"></a>
+### Akku-Untergrenze
+
+Bei diesem Prozentwert stoppt das Akku-Livebild. Der nächste Start erfordert externe Versorgung und fünf Prozentpunkte über der Grenze.
+
+<a name="setting_probe_battery"></a>
+### Akku-Livebild testen
+
+Prüft bei ausgeschaltetem Dauerstream den Ladeanschluss und fordert ein Schlüsselbild an. Bei unbekannter Versorgung oder erreichtem Grenzwert bleibt die Verbindung geschlossen.
+
+<a name="setting_probe_battery_result"></a>
+### Letzte Videoprüfung
+
+Ein empfangenes Bild bestätigt den lokalen Decoder für diesen Zeitpunkt.
+
+<a name="setting_live_mode"></a>
+### Dauerstream
+
+Standardmäßig aus. Nur bei Solarladung stoppt das Bild im Schatten, sobald die Ladung endet. Bis zur Akku-Grenze läuft nach dem Abziehen weiter. Zeige die Kamera Akku-Livebild im Dashboard an.
+
+Der Dauerstream ist bei der Einrichtung aus. Öffne in Reolink Direct die Kamera und wähle Gerät → Stromversorgung und Dauerstream. Prüfe zuerst die Stromquelle und stelle die Akku-Untergrenze ein. Wähle dann den Modus und bestätige ihn. Für das Dashboard wähle die Kamera Akku-Livebild. Die Kamera sendet lokal Video über Baichuan. Home Assistant zeigt die Schlüsselbilder als MJPEG ohne Ton. Das Gerät kann Sitzungen zeitlich begrenzen. Ein laufender Stream verbraucht auch ohne Zuschauer Energie. Die Integration überwacht den Ladestand bei aktiviertem Modus alle 30 Sekunden. Fehlen verlässliche Akkudaten, stoppt der Stream. Die getrennte Einzelbildprüfung hat ein eigenes Intervall.
+
+<a name="setting_refresh_power"></a>
+### Stromquelle prüfen
+
+Fragt nur den Akkustatus neu ab. Dadurch kann die Kamera aufwachen.

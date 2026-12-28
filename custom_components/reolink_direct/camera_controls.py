@@ -151,6 +151,23 @@ class Catalog:
                 self.number("delay_" + kind, self.value("ai_delay", kind),
                             self.bind("set_ai_delay", ai_type=kind), 0, 8, "GetAiAlarm", unit="s")
 
+        live = getattr(self.runtime, "battery_live", {}).get(ch)
+        if live:
+            from .power import MODES
+            source, charge, percent = live.power
+            self.add("power_input", "info", "input_" + source)
+            self.add("charge_state", "info", "charge_" + charge)
+            self.add("battery_percent", "info", percent, unit="%")
+            self.add("live_status", "info", "live_" + live.status)
+            if live.supported:
+                self.add("refresh_power", "button", None, live.refresh)
+                if live.mode == "disabled":
+                    self.add("probe_battery", "button", None, live.test_video, confirm=True)
+                    self.add("probe_battery_result", "info", "live_" + live.test_result)
+                self.add("battery_reserve", "number", live.limit, lambda value: live.configure(limit=value),
+                         min=5, max=95, step=1, unit="%")
+                self.add("live_mode", "select", live.mode, lambda value: live.configure(mode=value),
+                         options=list(MODES), confirm=True)
         scanner = self.runtime.scanners[ch]
         self.add("people_interval", "number", scanner.interval, self.configure_interval,
                  min=0, max=86400, step=10, unit="s")
@@ -282,7 +299,7 @@ async def change(coordinator, channel, key, value, previous, confirmed):
         spec = catalog.build().get(key)
         if spec is None or not spec.valid(value):
             raise ControlError("unsupported_control")
-        if spec.info.get("confirm") and confirmed is not True:
+        if spec.info.get("confirm") and confirmed is not True and not (key == "live_mode" and value == "disabled"):
             raise ControlError("confirm_control")
         if previous != spec.info["value"] or isinstance(previous, bool) != isinstance(spec.info["value"], bool):
             raise ControlError("control_conflict")

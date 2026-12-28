@@ -1136,3 +1136,50 @@ Open **Camera → Camera preview** for a fresh snapshot. Under **Detection → D
 ### Listen live
 
 Open **Audio → Listen live**. On a battery camera without RTSP the audio comes from the local Reolink stream. Stop playback when done. An active audio monitor can still use the same stream. [Audio guide](english.md)
+
+<a name="setting_power_input"></a>
+### Power source
+
+The camera can report battery, adapter or solar panel. Charging alone cannot identify the connector.
+
+<a name="setting_charge_state"></a>
+### Charge state
+
+Shows charging, full or discharging. A full battery can still be connected to an adapter.
+
+<a name="setting_live_status"></a>
+### Continuous video status
+
+Shows startup, pause reason and connection errors. Refresh the settings for the latest value.
+
+<a name="setting_battery_percent"></a>
+### Battery level
+
+Latest reported charge. Sleeping cameras may show an older value.
+
+<a name="setting_battery_reserve"></a>
+### Battery cutoff
+
+Stop at or below this percentage. Restart requires external power and five percentage points above the limit.
+
+<a name="setting_probe_battery"></a>
+### Test battery video
+
+When continuous video is off, check the connector and decode one keyframe. The camera must have external power and enough charge.
+
+<a name="setting_probe_battery_result"></a>
+### Last video check
+
+A received frame confirms local decoding at the time of the check.
+
+<a name="setting_live_mode"></a>
+### Continuous video
+
+Off by default. Solar mode stops when charging ends. Run to cutoff continues after unplugging. Use the Battery live view camera on your dashboard.
+
+Continuous video is off by default. In Reolink Direct open Device → Power and continuous video. Check the source, set the cutoff, select a mode and confirm. Use the Battery live view camera in a dashboard. Home Assistant displays keyframes from local Baichuan video as MJPEG without audio. Firmware may limit session duration. The feed consumes energy even with no viewers. Enabled modes check battery information every 30 seconds. Missing telemetry stops the feed. Snapshot checks run independently.
+
+<a name="setting_refresh_power"></a>
+### Check power source
+
+Ask for a fresh battery report. This can wake the camera.

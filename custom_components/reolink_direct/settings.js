@@ -57,6 +57,7 @@ const labels = {
 // Group by stable capability keys, independent of HA language or entity renames.
 // Keys identify capabilities reported for a channel. Neither names nor HA entity IDs are used for writes.
 const topics = {
+  energy:["device","batteryGroup","power_input charge_state battery_percent refresh_power battery_reserve live_mode live_status probe_battery probe_battery_result"],
   movement:["device","movement","pir sensitivity"],
   lights:["device","lights","ir_lights power_led spotlight brightness_light"],
   picture:["device","picture","mode night_threshold flicker image_brightness image_contrast image_saturation image_sharpness image_hue"],
@@ -82,6 +83,49 @@ function cameraGroup(key){
 }
 
 const nativeLabels={
+  probe_battery:["Akku-Livebild testen","Test battery video"],
+  probe_battery_result:["Letzte Videoprüfung","Last video check"],
+  live_untested:["Noch nicht geprüft","Not yet tested"],
+  live_ok:["Videobild empfangen","Video frame received"],
+  power_input:["Stromquelle", "Power source"],
+  charge_state:["Ladestatus", "Charge state"],
+  live_status:["Status des Dauerstreams", "Continuous video status"],
+  battery_percent:["Akkustand", "Battery level"],
+  battery_reserve:["Akku-Untergrenze", "Battery cutoff"],
+  live_mode:["Dauerstream", "Continuous video"],
+  refresh_power:["Stromquelle prüfen", "Check power source"],
+  battery_feed:["Akku-Livebild", "Battery live view"],
+  battery_charging:["Akku lädt", "Battery charging"],
+  external_power:["Externe Versorgung", "External power"],
+  solar_panel:["Solarpanel angeschlossen", "Solar panel connected"],
+  stream_active:["Dauerstream aktiv", "Continuous video active"],
+  disabled:["Aus", "Off"],
+  external_only:["Nur mit externer Versorgung", "External power only"],
+  solar_only:["Nur bei Solarladung", "Only while charging from solar"],
+  until_limit:["Mit Strom starten, bis zur Akku-Grenze weiterlaufen", "Start with power and run to cutoff"],
+  input_battery:["Akku", "Battery"],
+  input_adapter:["Netzteil", "Power adapter"],
+  input_solar:["Solarpanel", "Solar panel"],
+  input_external:["Extern · Typ unbekannt", "External · type unknown"],
+  input_unknown:["Unbekannt", "Unknown"],
+  charge_charging:["Lädt", "Charging"],
+  charge_full:["Voll", "Full"],
+  charge_discharging:["Entlädt", "Discharging"],
+  charge_unknown:["Unbekannt", "Unknown"],
+  live_disabled:["Aus", "Off"],
+  live_checking:["Prüfe Stromquelle", "Checking power"],
+  live_waiting_power:["Wartet auf Strom", "Waiting for power"],
+  live_waiting_sun:["Wartet auf Solarladung", "Waiting for solar charge"],
+  live_low_battery:["Akku-Schutz aktiv", "Battery protection active"],
+  live_starting:["Verbindung wird aufgebaut", "Connecting"],
+  live_running:["Livebild aktiv", "Live video active"],
+  live_missing_data:["Akkudaten fehlen", "Missing telemetry"],
+  live_video_error:["Video unterbrochen", "Video interrupted"],
+  live_audio_busy:["Mikrofon belegt", "Microphone in use"],
+  live_unsupported:["Kein direkter Videokanal", "No direct video channel"],
+  batteryGroup:["Stromversorgung und Dauerstream", "Power and continuous video"],
+  powerWarning:["Auch ein angeschlossenes Solarpanel kann weniger Energie liefern, als die Kamera verbraucht. Der Stream läuft auch ohne Zuschauer. Die Schutzgrenze gilt für jeden Modus.", "Solar input may be lower than camera consumption. Video runs even without viewers. Every mode respects the cutoff."],
+
   movement:["Passiv-Infrarot (PIR)","Passive infrared (PIR)"],
   hardware:["Geräteeinstellungen","Device settings"],
   streams:["Videostreams","Video streams"],
@@ -465,7 +509,7 @@ export class CameraSettings {
       const card=this.cards.get(group) ?? this.section(group);
       const title=this.title(item.key)+(item.unit?" ("+item.unit+")":"");
       if(item.type==="info"){
-        this.row(card,title,node("output",String(item.value)),item.key);
+        this.row(card,title,node("output",Object.hasOwn(nativeLabels,item.value)?this.t(item.value):String(item.value)),item.key);
         this.controls.set(item.key,{item});
         continue;
       }
@@ -522,8 +566,8 @@ export class CameraSettings {
     }
     const value=action?true:item.type==="number"?Number(draft.value):draft.value;
     let confirmed=false;
-    if(item.confirm){
-      const warning={guard_here:"guardWarning",calibrate:"ptzWarning",reboot:"rebootWarning",privacy:"privacyWarning"}[key];
+    if(item.confirm && !(item.key==="live_mode" && value==="disabled")){
+      const warning={live_mode:"powerWarning",guard_here:"guardWarning",calibrate:"ptzWarning",reboot:"rebootWarning",privacy:"privacyWarning"}[key];
       const name=this.panel.camera?.name || "";
       confirmed=confirm([name,this.title(key),warning?this.t(warning):"",this.t("ask")].filter(Boolean).join("\n"));
       if(!confirmed)return;

@@ -191,11 +191,19 @@ async def async_setup_entry(hass, entry):
             scanner.room.config = await scanner.room.store.async_load()
             if scanner.room.config:
                 await scanner.room.publish()
+        from .power import BatteryLive
+
+        coordinator.battery_live = {
+            channel: BatteryLive(coordinator, channel) for channel in host.channels
+            if host.supported(channel, "battery")
+        }
         coordinator.audio_settings = dict(entry.options)
         entry.runtime_data = coordinator
         entry.async_on_unload(entry.add_update_listener(reload_audio))
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         coordinator.alarm_index.start(entry)
+        for live in coordinator.battery_live.values():
+            live.start()
     except CredentialsInvalidError as err:
         await host.logout()
         raise ConfigEntryAuthFailed from err
@@ -214,6 +222,7 @@ async def reload_audio(hass, entry):
     # Changing the local scan interval must not disconnect the camera.
     for opts in (before, current):
         opts.pop("scan_intervals", None)
+        opts.pop("battery_live", None)
     if before != current:
         await hass.config_entries.async_reload(entry.entry_id)
 
@@ -221,6 +230,8 @@ async def reload_audio(hass, entry):
 async def async_unload_entry(hass, entry):
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
+    for live in entry.runtime_data.battery_live.values():
+        await live.close()
     await entry.runtime_data.alarm_index.stop()
     for scanner in entry.runtime_data.scanners.values():
         await scanner.stop()

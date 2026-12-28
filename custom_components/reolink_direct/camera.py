@@ -10,6 +10,10 @@ from . import CameraEntity
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
+        BatteryFeed(coordinator, ch, "battery_feed", None)
+        for ch, live in coordinator.battery_live.items() if live.supported
+    )
+    async_add_entities(
         DirectCamera(coordinator, channel, stream)
         for channel in coordinator.host.channels
         for stream in ("sub", "main")
@@ -99,3 +103,25 @@ class DirectCamera(CameraEntity, Camera):
 
     async def async_camera_image(self, width=None, height=None):
         return await self.coordinator.scanners[self.channel].snapshot(self.quality)
+
+
+class BatteryFeed(CameraEntity, Camera):
+    """Home Assistant MJPEG live view from a shared local Baichuan feed."""
+
+    _attr_frame_interval = 0.5
+
+    def __init__(self, coordinator, channel, key, name):
+        Camera.__init__(self)
+        CameraEntity.__init__(self, coordinator, channel, key, name)
+        self.live = coordinator.battery_live[channel]
+
+    @property
+    def available(self):
+        return super().available and self.live.active
+
+    @property
+    def is_streaming(self):
+        return self.live.active
+
+    async def async_camera_image(self, width=None, height=None):
+        return self.live.frame if self.live.active else None

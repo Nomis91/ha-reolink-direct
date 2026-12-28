@@ -6,6 +6,10 @@ from . import CameraEntity
 
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
+    async_add_entities(
+        LiveMode(coordinator, ch, "live_mode", None)
+        for ch, live in coordinator.battery_live.items() if live.supported
+    )
     host = coordinator.host
     entities = []
     for channel in host.channels:
@@ -34,3 +38,19 @@ class Encoder(CameraEntity, SelectEntity):
     async def async_select_option(self, option):
         await getattr(self.host, "set_" + self.setting)(self.channel, int(option), self.stream_name)
         self.coordinator.async_set_updated_data(self.host)
+
+
+class LiveMode(CameraEntity, SelectEntity):
+    _attr_entity_category = EntityCategory.CONFIG
+
+    @property
+    def options(self):
+        from .power import MODES
+        return list(MODES)
+
+    @property
+    def current_option(self):
+        return self.coordinator.battery_live[self.channel].mode
+
+    async def async_select_option(self, option):
+        await self.coordinator.battery_live[self.channel].configure(mode=option)

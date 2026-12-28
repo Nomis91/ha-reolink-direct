@@ -109,6 +109,18 @@
       },
       "siren": {
         "name": "Siren (pitch changes)"
+      },
+      "external_power": {
+        "name": "External power"
+      },
+      "solar_panel": {
+        "name": "Solar panel connected"
+      },
+      "battery_charging": {
+        "name": "Battery charging"
+      },
+      "stream_active": {
+        "name": "Continuous video active"
       }
     },
     "number": {
@@ -135,6 +147,9 @@
       },
       "ai_other": {
         "name": "AI sensitivity for {kind}"
+      },
+      "battery_reserve": {
+        "name": "Battery cutoff"
       }
     },
     "switch": {
@@ -168,6 +183,44 @@
       },
       "battery": {
         "name": "Battery"
+      },
+      "power_input": {
+        "name": "Power source",
+        "state": {
+          "battery": "Battery",
+          "adapter": "Power adapter",
+          "solar": "Solar panel",
+          "external": "External · type unknown",
+          "unknown": "Unknown"
+        }
+      },
+      "charge_state": {
+        "name": "Charge state",
+        "state": {
+          "state": "Charge state",
+          "charging": "Charging",
+          "full": "Full",
+          "discharging": "Discharging",
+          "unknown": "Unknown"
+        }
+      },
+      "live_status": {
+        "name": "Continuous video status",
+        "state": {
+          "status": "Continuous video status",
+          "mode": "Continuous video",
+          "disabled": "Off",
+          "checking": "Checking power",
+          "waiting_power": "Waiting for power",
+          "waiting_sun": "Waiting for solar charge",
+          "low_battery": "Battery protection active",
+          "starting": "Connecting",
+          "running": "Live video active",
+          "missing_data": "Missing telemetry",
+          "video_error": "Video interrupted",
+          "audio_busy": "Microphone in use",
+          "unsupported": "No direct video channel"
+        }
       }
     },
     "camera": {
@@ -176,6 +229,9 @@
       },
       "sub": {
         "name": "Standard resolution"
+      },
+      "battery_feed": {
+        "name": "Battery live view"
       }
     },
     "select": {
@@ -190,6 +246,15 @@
       },
       "sub_frame_rate": {
         "name": "Standard resolution frame rate"
+      },
+      "live_mode": {
+        "name": "Continuous video",
+        "state": {
+          "disabled": "Off",
+          "external_only": "External power only",
+          "solar_only": "Only while charging from solar",
+          "until_limit": "Start with power and run to cutoff"
+        }
       }
     },
     "image": {
