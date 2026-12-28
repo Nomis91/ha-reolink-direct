@@ -64,10 +64,8 @@ class Scanner:
                     self.hass.data[key] = await self.hass.async_add_executor_job(load_model, directory)
         return self.hass.data[key], lock
 
-    async def annotated_frame(self, local=True):
+    async def annotated_frame(self, local=True, read_events=None):
         """Read a single frame without publishing sensor or floor plan events."""
-        from .vision import preview_boxes
-
         if self.busy or self.closed:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="scan_busy")
         self.busy = True
@@ -77,8 +75,12 @@ class Scanner:
                 jpeg = await self.host.get_snapshot(self.channel, stream="main")
             if not jpeg or self.closed:
                 raise ValueError("no_frame")
+            # Capture the event state before waiting for model loading or other channels.
+            events = read_events() if read_events else None
             if not local:
-                return jpeg, None
+                return jpeg, None, events
+            from .vision import preview_boxes
+
             received = begin = monotonic()
             try:
                 model, lock = await self._model()
@@ -92,7 +94,7 @@ class Scanner:
                 self.performance.record(started, received, begin, monotonic(), failed=True)
                 _LOGGER.debug("Preview detection unavailable: %s", type(exc).__name__)
                 boxes = None
-            return jpeg, boxes
+            return jpeg, boxes, events
         finally:
             self.busy = False
             if self.interval and self.cancel is None and not self.closed:

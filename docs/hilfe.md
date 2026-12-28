@@ -1090,7 +1090,7 @@ Ruft ein einzelnes Bild ab. Die lokale Analyse verwendet genau diesen Bildaussch
 
 ### Markierungen anzeigen
 
-Blendet nur Rahmen und Beschriftungen ein oder aus. Das aktuelle Bild bleibt erhalten.
+Markierungen zeigen aktive Kamerameldungen am unteren Bildrand. Gestrichelte pinke Rahmen sind lokal ermittelte Kandidaten der gemeldeten Klasse. Die Kamera meldet keine Bildkoordinaten.
 
 Vergleiche bei unveränderter Aufnahme die Position des Rahmens mit dem Motiv. Die Trefferliste bleibt sichtbar. Ein hoher Prozentwert kann trotzdem falsch sein.
 

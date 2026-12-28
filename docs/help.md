@@ -1090,7 +1090,7 @@ Expand **Camera → Camera preview**. A person should get a cyan box. If analysi
 
 ### Show markers
 
-Toggle boxes and labels on the same image. This does not fetch another frame.
+Markers show active camera reports at the bottom of the frame. Pink dashed outlines indicate local candidates of a reported class. The camera provides no coordinates.
 
 Compare the outline with the subject on the same frame. The list stays visible. Even high-confidence classifications can be wrong.
 

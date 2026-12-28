@@ -78,10 +78,10 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  const oldApi=p.api;
  const oldClasses=p.classes;
  p.classes={0:"Person",56:"Stuhl"};
- const drawn=[];
+ const drawn=[],badges=[],dashes=[];
  p.el("previewCanvas").getContext=()=>({
    drawImage(){drawn.length=0;},strokeRect(...box){drawn.push(box);},
-   fillText(){},fillRect(){},measureText(){return {width:75};}
+   fillText(value){badges.push(value);},setLineDash(v){dashes.push(v.length);},fillRect(){},measureText(){return {width:75};}
  });
  fields.previewCard.hidden=false;
  fields.previewCard.open=true;
@@ -112,7 +112,29 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  assert.equal(drawn.length,0);
  assert.match(fields.previewNative.textContent,/Person/);
  assert.equal(fields.previewSpeed.hidden,true);
- assert.equal(fields.previewMarks.disabled,true);
+ assert.ok(!fields.previewMarks.disabled);
+ assert.match(badges.at(-1),/Camera reports: Person/);
+ assert.equal(drawn.length,0);
+ p.frameAnalysis={source:"both",native:{people:true,dog_cat:false}};
+ p.frameBoxes=[[0,89,0,0,.4,.7],[16,80,.5,.5,.9,.9]];
+ badges.length=0;
+ p.drawPreview();
+ assert.equal(drawn.length,4);
+ assert.deepEqual(dashes.slice(-2),[2,0]);
+ assert.match(badges[0],/AI class active/);
+ assert.doesNotMatch(badges[1],/AI class active/);
+ assert.match(badges.at(-1),/Camera reports: Person/);
+ fields.previewMarks.checked=false;
+ badges.length=0;
+ p.drawPreview();
+ assert.equal(badges.length,0);
+ fields.previewMarks.checked=true;
+ p.frameAnalysis={source:"both",native:{dog_cat:true,package:true}};
+ p.drawPreview();
+ assert.match(badges[1],/AI class active/);
+ assert.match(badges.at(-1),/Package/);
+ assert.equal(drawn.length,4);
+ console.log("Camera event overlay, class matching, missing position and toggle OK");
  fields.previewSource.value="local";
  p.api=async (action,opts)=>{
    assert.equal(opts.source,"local");

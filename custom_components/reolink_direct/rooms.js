@@ -8,9 +8,9 @@ function helpAnchor(heading){
 
 const HELP={
   visionReload: ["Erkennungsstatus abrufen", "Refresh detection status", "Liest die letzten Messwerte und Kamerameldungen des Kanals, ohne ein Bild anzufordern.", "Read the last measurements and camera events for this channel without requesting a frame."],
-  previewSource: ["Erkennungsquelle", "Detection source", "Lokal analysiert ein Bild in Home Assistant. Kamera zeigt die gemeldeten KI-Ereignisse. Beide hält die Ergebnisse getrennt.", "Local processes a frame in Home Assistant. Camera reads reported AI events. Both keeps results separate."],
+  previewSource: ["Erkennungsquelle", "Detection source", "Beide Quellen zeigt Kameraereignisse im Bild und markiert lokal gefundene Kandidaten derselben Klasse pink. Die Kamera liefert keine Koordinaten.", "Both sources displays camera reports in the frame and marks matching local candidates in pink. The camera supplies no coordinates."],
   audioChart: ["Audiopegel","Audio level","Der aktuelle Pegel und die Spitzen der letzten Minute helfen beim Einstellen der Rufschwelle. 0 dBFS ist die digitale Obergrenze.","Use the current level and last minute of peaks to adjust call sensitivity. 0 dBFS is digital full scale."],
-  previewMarks: ["Markierungen anzeigen", "Show markers", "Blendet nur Rahmen und Beschriftungen ein oder aus. Das aktuelle Bild bleibt erhalten.", "Toggle boxes and labels on the same image. This does not fetch another frame."],
+  previewMarks: ["Markierungen anzeigen", "Show markers", "Zeigt Kamerameldungen am Bildrand. Pink gestrichelte Rahmen sind lokale Treffer derselben Klasse. Das Bild bleibt beim Umschalten erhalten.", "Shows camera reports at the frame edge. Dashed pink outlines are local hits of the reported class. Toggling keeps the same frame."],
   previewAuto: ["Alle 5 s aktualisieren", "Refresh every 5 s", "Fordert fünf Sekunden nach jeder abgeschlossenen Auswertung das nächste Bild an. Zuklappen beendet die Folge.", "Fetch another frame five seconds after each completed check. Collapse the preview to stop."],
   previewRefresh: ["Bild aktualisieren", "Refresh image", "Ruft ein einzelnes Bild ab. Die lokale Analyse verwendet genau diesen Bildausschnitt.", "Get one snapshot and analyze this exact frame locally."],
   zoneDelete: ["Zone entfernen","Remove zone","Entfernt diesen Kreis aus dem Entwurf. Speichern übernimmt die neue Liste.","Remove this circle from the draft. Save to persist the new list."],
@@ -147,8 +147,19 @@ const HELP={
   setting_ai_package: ["KI-Empfindlichkeit · Paket", "AI sensitivity · Package", "Regelt die kamerainterne Erkennung für Paket. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.", "Adjust camera detection for Package. Reduce sensitivity gradually for false alarms."],
   setting_delay_package: ["Verzögerung · Paket", "Delay · Package", "So lange muss die Kamera die Klasse Paket erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Package before reporting. Brief events may be missed."],
 };
+// A camera event identifies a class, never an individual local box.
+const EVENT_CLASSES={
+  people:[0],person:[0],vehicle:[2,3,5,7],car:[2],
+  dog_cat:[15,16],pet:[15,16],animal:[14,15,16,17,18,19,20,21,22,23],
+  non_motor:[1],bicycle:[1],dog:[16],cat:[15]
+};
+
 const NATIVE_AI={"people": ["Person", "Person"], "vehicle": ["Fahrzeug", "Vehicle"], "dog_cat": ["Hund oder Katze", "Dog or cat"], "animal": ["Tier", "Animal"], "face": ["Gesicht", "Face"], "package": ["Paket", "Package"], "non_motor": ["Zweirad", "Two-wheeler"], "cry": ["Babygeschrei", "Baby crying"], "pet": ["Haustier", "Pet"], "person": ["Person", "Person"], "car": ["Fahrzeug", "Vehicle"], "other": ["Sonstige", "Other"]};
 const PANEL_TEXT = {
+  reportedAI: {"de":"Kamera meldet","en":"Camera reports"},
+  pairedAI: {"de":"KI-Klasse aktiv","en":"AI class active"},
+  eventExplanation: {"de":"Pink: aktive Kamerameldung. Gestrichelte Rahmen zeigen lokal gefundene Kandidaten derselben Klasse. Die Kamera meldet keine Bildposition. Ereignisse können zeitversetzt sein.","en":"Pink: active camera report. Dashed boxes show local candidates of the same class. The camera reports no coordinates. Events may differ in time."},
+  reportOnly: {"de":"Pink: zuletzt gemeldete Kamera-KI. Ohne Positionsdaten bleibt der Hinweis am Bildrand.","en":"Pink: latest camera AI report. Without position data it stays at the image edge."},
   visionSource: {"de": "Erkennungsquelle", "en": "Detection source"},
   bothVision: {"de": "Beide Quellen", "en": "Both sources"},
   localVision: {"de": "Lokale Bildanalyse", "en": "Local image analysis"},
@@ -597,8 +608,8 @@ class ReolinkRooms extends HTMLElement {
     const source=el("previewSource").value || "both";
     el("previewLocalNote").hidden=source==="camera";
     el("previewNativeNote").hidden=source==="local";
-    el("previewMarks").disabled=source==="camera";
-    if(el("previewMarks").closest)el("previewMarks").closest("label").hidden=source==="camera";
+    el("previewNativeNote").textContent=this.t(source==="camera"?"reportOnly":"eventExplanation");
+
     return source;
   }
 
@@ -724,12 +735,15 @@ class ReolinkRooms extends HTMLElement {
     const {width:w,height:h}=canvas;
     ctx.drawImage(this.frameImage,0,0);
     const marks=el("previewMarks").checked;
-    const hits=this.frameBoxes;
     const {source,native,performance}=this.frameAnalysis || {};
+    const hits=source==="camera"?null:this.frameBoxes;
     el("previewNative").hidden=source==="local";
     el("previewSpeed").hidden=source==="camera" || !performance;
     if(source!=="local")this.nativeEvents(el("previewNative"),native);
     if(source!=="camera" && performance)this.showPerformance(el("previewSpeed"),performance);
+    const active=source==="local"?[]:Object.keys(native||{}).filter(key=>native[key]===true);
+    const matches=new Set(active.flatMap(key=>EVENT_CLASSES[key]||[]));
+    const accent="#ff94dd";
     const size=Math.max(14,Math.round(w/48));
     ctx.font="600 "+size+"px system-ui";
     ctx.textBaseline="top";
@@ -742,14 +756,17 @@ class ReolinkRooms extends HTMLElement {
       if(!marks)continue;
       const x=left*w,y=top*h;
       const box=[x,y,(right-left)*w,(bottom-top)*h];
-      const color=kind===0?"#48e6ff":"#ffcf51";
+      const related=matches.has(kind);
+      const color=related?accent:kind===0?"#48e6ff":"#ffcf51";
+      if(related)ctx.setLineDash([size*0.65,size*0.32]);
       ctx.strokeStyle="#091828";
       ctx.lineWidth=Math.max(4,size/4);
       ctx.strokeRect(...box);
       ctx.strokeStyle=color;
       ctx.lineWidth=Math.max(2,size/8);
       ctx.strokeRect(...box);
-      const text=label+" "+score+"%";
+      if(related)ctx.setLineDash([]);
+      const text=label+" "+score+"%"+(related?" · "+this.t("pairedAI"):"");
       const length=Math.min(w,Math.ceil(ctx.measureText(text).width)+12);
       const tx=Math.max(0,Math.min(x,w-length));
       const ty=Math.max(0,Math.min(h-size-10,y>=size+10?y-size-10:y));
@@ -757,6 +774,17 @@ class ReolinkRooms extends HTMLElement {
       ctx.fillRect(tx,ty,length,size+9);
       ctx.fillStyle="#091828";
       ctx.fillText(text,tx+6,ty+3,length-10);
+    }
+    if(marks && active.length){
+      const names=active.map(key=>NATIVE_AI[key]?.[this.language==="de"?0:1] || key);
+      const banner=this.t("reportedAI")+": "+names.join(" · ");
+      const width=Math.min(w-12,Math.ceil(ctx.measureText(banner).width)+18);
+      const y=Math.max(0,h-size-16);
+      ctx.fillStyle="#22142f";
+      ctx.fillRect(6,y,width,size+10);
+      ctx.fillStyle=accent;
+      ctx.fillRect(6,y,4,size+10);
+      ctx.fillText(banner,16,y+4,Math.max(1,width-16));
     }
     const summary=[...counts].map(([label,n])=>n+" × "+label).join(" · ");
     legend.textContent=summary;
@@ -999,7 +1027,7 @@ class ReolinkRooms extends HTMLElement {
               <label><input id="previewAuto" type="checkbox"> <span data-label="previewAuto"></span></label>
             </div>
             <small id="previewLocalNote" data-label="visionLocalHelp"></small>
-            <small id="previewNativeNote" data-label="visionNativeTip"></small>
+            <small id="previewNativeNote"></small>
             <small id="previewBattery" hidden data-label="previewBattery"></small>
           </div>
         </details>
@@ -1282,7 +1310,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0160");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0161");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1340,7 +1368,7 @@ class ReolinkRooms extends HTMLElement {
   localize(){
     this.refreshHelp();
     this.lang=this.language;
-    if(this.frameImage)this.drawPreview();
+    if(this.frameImage){this.previewMode();this.drawPreview();}
     if(this.camera && this.el("visionPanel").open)this.readRecognition();
     if(this.camera){
       for(const option of this.el("topic").options)option.text=this.t(option.value+"Tab");

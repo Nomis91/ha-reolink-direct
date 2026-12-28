@@ -14,6 +14,10 @@
 
 Bei **Kamerainterne Erkennung** ruft die Vorschau ein Einzelbild ab und überspringt das lokale Modell. Der Reolink-Status stammt aus den gemeldeten Ereignissen. Die Kamera liefert hier weder Koordinaten noch eine Anzahl. Fehlende Unterstützung, ein unbekannter Status und keine aktive Meldung werden getrennt angezeigt. Ein fehlender Kamerastatus blockiert die lokale Erkennung nicht.
 
+## Kamerameldungen im Bild
+
+Bei einer aktiven KI-Meldung erscheint am Bildrand eine pinke Beschriftung mit der gemeldeten Klasse. In der gemeinsamen Ansicht erhalten passende lokale Treffer einen gestrichelten pinken Rahmen. Die Kamera kann beispielsweise „Hund oder Katze“ melden und das lokale Modell eine Katze lokalisieren. Die Position und der Prozentwert stammen aus der lokalen Auswertung. Bei mehreren passenden Objekten werden alle Kandidaten markiert. Ohne passende Klasse bleibt nur der Hinweis. Der Kanalstatus wird beim Bildabruf vor der lokalen Auswertung gelesen und kann zeitlich vom Bild abweichen.
+
 ## Leistung in Millisekunden
 
 Unter **Erkennung → Erkennungsstatus und Leistung** liest **Status aktualisieren** den letzten Stand ohne Bildabruf. Bei lokaler Auswertung zeigt die Vorschau die Messwerte für das neue Bild. Pro Kanal werden die Zeiten der letzten 30 lokalen Prüfungen seit dem Laden im Arbeitsspeicher gehalten.

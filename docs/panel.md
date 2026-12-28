@@ -30,6 +30,8 @@ In der **Kameraübersicht** siehst du die geladenen Kameras und Kanäle, Modell,
 
 ## Kameravorschau
 
+**Pink im Bild** zeigt die zuletzt gemeldeten aktiven Klassen der Kamera. In **Beide Quellen** markieren gestrichelte pinke Rahmen lokal gefundene Kandidaten einer gemeldeten Klasse. Bei mehreren Personen kann die Kamera eine Person melden, während mehrere lokale Rahmen passen. Die Prozentzahl kommt immer vom lokalen Modell. Im Modus **Kamerainterne Erkennung** bleibt die Meldung am unteren Bildrand, weil der Ereignisstatus keine Bildkoordinaten liefert. Über **Markierungen anzeigen** blendest du auch diesen Hinweis aus.
+
 Öffne **Kamera → Kameravorschau**. Das Aufklappen lädt ein Einzelbild und startet die lokale Bildauswertung. Türkise Kästen markieren Personen, gelbe Kästen weitere unterstützte Objektklassen. Unter dem Bild stehen die Anzahlen pro Klasse. Prozentwerte beschreiben die Einschätzung des Modells. Die Vorschau berücksichtigt alle vom Grundriss unterstützten Klassen, auch ohne gespeicherten Raum.
 
 - **Markierungen anzeigen** blendet die Rahmen auf derselben Aufnahme ein oder aus.

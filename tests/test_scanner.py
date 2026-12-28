@@ -41,6 +41,16 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         self.first = module.Scanner(coordinator, 0)
         self.second = module.Scanner(coordinator, 1)
 
+    async def test_camera_only_keeps_event_state_without_local_inference(self):
+        events = Mock(return_value={"people": True, "vehicle": False})
+        jpeg, boxes, states = await self.first.annotated_frame(local=False, read_events=events)
+        self.assertEqual(jpeg, b"frame")
+        self.assertIsNone(boxes)
+        self.assertEqual(states, {"people": True, "vehicle": False})
+        events.assert_called_once_with()
+        self.hass.async_add_executor_job.assert_not_awaited()
+        self.send.assert_not_called()
+
     async def test_independent_channels_and_disable(self):
         self.first.configure(300)
         cancel = self.timer.return_value

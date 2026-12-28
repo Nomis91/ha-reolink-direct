@@ -48,6 +48,8 @@ Under **Detection → Detection status and performance**, refresh the last repor
 
 ## Camera preview
 
+**Pink in the frame** shows the last active camera reports. In **Both sources**, pink dashed boxes mark local candidates of a reported class. They are estimates: when multiple people appear, the reported event cannot identify which one triggered it. Confidence is from the local model only. Camera-only mode shows a banner without estimated coordinates. Toggle markers to hide the banner.
+
 Expand **Camera → Camera preview** to load a snapshot and mark people in cyan and other supported objects in yellow. Toggle markers to compare the same frame. The percentage is model confidence. Refresh once or request another image five seconds after each completed check. Repeated snapshots may wake a battery camera. Collapse the panel or change channels or topics to stop. The preview does not require RTSP and does not publish sensor events.
 
 ## Detection recipes

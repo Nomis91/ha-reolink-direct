@@ -206,8 +206,13 @@ async def room_command(hass, connection, msg):
     try:
         if action == "annotated":
             source = msg.get("source", "both")
-            jpeg, boxes = await scanner.annotated_frame(local=source != "camera")
-            native = native_status(entry.runtime_data, channel) if source != "local" else None
+            def read_events():
+                return native_status(entry.runtime_data, channel)
+
+            jpeg, boxes, native = await scanner.annotated_frame(
+                local=source != "camera",
+                read_events=read_events if source != "local" else None,
+            )
             picture, _ = await hass.async_add_executor_job(preview, jpeg)
             connection.send_result(msg["id"], {
                 "picture": picture, "boxes": boxes, "native": native,
@@ -268,5 +273,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=0160", require_admin=True,
+        module_url=url + "?v=0161", require_admin=True,
     )
