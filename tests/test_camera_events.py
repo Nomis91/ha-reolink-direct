@@ -47,6 +47,21 @@ class EventsTest(unittest.TestCase):
         index.apply(1, {}, 0)
         self.assertIsNone(self.value(1, "motion"))
 
+    def test_motion_does_not_hide_later_person_flag(self):
+        scope = {}
+        exec((ROOT / "events.py").read_text("utf8"), scope)
+        scope["monotonic"] = self.clock
+        index = scope["AlarmIndex"](self.co)
+        self.host.motion_detected.return_value = True
+        self.receive(0)
+        self.clock.return_value = 6
+        index.apply(0, {"motion": 6, "people": 4}, 0)
+        self.assertTrue(self.value(0, "people"))
+        self.assertTrue(self.value(0, "motion"))
+        self.clock.return_value = 14
+        index.apply(0, {"motion": 14, "people": 12}, 0)
+        self.assertEqual(self.co.last_alarm[0][0], 6)
+
     def test_idle_survives_timeout_and_no_report_stays_unknown(self):
         self.assertIsNone(self.value(0, "people"))
         self.receive(0)

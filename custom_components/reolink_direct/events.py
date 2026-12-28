@@ -138,10 +138,11 @@ class AlarmIndex:
                 result = {"status": "failed", "error": type(exc).__name__}
             else:
                 result = {"status": "ok", "seconds_ago": recent, "index": method, "count": count}
-                if owner.last_alarm.get(channel) is previous:
+                current = owner.last_alarm.get(channel)
+                if current is previous or (current and any(current[1].values())):
                     self.apply(channel, recent, monotonic() - began)
                 else:
-                    # A direct report arrived during the search. Consume matching files once.
+                    # A direct clear arrived during the search. Consume matching files once.
                     for kind, age in recent.items():
                         self.seen[channel, kind] = began - age
             self.diagnostic[channel] = result
@@ -155,13 +156,8 @@ class AlarmIndex:
         now = monotonic()
         previous = owner.last_alarm.get(channel)
         states = dict.fromkeys(keys, False)
-        if previous and now - previous[0] < 30 and any(previous[1].values()):
-            # Do not let a delayed file replace a live signal from the camera.
-            for kind, age in recent.items():
-                self.seen[channel, kind] = max(
-                    self.seen.get((channel, kind), -1e20), now - age - elapsed
-                )
-            return
+        # Motion can precede a person classification. Suppress only the same active class.
+        active = previous[1] if previous and now - previous[0] < 30 else {}
         for kind, age in recent.items():
             if kind not in keys:
                 continue
@@ -169,9 +165,12 @@ class AlarmIndex:
             if happened <= self.seen.get((channel, kind), -1e20) + 2:
                 continue
             self.seen[channel, kind] = happened
-            if age + elapsed < 30:
+            if age + elapsed < 30 and not active.get(kind):
                 states[kind] = True
         if any(states.values()):
+            for kind, value in active.items():
+                if value is True:
+                    states[kind] = True
             owner.store_alarm(channel, states, "recording_index")
         elif channel not in owner.last_alarm:
             # There is a genuine older event, but it may not be replayed as a new pulse.

@@ -46,22 +46,11 @@ def detect_boxes(model, jpeg, classes):
     canvas[:size[1], :size[0]] = np.asarray(resized)
     from .inference import infer
     outputs = infer(model, canvas)
-    labels = outputs[:, 5:].argmax(axis=1)
-    scores = outputs[:, 4] * outputs[:, 5:].max(axis=1)
-    scores[~np.isin(labels, classes)] = 0
-    candidates = []
-    offset = 0
-    for stride in (8, 16, 32):
-        side = 640 // stride
-        for index in np.flatnonzero(scores[offset:offset + side * side] >= 0.35):
-            row = outputs[offset + index]
-            x = (index % side + row[0]) * stride
-            y = (index // side + row[1]) * stride
-            if not (0 <= x < size[0] and 0 <= y < size[1]):
-                continue
-            w, h = np.exp(row[2:4]) * stride
-            candidates.append((float(scores[offset + index]), int(labels[offset + index]), x-w/2, y-h/2, x+w/2, y+h/2))
-        offset += side * side
+    candidates = _candidates(outputs, size, classes, 0.35)
+    if 0 in classes and not any(item[1] == 0 for item in candidates):
+        # Retry people only on the same frame. Keep the primary object classes intact.
+        alternate = infer(model, canvas[:, :, ::-1].copy())
+        candidates.extend(_candidates(alternate, size, (0,), 0.60))
     kept = []
     for score, kind, left, top, right, bottom in sorted(candidates, reverse=True):
         area = (right-left) * (bottom-top)
@@ -74,6 +63,28 @@ def detect_boxes(model, jpeg, classes):
         else:
             kept.append((score, kind, left, top, right, bottom))
     return size, kept
+
+
+def _candidates(outputs, size, classes, minimum):
+    import numpy as np
+
+    labels = outputs[:, 5:].argmax(axis=1)
+    scores = outputs[:, 4] * outputs[:, 5:].max(axis=1)
+    scores[~np.isin(labels, classes)] = 0
+    candidates = []
+    offset = 0
+    for stride in (8, 16, 32):
+        side = 640 // stride
+        for index in np.flatnonzero(scores[offset:offset + side * side] >= minimum):
+            row = outputs[offset + index]
+            x = (index % side + row[0]) * stride
+            y = (index // side + row[1]) * stride
+            if not (0 <= x < size[0] and 0 <= y < size[1]):
+                continue
+            w, h = np.exp(row[2:4]) * stride
+            candidates.append((float(scores[offset + index]), int(labels[offset + index]), x-w/2, y-h/2, x+w/2, y+h/2))
+        offset += side * side
+    return candidates
 
 
 def detect(model, jpeg, classes):

@@ -2,6 +2,12 @@
 
 [Startseite](../README.md) · [Installation](installation.md) · [Bedienung](panel.md) · [Audio](audio.md) · [Räume](raum.md) · [Fehlerhilfe](betrieb.md)
 
+## Person oder Person im Bild?
+
+Für eine Person, die längere Zeit ruhig sitzt, verwende **Person im Bild**. Der Sensor aktualisiert sich mit dem eingestellten Prüfintervall. Bei 300 Sekunden kann das Ergebnis bis zur nächsten Prüfung fünf Minuten alt sein. Für eine schnellere Reaktion wähle in Reolink Direct unter Erkennung ein kürzeres Intervall. Das erhöht den Stromverbrauch.
+
+**Person** folgt der kamerainternen Ereignismeldung. Ein Rahmen im Reolink-Livebild allein reicht dafür nicht aus. Die lokale Analyse prüft bei fehlendem Personentreffer das gleiche Bild mit vertauschten Rot- und Blaukanälen erneut. Sie übernimmt nur Personentreffer ab 60 Prozent im zweiten Durchlauf. Das benötigt zusätzliche Rechenzeit.
+
 ## Ereignisse bei Akkukameras
 
 Bei Firmware ohne detaillierte Ereignissuche liest die Integration die von der Kamera gespeicherten Auslöser pro Datei. Eine Datei mit mehreren Klassen kann zeitlich ungenauer sein. Nur die ersten 30 Sekunden nach Beginn kommen als neuer Impuls in Betracht. Ohne kompatible Metadaten bleibt der Direktkanal maßgeblich.
