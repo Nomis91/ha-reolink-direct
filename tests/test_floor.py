@@ -37,6 +37,18 @@ class FloorTest(unittest.TestCase):
         self.assertEqual(draw_plan(self.room, []), english)
         self.assertNotEqual(draw_plan(self.room, [], "de-AT"), english)
 
+    def test_floor_labels_have_distinct_glyphs_and_fit(self):
+        from floor import _fit, _font, setup_hint
+
+        face = _font(23)
+        glyphs = [bytes(face.getmask(char)) for char in "äöüÄÖÜß×\ufffd"]
+        self.assertEqual(len(set(glyphs)), len(glyphs))
+        self.assertEqual(_fit("Ku\u0308che", face, 300), "Küche")
+        title = _fit("Küche und Essbereich " * 5, face, 280)
+        self.assertLessEqual(face.getlength(title), 280)
+        self.assertTrue(title.endswith("…"))
+        self.assertTrue(setup_hint("de"))
+
     def test_dashboard_image(self):
         from PIL import Image
         images = [draw_plan(self.room, result) for result in (None, [], project(self.room, [(0,.9,.5,.625)]))]

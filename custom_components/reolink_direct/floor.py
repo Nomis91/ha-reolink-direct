@@ -1,5 +1,9 @@
 """Project detections onto a calibrated rectangular floor in metres."""
+from functools import lru_cache
+from io import BytesIO
 import math
+from pathlib import Path
+from unicodedata import normalize
 
 # Class indices of the pinned COCO model. Frame coordinates are normalized.
 CLASSES = {
@@ -88,10 +92,32 @@ ENGLISH_LABELS = {
 }
 
 
+@lru_cache(maxsize=1)
+def _font_data():
+    """Home Assistant may have no system fonts. Load the packaged typeface once."""
+    return Path(__file__).with_name("fonts").joinpath("DejaVuSans.ttf").read_bytes()
+
+
+@lru_cache(maxsize=24)
+def _font(size):
+    from PIL import ImageFont
+
+    return ImageFont.truetype(BytesIO(_font_data()), size)
+
+
+def _fit(text, font, width):
+    """Keep long room and zone names inside their allocated space."""
+    text = normalize("NFC", " ".join(text.split()))
+    if font.getlength(text) <= width:
+        return text
+    while text and font.getlength(text + "…") > width:
+        text = text[:-1]
+    return text.rstrip() + "…"
+
+
 def setup_hint(language):
     """Render an instruction instead of fabricated room geometry."""
-    from io import BytesIO
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
 
     image = Image.new("RGB", (880, 264), "#eff5fa")
     draw = ImageDraw.Draw(image)
@@ -104,7 +130,7 @@ def setup_hint(language):
          "Select camera > Room calibration > Load camera image")
     )
     for y, size, line in zip((46, 112, 169), (35, 26, 24), lines):
-        draw.text((36, y), line, fill="#193853", font=ImageFont.load_default(size=size))
+        draw.text((36, y), line, fill="#193853", font=_font(size))
     buffer = BytesIO()
     image.save(buffer, format="PNG")
     return buffer.getvalue()
@@ -112,18 +138,14 @@ def setup_hint(language):
 
 def draw_plan(config, results, language="en"):
     """Render a dashboard-ready plan without including the camera image."""
-    from io import BytesIO
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw
 
     image = Image.new("RGB", (960, 680), "#f6f9fc")
     pen = ImageDraw.Draw(image)
-    def font(n):
-        return ImageFont.load_default(size=n)
     width, depth = config["width"], config["depth"]
     scale = min(848/width, 494/depth)
     left, top = 480-width*scale/2, 341-depth*scale/2
     right, bottom = 960-left, 682-top
-    pen.text((36, 20), config["name"], fill="#193853", font=font(29))
     relative = config.get("relative", False)
     german = (language or "en").lower().replace("_", "-").split("-", 1)[0] == "de"
     caption_size = "Relative Position (%)" if german else "Relative position (%)"
@@ -131,29 +153,41 @@ def draw_plan(config, results, language="en"):
         caption_size = f"{width:g} × {depth:g} m"
         if german:
             caption_size = caption_size.replace(".", ",")
-    pen.text((924, 24), caption_size, fill="#435a70", font=font(23), anchor="ra")
+    dimensions = _font(23)
+    title = _font(31)
+    name = _fit(config["name"], title, 864 - dimensions.getlength(caption_size))
+    pen.text((36, 51), name, fill="#193853", font=title, anchor="ls")
+    pen.text((924, 51), caption_size, fill="#435a70", font=dimensions, anchor="rs")
     pen.rectangle((left, top, right, bottom), fill="white", outline="#385673", width=4)
     for i in range(10 if relative else 1, math.ceil(width), 10 if relative else 1):
         pen.line((left+i*scale, top+3, left+i*scale, bottom-3), "#e3eaf0")
     for i in range(10 if relative else 1, math.ceil(depth), 10 if relative else 1):
         pen.line((left+3, top+i*scale, right-3, top+i*scale), "#e3eaf0")
+    def label_at(x, y, text, color):
+        face = _font(19)
+        label = _fit(text, face, 360)
+        margin = 16 + face.getlength(label) / 2
+        center = min(max(x, margin), 960 - margin)
+        pen.text((center, y), label, anchor="mm", font=face, fill=color,
+                 stroke_width=2, stroke_fill="white")
+
     for zone in config["zones"]:
         x, y = left+zone["x"]*scale, top+zone["y"]*scale
         radius = min(zone["radius"]*scale, 1200)
         pen.ellipse((x-radius, y-radius, x+radius, y+radius), outline="#75a0b2", width=2)
-        pen.text((min(max(x, 95), 865), y-14), zone["name"], anchor="ms", font=font(17), fill="#456275")
+        label_at(x, y - 25, zone["name"], "#344f65")
     for item in results or []:
         x, y = left+item["x"]*scale, top+item["y"]*scale
         color = "#0068c4" if item["type"]=="Person" else "#008473"
         pen.ellipse((x-11, y-11, x+11, y+11), fill=color, outline="white", width=2)
         label = item["type"] if german else ENGLISH_LABELS.get(item["type"], item["type"])
-        pen.text((max(75,min(885,x)), y+15), label, anchor="mt", fill=color, font=font(17))
+        label_at(x, y + 26, label, color)
     caption = "Noch keine aktuelle Prüfung" if german else "No recent scan"
     if results is not None:
         count = sum(item["type"] == "Person" for item in results)
         people, others = ("Personen", "Weitere Treffer") if german else ("People", "Other detections")
         caption = f"{people}: {count}     {others}: {len(results) - count}"
-    pen.text((36, 622), caption, fill="#193853", font=font(22))
+    pen.text((36, 622), caption, fill="#193853", font=_font(22))
     data = BytesIO()
     image.save(data, format="PNG")
     return data.getvalue()
