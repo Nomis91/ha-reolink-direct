@@ -22,6 +22,36 @@ class FloorTest(unittest.TestCase):
         self.assertEqual(items[1]["zones"], [])
         self.assertEqual(items[1]["x"], 0)
 
+    def test_dashboard_positions_preserve_every_hit_and_class(self):
+        from floor import locations
+        from recognition import object_positions, summarize
+
+        hits = [(0, .9, .5, .625), (0, .8, .10, .2), (4, .75, .5, .625)]
+        points = list(locations(self.room, hits))
+        positions = object_positions(hits, points)
+        self.assertEqual(len(project(self.room, hits, points=points)), 1)
+        self.assertEqual(len(positions), 3)
+        self.assertEqual([o["type"] for o in positions], ["person", "person", "airplane"])
+        self.assertEqual(positions[0]["floor"], {"x": 2, "y": 2, "zones": ["Tisch"]})
+        self.assertIsNone(positions[1]["floor"])
+        self.assertEqual(positions[1]["image_x_pct"], 10)
+        self.assertEqual(positions[2]["floor"], positions[0]["floor"])
+        self.assertEqual(len(positions), sum(summarize(hits).values()))
+
+    def test_positions_without_room_and_relative_coordinates(self):
+        from floor import locations
+        from recognition import object_positions
+
+        self.assertEqual(object_positions([]), [])
+        hits = [(kind, .824, .5, .625) for kind in range(80)]
+        positions = object_positions(hits)
+        self.assertEqual(len(positions), 80)
+        self.assertTrue(all(o["floor"] is None for o in positions))
+        self.assertEqual(positions[0]["image_y_pct"], 62.5)
+        config = dict(self.room, width=100, depth=100, relative=True, zones=[])
+        point = object_positions(hits, locations(config, hits))[0]["floor"]
+        self.assertEqual(point, {"x": 50, "y": 66.67, "zones": []})
+
     def test_outside_floor(self):
         self.assertEqual(project(self.room, [(0, .87, .1, .2), (0,.8,.97,.4)]), [])
 

@@ -18,7 +18,7 @@ from . import camera_controls, settings
 from .calibration import suggest
 from .optics import PROFILES, camera_info, profiles, profile, correct, fit_rectangle
 from .recognition import OBJECTS, native_status
-from .floor import CLASSES, transform, project, draw_plan
+from .floor import CLASSES, transform, locations, project, draw_plan
 
 METRES = vol.All(vol.Coerce(float), vol.Range(min=0.25, max=100))
 COORD = vol.All(vol.Coerce(float), vol.Range(min=0, max=100))
@@ -95,11 +95,15 @@ class Room:
             if self.config is None:
                 return
             def render():
-                results = project(self.config, detections) if detections is not None else None
-                return results, draw_plan(self.config, results, self.hass.config.language)
-            self.results, self.png = await self.hass.async_add_executor_job(render)
+                results = points = None
+                if detections is not None:
+                    points = list(locations(self.config, detections))
+                    results = project(self.config, detections, points=points)
+                return results, draw_plan(self.config, results, self.hass.config.language), points
+            self.results, self.png, points = await self.hass.async_add_executor_job(render)
             self.updated = dt_util.utcnow()
             async_dispatcher_send(self.hass, self.signal)
+            return points
 
     async def save(self, config):
         async with self.lock:

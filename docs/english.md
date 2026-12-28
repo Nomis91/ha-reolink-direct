@@ -73,3 +73,7 @@ Expand **Camera → Camera preview** to load a snapshot and mark people in cyan 
 - **Updating:** Back up first. Install the release in HACS, restart Home Assistant and reload the panel. Check **General → System information**. Remove entries before uninstalling. Device settings persist on the camera.
 
 When reporting an issue, include the model, firmware, Home Assistant and integration versions, and steps to reproduce. Remove passwords, UIDs, private addresses, webhook URLs, images and audio from reports.
+
+## Object positions
+
+Each camera channel provides an **Object positions** sensor. Its state counts all local detections. Read its `positions` attribute in any dashboard. Each hit has a stable class key (`type`), a `confidence` between 0 and 1 and bottom-centre coordinates `image_x_pct` and `image_y_pct` measured from the top left. Inside a calibrated area, `floor` adds `x`, `y` and `zones` in the sensor’s `coordinate_unit` (m or %). Otherwise `floor` is null. The floor plan display filter does not restrict this list. Results expire with the local scan. The list is excluded from recorder history. See the [Markdown card example](raum.md#objektpositionen-in-anderen-dashboards).

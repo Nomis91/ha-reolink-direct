@@ -37,8 +37,8 @@ def transform(points, width, depth):
         raise ValueError("Bodenfläche nicht eindeutig.") from exc
 
 
-def project(config, detections):
-    """Do not extrapolate beyond the measured floor."""
+def locations(config, detections):
+    """Yield one floor point or None per hit, including classes hidden on the plan."""
     width, depth = config["width"], config["depth"]
     options = config.get("optics")
     points = config["points"]
@@ -46,23 +46,33 @@ def project(config, detections):
         from .optics import correct
         points = [correct(p, options) for p in points]
     matrix = transform(points, width, depth)
-    results = []
-    for kind, score, x, y in detections:
-        if kind not in config["classes"]:
-            continue
+    for _, _, x, y in detections:
         if options and options.get("radial"):
             x, y = correct((x, y), options)
         a, b, scale = matrix @ [x, y, 1]
         if abs(scale) < 1e-8:
+            yield None
             continue
         a, b = float(a / scale), float(b / scale)
         if not (-1e-6 <= a <= width+1e-6 and -1e-6 <= b <= depth+1e-6):
+            yield None
             continue
         a, b = round(a, 2), round(b, 2)
         zones = [z["name"] for z in config["zones"]
                  if math.hypot(a-z["x"], b-z["y"]) <= z["radius"]]
-        results.append({"type": CLASSES[kind], "x": a, "y": b, "confidence": round(float(score), 3), "zones": zones})
-    return results
+        yield {"x": a, "y": b, "zones": zones}
+
+
+def project(config, detections, *, points=None):
+    """Apply the display filter only to the dashboard image and its existing attributes."""
+    if points is None:
+        detections = list(detections)
+        points = locations(config, detections)
+    return [
+        {"type": CLASSES[kind], **point, "confidence": round(float(score), 3)}
+        for (kind, score, *_), point in zip(detections, points, strict=True)
+        if point is not None and kind in config["classes"]
+    ]
 
 
 # A single cached PNG is shared by all viewers. Event payloads retain their original labels.

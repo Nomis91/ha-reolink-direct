@@ -154,6 +154,9 @@
       }
     },
     "sensor": {
+      "object_positions": {
+        "name": "Object positions"
+      },
       "people_count": {
         "name": "People in image"
       },

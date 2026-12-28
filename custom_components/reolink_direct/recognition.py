@@ -87,9 +87,29 @@ OBJECTS = (
 )
 
 
+def object_key(kind):
+    return OBJECTS[kind][1].lower().replace(" ", "_")
+
+
+def object_positions(hits, points=None):
+    """Keep duplicate classes and image coordinates even without a calibrated floor."""
+    if points is None:
+        points = [None] * len(hits)
+    return [
+        {
+            "type": object_key(kind),
+            "confidence": round(float(score), 3),
+            "image_x_pct": round(max(0, min(1, x)) * 100, 2),
+            "image_y_pct": round(max(0, min(1, y)) * 100, 2),
+            "floor": point,
+        }
+        for (kind, score, x, y), point in zip(hits, points, strict=True)
+    ]
+
+
 def summarize(hits):
     """Stable keys for automations, independent of the UI language."""
-    return dict(Counter(OBJECTS[kind][1].lower().replace(" ", "_") for kind, *_ in hits))
+    return dict(Counter(object_key(kind) for kind, *_ in hits))
 
 
 class Performance:

@@ -9,7 +9,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 
 from . import DOMAIN
-from .recognition import OBJECTS, Performance, summarize
+from .recognition import OBJECTS, Performance, object_positions, summarize
 from .vision import detect, load_model
 
 _LOGGER = logging.getLogger(__name__)
@@ -30,6 +30,8 @@ class Scanner:
         self.alarm_index = None
         self.performance = Performance()
         self.objects = {}
+        self.positions = []
+        self.position_config = None
 
     @callback
     def configure(self, seconds):
@@ -133,11 +135,13 @@ class Scanner:
             self.objects = summarize(hits)
             count = self.objects.get("person", 0)
             config = self.room.config if self.room else None
-            if config and not self.closed:
-                selected = set(config["classes"]) | {0}
-                await self.room.publish([hit for hit in hits if hit[0] in selected])
+            points = await self.room.publish(hits) if config and not self.closed else None
+            self.positions = object_positions(hits, points)
+            self.position_config = config
         except Exception as exc:
             self.objects = {}
+            self.positions = []
+            self.position_config = None
             if self.room and self.room.config:
                 await self.room.publish()
             async_dispatcher_send(self.hass, self.signal, None)

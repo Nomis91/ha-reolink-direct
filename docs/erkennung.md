@@ -66,6 +66,7 @@ Bei einer manuellen oder zeitgesteuerten Personenprüfung bleibt der Sensorwert 
 | Hat die Kamera eine Person gemeldet? | **Person** | Ereignis der Kamera |
 | Ist auf dem zuletzt geprüften Bild eine Person zu sehen? | **Person im Bild** | Lokale Bildprüfung |
 | Wie viele Menschen sind sichtbar? | **Personen im Bild** | Lokale Zählung auf einem Einzelbild |
+| Wo liegen alle erkannten Objekte? | **Objektpositionen** · Attribut `positions` | [Koordinaten für andere Dashboards](raum.md#objektpositionen-in-anderen-dashboards) |
 | Wo befinden sich die Treffer? | **Grundriss** mit den Attributen `positions` und `zones` | [Eingemessene Bodenfläche](raum.md) |
 
 ## Personenzählung ausprobieren

@@ -90,6 +90,9 @@
       }
     },
     "sensor": {
+      "object_positions": {
+        "default": "mdi:map-marker-multiple"
+      },
       "people_count": {
         "default": "mdi:account-multiple"
       },

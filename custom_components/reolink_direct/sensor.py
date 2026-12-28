@@ -1,4 +1,6 @@
-"""Battery reporting."""
+"""Camera battery, audio and local vision sensors."""
+from homeassistant.core import callback
+from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import PERCENTAGE
 from . import CameraEntity
@@ -11,6 +13,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
         PeopleCount(coordinator, channel, "people_count", None)
+        for channel in coordinator.scanners
+    )
+    async_add_entities(
+        ObjectPositions(coordinator, channel, "object_positions", None)
         for channel in coordinator.scanners
     )
     async_add_entities(
@@ -47,3 +53,45 @@ class PeopleCount(VisionResult, SensorEntity):
     @property
     def native_value(self):
         return self.count
+
+
+class ObjectPositions(VisionResult, SensorEntity):
+    """All local detections from the latest completed scan, grouped by camera."""
+
+    _unrecorded_attributes = frozenset({"positions"})
+
+    @property
+    def scanner(self):
+        return self.coordinator.scanners[self.channel]
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.async_on_remove(async_dispatcher_connect(
+            self.hass, self.scanner.room.signal, self._room_changed
+        ))
+
+    @callback
+    def _room_changed(self):
+        if self.count is not None and self.scanner.position_config is not self.scanner.room.config:
+            self.async_write_ha_state()
+
+    @property
+    def native_value(self):
+        return len(self.scanner.positions) if self.count is not None else None
+
+    @property
+    def extra_state_attributes(self):
+        attributes = dict(super().extra_state_attributes or {})
+        if self.count is None:
+            return attributes
+        scanner = self.scanner
+        config = scanner.room.config
+        positions = scanner.positions
+        if config is not scanner.position_config:
+            # Drop coordinates based on a superseded calibration immediately.
+            positions = [{**item, "floor": None} for item in positions]
+        attributes["positions"] = positions
+        if config:
+            attributes["room"] = config["name"]
+            attributes["coordinate_unit"] = "%" if config.get("relative") else "m"
+        return attributes

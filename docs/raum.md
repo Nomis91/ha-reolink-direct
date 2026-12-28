@@ -58,3 +58,30 @@ Die Projektion schätzt die Bodenposition über die untere Mitte des Erkennungsr
 ## Kontrolle im Raum
 
 Stelle dich nacheinander in die Mitte und nahe an die Kanten eines Bereichs. Drücke jeweils **Jetzt prüfen** und vergleiche die Position mit der erwarteten Zone. Weichen Punkte an allen vier Rändern ab, kontrolliere zuerst das gewählte Objektivprofil und den Bildausschnitt. Speichere erst nach dieser Prüfung eine neue Einmessung.
+
+## Objektpositionen in anderen Dashboards
+
+Jeder Kamerakanal hat den Sensor **Objektpositionen**. Sein Zustand zählt alle Treffer der letzten lokalen Bildprüfung. Das Attribut `positions` liefert eine Liste, auch wenn mehrere Objekte denselben Typ haben. Eine leere Liste bedeutet null Treffer. Bei Fehlern oder abgelaufenen Ergebnissen wird der Sensor nicht verfügbar. Die Positionen sind aktuelle Daten und werden vom Recorder ausgenommen.
+
+- `type` ist der sprachunabhängige Schlüssel wie `person`, `chair` oder `cat`. Die Reihenfolge gilt nur für das aktuelle Bild.
+- `image_x_pct` und `image_y_pct` markieren die Mitte der Unterkante des erkannten Objekts im Kamerabild, von links oben in Prozent. `confidence` liegt zwischen 0 und 1.
+- `floor.x` und `floor.y` beziehen sich auf die linke obere Ecke des Grundrisses. Das Sensorattribut `coordinate_unit` liefert `m` oder `%`. `floor.zones` enthält die Bereichsnamen. Ohne Einmessung oder außerhalb der Bodenfläche ist `floor` leer (`null`). Die Auswahl im Grundriss schränkt die Liste nicht ein.
+
+Für eine Markdown-Karte im Dashboard die Entitäts-ID der eigenen Kamera einsetzen:
+
+```yaml
+type: markdown
+title: Objektpositionen
+content: |
+  {% set camera = 'sensor.eg_kuche_reolink_argus_3_pro_objektpositionen' %}
+  {% if not has_value(camera) %}
+  Keine aktuelle Bildprüfung.
+  {% else %}
+  {% for hit in state_attr(camera, 'positions') or [] %}
+  - **{{ hit.type }}** · Bild {{ hit.image_x_pct }} % / {{ hit.image_y_pct }} %
+    {% if hit.floor %} · Raum {{ hit.floor.x }} / {{ hit.floor.y }} {{ state_attr(camera, 'coordinate_unit') }} {{ hit.floor.zones | join(', ') }}{% endif %}
+  {% else %}
+  Keine Objekte erkannt.
+  {% endfor %}
+  {% endif %}
+```
