@@ -10,12 +10,23 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  const profiles={manual:{title:'manual'},argus4:{title:'4',hfov:115,vfov:82},cx:{title:'CX',hfov:89,vfov:46}};
  p.ha={locale:{language:"de-DE"},callWS:async data=>{
   calls.push(data);
-  if(data.action==="list")return {profiles,classes:{0:"Person"},cameras:[{name:"A",key:"A",camera:{model:"Argus 3 Pro",preset:"manual"},room:null},{name:"B",key:"B",camera:{model:'CX410',preset:'cx'},room:null}]};
+  if(data.action==="list")return {profiles,classes:{0:"Person"},cameras:[{name:"A",key:"A",camera:{model:"Argus 3 Pro",preset:"manual"},room:null},{name:"B",key:"B",guide:"streams",camera:{model:'CX410',preset:'cx'},room:null}]};
   if(data.action==="auto"||data.action==="frame")return {points:structuredClone(points),picture:"test",resolution:[2560,1440],preset:"argus4",profiles};
   if(data.action==="optical")return {width:2.5,depth:2.8,edges:[2.5,2.8,2.5,2.8],points,mismatch:0,tilt_effect:.1,hints:[]};
  }};
  context.clearTimeout=()=>{};
  await p.start();
+ assert.equal(p.cameras[1].guide,"device","Resume older stream steps in Camera");
+ assert.equal(fields.streamsTab,undefined);
+ const loadApi=p.api;
+ p.api=async()=>{throw Error("Frame timed out");};
+ await fields.load.onclick();
+ assert.equal(fields.photoStatus.textContent,"Frame timed out");
+ p.api=loadApi;
+ await fields.load.onclick();
+ assert.equal(fields.photoStatus.textContent,p.t("imageLoaded"));
+ assert.ok(p.photo);
+ p.choose();
  // Context help must work without contacting Home Assistant or selecting a different camera.
  const helpCalls=calls.length;
  const previousCamera=p.camera;
@@ -227,7 +238,7 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  const views=[];
  p.settings={show:view=>views.push(view),key:p.camera.key,dirty:true,load:()=>views.push("reload")};
  const focused=[];
- for(const id of ["deviceTab","detectionTab","streamsTab","audioTab","roomTab"]){
+ for(const id of ["deviceTab","detectionTab","audioTab","roomTab"]){
    fields[id].focus=()=>focused.push(id);
  }
  fields.deviceTab.onclick();
@@ -237,8 +248,8 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  assert.equal(fields.detectionTab.tabIndex,0);
  assert.equal(fields.configHost["aria-labelledby"],"detectionTab");
  fields.detectionTab.onkeydown({key:"ArrowRight",preventDefault(){}});
- assert.deepEqual(focused,["detectionTab","streamsTab"]);
- fields.audioTab.onclick();
+ assert.deepEqual(focused,["detectionTab","audioTab"]);
+ assert.equal(p.currentView,"audio");
  assert.equal(fields.calibration.hidden,true);
  assert.equal(fields.configHost.hidden,false);
  fields.audioTab.onkeydown({key:"End",preventDefault(){}});
@@ -254,7 +265,7 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  fields.camera.value="B";
  fields.camera.onchange();
  assert.equal(p.camera.key,"B");
- assert.deepEqual(views,["device","detection","streams","audio","reload"]);
+ assert.deepEqual(views,["device","detection","audio","reload"]);
  // The guide stores progress only. It must not issue camera commands.
  p.settings.dirty=false;
  p.settings.data={battery:true,controls:[{key:"pir"}],rtsp:false};
@@ -266,12 +277,21 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
    progress.push([msg.key,msg.step]);
    return msg.step;
  };
+ assert.equal(p.guiding,true);
+ assert.equal(p.currentView,"room","Changing cameras preserves the selected tab");
+ fields.guideToggle.onclick();
+ assert.equal(fields.guide.hidden,true);
  fields.guideToggle.onclick();
  assert.equal(fields.guide.hidden,false);
  assert.equal(p.currentView,"device");
  assert.equal(fields.guideHint.textContent,p.t("guideBattery"));
  await fields.guideNext.onclick();
  assert.deepEqual(progress,[["B","detection"]]);
+ assert.match(fields.guideTitle.textContent,/2 \/ 4/);
+ await fields.guideNext.onclick();
+ assert.equal(p.currentView,"audio");
+ await fields.guideBack.onclick();
+ assert.equal(p.currentView,"detection");
  fields.guideToggle.onclick();
  assert.equal(fields.guide.hidden,true);
  fields.guideToggle.onclick();
@@ -309,7 +329,10 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  p.ha.user={id:"first"};
  p.readLayout();
  p.settings.dirty=true;
- fields.streamsTab.onclick();
+ prefs.set(p.layoutKey,JSON.stringify({startTopic:"streams"}));
+ p.readLayout();
+ assert.equal(p.startTopic,"device");
+ fields.detectionTab.onclick();
  const original=views.length;
  fields.generalTab.onclick();
  assert.equal(fields.general.hidden,false);
@@ -323,7 +346,7 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  assert.equal(fields.general.hidden,true);
  assert.equal(fields.topicChoice.hidden,false);
  assert.equal(fields.cameraChoice.hidden,true);
- assert.equal(fields.topic.value,"streams");
+ assert.equal(fields.topic.value,"detection");
  assert.equal(p.settings.dirty,true);
  assert.equal(views.length,original);
  assert.equal(p.cameraButtons[0]["aria-selected"],"true");
@@ -335,7 +358,7 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  p.cameraButtons[1].focus=()=>focused.push("cameraB");
  p.cameraButtons[0].onkeydown({key:"ArrowRight",preventDefault(){}});
  assert.equal(p.camera.key,"B");
- assert.equal(p.currentView,"streams");
+ assert.equal(p.currentView,"detection");
  assert.equal(fields.configHost["aria-labelledby"],p.cameraButtons[1].id);
  assert.equal(focused.at(-1),"cameraB");
  fields.topic.value="room";

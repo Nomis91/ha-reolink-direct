@@ -9,7 +9,7 @@ const labels = {
     mainStream:"Hauptstream",
     subStream:"Nebenstream",
     camera:"Kamera", audio:"Audio", empty:"Die Kamera meldet keine einstellbaren Werte.",
-    hardware:"Bewegung und Licht", detection:"Personen und KI", streams:"Videostreams",
+    hardware:"Bewegung und Licht", detection:"Personen und KI",
     loading:"Einstellungen werden geladen …", loadFailed:"Einstellungen konnten nicht geladen werden.",
     retry:"Erneut laden", apply:"Übernehmen", applied:"Änderung übernommen.", failed:"Änderung fehlgeschlagen. Kamera und Eingabe prüfen.",
     available:"Nur unterstützte Einstellungen sind sichtbar. Änderungen werden einzeln übernommen.",
@@ -35,7 +35,7 @@ const labels = {
     mainStream:"Main stream",
     subStream:"Substream",
     camera:"Camera", audio:"Audio", empty:"The camera reported no adjustable controls.",
-    hardware:"Motion and lighting", detection:"People and AI", streams:"Video streams",
+    hardware:"Motion and lighting", detection:"People and AI",
     loading:"Loading settings …", loadFailed:"Could not load settings.",
     retry:"Reload", apply:"Apply", applied:"Change applied.", failed:"Change failed. Check the camera and your input.",
     available:"Only supported controls are shown. Apply each change separately.",
@@ -74,8 +74,8 @@ const topics = {
 function cameraGroup(key){
   if(key.startsWith("ai_"))return ["detection","aiSensitivity"];
   if(key.startsWith("delay_"))return ["detection","delay"];
-  if(key.startsWith("main_"))return ["streams","mainStream"];
-  if(key.startsWith("sub_"))return ["streams","subStream"];
+  if(key.startsWith("main_"))return ["device","mainStream"];
+  if(key.startsWith("sub_"))return ["device","subStream"];
   for(const [tab,section,keys] of Object.values(topics)){
     if(keys.split(" ").includes(key))return [tab,section];
   }
@@ -128,7 +128,6 @@ const nativeLabels={
 
   movement:["Passiv-Infrarot (PIR)","Passive infrared (PIR)"],
   hardware:["Geräteeinstellungen","Device settings"],
-  streams:["Videostreams","Video streams"],
   detection:["Erkennung","Detection"],
   aiSensitivity:["KI und Erkennungsarten","AI and detection types"],
   save_action:["Übernehmen","Apply"],

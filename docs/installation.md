@@ -40,12 +40,12 @@ Die Suche sendet eine lokale IPv4-Broadcast-Anfrage an UDP 2015 und wartet drei 
 
 ## 3. Assistent öffnen
 
-1. **Reolink Direct** in der Seitenleiste öffnen und die Kamera auswählen. Der Assistent führt durch Kamera, Erkennung, Streams, Audio und Raum. Die Hinweise berücksichtigen verfügbare Funktionen. Mit **Weiter** kannst du Vorgaben beibehalten. Speichere Änderungen im jeweiligen Tab.
+1. **Reolink Direct** in der Seitenleiste öffnen und die Kamera auswählen. Der Assistent führt durch Kamera, Erkennung, Audio und Räume. Die Einstellungen für Hauptstream und Nebenstream findest du im Schritt **Kamera**. Die Hinweise berücksichtigen verfügbare Funktionen. Mit **Weiter** kannst du Vorgaben beibehalten. Speichere Änderungen im jeweiligen Tab.
 2. **Später** blendet die Hilfe aus. Beim erneuten Öffnen startet sie beim zuletzt mit Weiter oder Zurück erreichten Schritt. Der Fortschritt wird pro Kanal in Home Assistant gespeichert. Ungespeicherte Eingaben gehen beim Neuladen verloren. **Abschließen** beendet die Führung für diese Kamera. **Assistent starten** öffnet sie erneut, ohne Einstellungen zurückzusetzen.
 
 ## 4. Verbindung prüfen
 
-- **Bild:** Unter **Räume einmessen** einmal **Kamerabild laden** wählen. Prüfe, ob das Bild zur ausgewählten Kamera gehört. Du musst dafür keine Einmessung speichern.
+- **Bild:** Unter **Räume einmessen** in der Kachel **Kamerabild und Bodenfläche** einmal **Kamerabild laden** wählen. Prüfe, ob das Bild zur ausgewählten Kamera gehört. Du musst dafür keine Einmessung speichern.
 - **Ereignis:** Öffne die Geräteseite und bewege dich vor der Kamera. Beobachte, ob der passende Sensor reagiert und wieder auf Aus wechselt.
 - **Zweite Kamera:** Wiederhole die Anmeldung. Prüfe die Zuordnung vor dem ersten Speichern, besonders bei gleichartigen Modellen.
 

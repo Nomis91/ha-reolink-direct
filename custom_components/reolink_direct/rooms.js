@@ -1,5 +1,7 @@
 // Values sent by the camera service stay stable across language changes.
-const VIEWS = ["device","detection","streams","audio","room"];
+const VIEWS = ["device","detection","audio","room"];
+// Older profiles and per-camera setup guides stored a separate stream step.
+const savedView = view => view==="streams" ? "device" : view;
 const HELP_URL="https://github.com/Nomis91/ha-reolink-direct/blob/main/docs/";
 // GitHub creates native section targets from the localized Markdown heading.
 function helpAnchor(heading){
@@ -53,9 +55,8 @@ const HELP={
   guideNext: ["Nächster Schritt", "Next step", "Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.", "Records your setup step. Apply changed controls separately."],
   overviewTitle: ["Kameraübersicht", "Camera overview", "Mit dem Stern setzt du Favoriten nach vorn. Öffnen wechselt zur Kamera.", "Star favorites to keep them first. Open switches to that camera."],
   systemInfo: ["Systeminformationen", "System information", "Vergleiche vor einem Fehlerbericht die installierte Version mit der Veröffentlichung.", "Compare the installed version with the release before filing a report."],
-  deviceTab: ["Kamera", "Camera", "Hier findest du die von der Firmware angebotenen Gerätefunktionen.", "This tab lists the device controls reported by the firmware."],
+  deviceTab: ["Kamera", "Camera", "Hier findest du die Gerätefunktionen und die Einstellungen für Haupt- und Nebenstream, sofern die Kamera sie unterstützt.", "This tab includes device controls and main stream and substream settings supported by the camera."],
   detectionTab: ["Erkennung", "Detection", "Unterscheide Kameraereignisse von der lokalen Einzelbildprüfung.", "Camera events and local snapshot checks have different timing."],
-  streamsTab: ["Streams", "Streams", "Der Hauptstream liefert Details, der Nebenstream spart Bandbreite.", "Use the main stream for detail and the substream to conserve bandwidth."],
   audioTab: ["Audio", "Audio", "Die Analyse benötigt eine Tonquelle. Speichern lädt den Geräteeintrag neu.", "Analysis needs an audio source. Saving reloads the device entry."],
   roomTab: ["Räume einmessen", "Room calibration", "Ordne sichtbare Bodenpunkte einem Grundriss zu. Nach jeder Kamerabewegung prüfen.", "Map visible floor points to a plan. Recheck after moving the camera."],
   auto: ["Automatisch einmessen", "Auto calibration", "Prüfe alle vier vorgeschlagenen Bodenecken vor dem Speichern.", "Verify all four proposed floor corners before saving."],
@@ -329,13 +330,12 @@ const PANEL_TEXT = {
   guideDevice: {"de": "Prüfe Modell und Bildmodus. Änderungen an der Kamera gelten auch in der Reolink-App. Du kannst jeden Schritt unverändert übernehmen.", "en": "Check the model and image mode. Camera changes also apply in the Reolink app. You can leave each step unchanged."},
   guideAI: {"de": "Prüfe die Empfindlichkeit für Personen. Erhöhe die Verzögerung, wenn kurze Bewegungen häufig Fehlalarme auslösen.", "en": "Check person sensitivity. Increase the delay if brief movements cause false alarms."},
   guideLocal: {"de": "Prüfe das Intervall für die lokale Personenerkennung. Kürzere Abstände liefern schneller Ergebnisse und erhöhen die Last.", "en": "Check the local person detection interval. Shorter intervals give faster results and increase load."},
-  guideVideo: {"de": "Prüfe Bildrate und Bitrate. Für eine flüssige Vorschau bei schwachem WLAN kannst du die Bitrate des Nebenstreams senken.", "en": "Check frame rate and bit rate. Lower the substream bit rate for a smoother preview on weak Wi-Fi."},
+  guideVideo: {"de": "Bildrate und Bitrate findest du hier unter Hauptstream oder Nebenstream.", "en": "To adjust frame rate or bit rate, expand Main stream or Substream."},
   guideSound: {"de": "Optional: Wähle die Tonquelle und aktiviere nur die gewünschten Erkennungen. Speichere Änderungen unten im Audio-Tab.", "en": "Optional: Choose a sound source and enable the detections you want. Save changes at the bottom of the Audio tab."},
   guideSource: {"de": "Für die optionale Audioanalyse brauchst du eine Tonquelle mit RTSP. Wähle bei Bedarf eine Kamera im gleichen Raum und speichere die Auswahl.", "en": "Optional audio analysis needs an RTSP audio source. If needed, choose a camera in the same room and save your selection."},
   guideMapped: {"de": "Der Raum ist eingemessen. Prüfe die Zonen, falls sich die Kameraposition geändert hat.", "en": "Room calibrated. Check the zones if the camera has moved."},
   guideRoom: {"de": "Optional: Lade ein Bild, prüfe das Objektiv und trage Höhe und Neigung ein. Kontrolliere die vier Bodenpunkte vor dem Speichern. Ohne Grundriss kannst du direkt abschließen.", "en": "Optional: Load a frame, check the lens and enter height and tilt. Check the four floor points before saving. Finish now if you do not need a floor plan."},
   detectionTab: {"de":"Erkennung","en":"Detection"},
-  streamsTab: {"de":"Streams","en":"Streams"},
   topicNav: {"de":"Kameraeinstellungen","en":"Camera settings"},
   zonesTitle: {"de":"Zonen","en":"Zones"},
   title: {"de":"Reolink Direct","en":"Reolink Direct"},
@@ -373,7 +373,7 @@ const PANEL_TEXT = {
   floorTip: {"de":"Vier Punkte auf einer ebenen, rechteckigen Bodenfläche weit auseinander setzen. Bildränder, verdeckte Füße und den Horizont meiden.","en":"Choose four widely spaced points on a flat, rectangular floor surface. Avoid the edges of the image, hidden feet and the horizon."},
   checkTip: {"de":"Eine bekannte Breite und Tiefe eintragen und „Maße vergleichen“ wählen. Gemessene Längen haben beim Speichern Vorrang. Mit einem weiteren bekannten Bodenpunkt gegenprüfen.","en":"Enter a known width and depth and select “Compare dimensions”. Measured lengths take priority when saving. Check a separate point on the floor as well."},
   ptzTip: {"de":"Bei Schwenk, Zoom, Bildzuschnitt oder geänderter Montage die Einmessung wiederholen. Die Kamera auf die gleiche Position zurückstellen und automatische Verfolgung prüfen.","en":"Repeat calibration after panning, zooming, cropping the image or moving the camera. Return to the same position and check automatic tracking."},
-  floor: {"de":"Bodenfläche","en":"Floor area"},
+  floor: {"de":"Kamerabild und Bodenfläche","en":"Camera image and floor area"},
   empty: {"de":"Lade ein Bild der gewählten Kamera, um die Ecken zu setzen.","en":"Load an image from the selected camera to mark the corners."},
   undo: {"de":"Letzten Punkt entfernen","en":"Undo last point"},
   reset: {"de":"Neu markieren","en":"Start over"},
@@ -542,7 +542,7 @@ const ICONS = {
   generalTab:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   deviceTab:"M4 5h10q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Z M16 10l6-4v12l-6-4",
   detectionTab:"M3 8V4h5 M16 4h5v4 M21 16v4h-5 M8 20H3v-4 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M7 17q5-6 10 0",
-  streamsTab:"M2 12h3l3-8 4 16 4-14 3 6h3",
+  waveform:"M2 12h3l3-8 4 16 4-14 3 6h3",
   audioTab:"M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M9 22h6",
   roomNav:"M3 3h18v18H3z M3 12h6m4 0h8M12 3v5m1 4v4",
   previewTitle:"M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
@@ -559,9 +559,9 @@ const ICONS = {
   settings:"M3 6h4m4 0h10 M3 12h10m4 0h4 M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z"
 };
 const GROUP_ICON = {
-  maintain:"systemInfo", movement:"detectionTab", visionInfo:"streamsTab", delay:"autoCheck",
+  maintain:"systemInfo", movement:"detectionTab", visionInfo:"waveform", delay:"autoCheck",
   mainStream:"deviceTab", subStream:"deviceTab", sound:"audioTab", mic:"audioTab", speech:"audioTab",
-  call:"streamsTab", noise:"streamsTab", siren:"alerts", recognition:"detectionTab", optics:"lens",
+  call:"waveform", noise:"waveform", siren:"alerts", recognition:"detectionTab", optics:"lens",
   overviewTitle:"deviceTab", floor:"roomTab", plan:"roomTab", zonesTitle:"roomTab"
 };
 
@@ -653,7 +653,7 @@ class ReolinkRooms extends HTMLElement {
       heading.before(this.icon(heading.dataset.label));
     }
     this.el("general").querySelector("legend").append(this.helpButton("generalTab"));
-    this.el("corners").before(this.helpButton("corners"));
+    this.el("hint").after(this.helpButton("corners"));
     for(const input of root.querySelectorAll("input[id],select[id],textarea[id],button[id]")){
       if(!Object.hasOwn(HELP,input.id) || input.getAttribute("role")==="tab")continue;
       const label=input.closest("label");
@@ -1257,8 +1257,14 @@ class ReolinkRooms extends HTMLElement {
         .cameraFrame small{color:var(--danger)}
         #systemInfo{line-height:1.65;overflow-wrap:anywhere}
         #advice{border-inline-start:3px solid var(--accent);padding:4px 12px;color:var(--ink)}
+        .photoActions{margin-bottom:12px}
+        .cornerHint{flex-wrap:nowrap;gap:4px;margin-block:6px}
+        #hint{margin:0}
+        #photoStatus{flex:1 1 180px}
+        #photoStatus:empty{display:none}
         #photo,#plan{display:block;width:100%;height:auto;border-radius:8px;cursor:crosshair;touch-action:manipulation}
         #empty{padding:42px 12px;background:var(--wash);text-align:center;border-radius:8px}
+        #status:empty{display:none}
         #status{min-height:22px;color:var(--ink);margin:8px 0 0}
         #types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,184px),1fr));gap:4px 12px}
         #zones div{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0;overflow-wrap:anywhere}
@@ -1289,7 +1295,7 @@ class ReolinkRooms extends HTMLElement {
           td:last-child{border-bottom:0}
         }
         @container (max-width:975px){
-          #navigation[data-mode=topics]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+          #navigation[data-mode=topics]{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
           #navigation[data-mode=topics] button{padding-inline:4px;gap:5px;flex-direction:column;font-size:.875rem}
           #tabStrip .contextHelp::after{display:none}
         }
@@ -1300,8 +1306,6 @@ class ReolinkRooms extends HTMLElement {
           #contextRow .helpPair:has(label){grid-column:1/-1;grid-row:2;max-width:none}
           #contextRow .helpPair:has(#guideToggle){grid-column:2;grid-row:1}
           #tabStrip{margin-top:0}
-          #navigation[data-mode=topics]{grid-template-columns:repeat(3,minmax(0,1fr))}
-          #navigation[data-mode=topics] button{min-height:44px;flex-direction:row;border-radius:8px}
           #navigation[data-mode=cameras]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
           #navigation[data-mode=cameras] button{max-width:none;min-height:44px;font-size:.875rem;padding:6px}
           #navigation[data-mode=cameras] button:first-child{grid-column:1/-1}
@@ -1312,6 +1316,8 @@ class ReolinkRooms extends HTMLElement {
           #guideToggle::before{content:attr(data-compact);font-size:.875rem}
           #tabStrip{display:contents}
           #navigation{grid-column:1/-1}
+          #navigation[data-mode=topics]{display:flex}
+          #navigation[data-mode=topics] button{flex:1 1 28%;min-height:44px;flex-direction:row;border-radius:8px}
           #tabStrip .contextHelp{grid-row:1;grid-column:3;padding:0 4px}
           #tabStrip .contextHelp span{display:none}
           #tabStrip .contextHelp::after{display:block;color:var(--accent);font-size:.875rem}
@@ -1329,7 +1335,7 @@ class ReolinkRooms extends HTMLElement {
           #types{grid-template-columns:minmax(0,1fr)}
         }
         @container (max-width:19em){
-          #navigation[data-mode=topics]{grid-template-columns:repeat(2,minmax(0,1fr))}
+          #navigation[data-mode=topics] button{flex-basis:40%}
           #navigation .icon{display:none}
           .overviewStats{grid-template-columns:1fr}
           .overviewStats span{align-items:center;flex-direction:row;gap:12px}
@@ -1340,11 +1346,11 @@ class ReolinkRooms extends HTMLElement {
           #guideToggle{max-width:none;flex:1}
           #contextRow label{flex-wrap:wrap;gap:0}
           #contextRow select{flex-basis:100%}
-          #navigation[data-mode=topics],#navigation[data-mode=cameras]{grid-template-columns:1fr}
+          #navigation[data-mode=topics] button{flex-basis:100%}
+          #navigation[data-mode=cameras]{grid-template-columns:1fr}
         }
         @container (max-width:365px){
           #navigation .icon{display:none}
-          #navigation[data-mode=topics]{gap:3px}
           #guideToggle{padding-inline:4px}
           .overviewStats span{font-size:.8rem;padding-inline:5px}
           #navigation[data-mode=topics] button{font-size:.85rem}
@@ -1373,7 +1379,6 @@ class ReolinkRooms extends HTMLElement {
               <button type="button" role="tab" aria-controls="general" id="generalTab"><span data-label="generalTab"></span></button>
               <button type="button" role="tab" aria-controls="configHost" id="deviceTab"><span data-label="deviceTab"></span></button>
               <button type="button" role="tab" aria-controls="configHost" id="detectionTab"><span data-label="detectionTab"></span></button>
-              <button type="button" role="tab" aria-controls="configHost" id="streamsTab"><span data-label="streamsTab"></span></button>
               <button type="button" role="tab" aria-controls="configHost" id="audioTab"><span data-label="audioTab"></span></button>
               <button type="button" role="tab" aria-controls="calibration" id="roomTab" data-aria-label="roomTab"><span data-label="roomNav"></span></button>
             </nav>
@@ -1384,7 +1389,7 @@ class ReolinkRooms extends HTMLElement {
         <p id="panelState" class="wide" role="status" data-label="loading"></p>
         <div id="guide" class="wide" hidden>
           <h2 id="guideTitle" aria-live="polite"></h2>
-          <progress id="guideProgress" max="5" aria-labelledby="guideTitle"></progress>
+          <progress id="guideProgress" max="${VIEWS.length}" aria-labelledby="guideTitle"></progress>
           <p id="guideHint"></p>
           <div class="row">
             <button type="button" id="guideBack" data-label="backGuide"></button>
@@ -1489,7 +1494,7 @@ class ReolinkRooms extends HTMLElement {
         <div id="configHost" class="wide" role="tabpanel" hidden></div>
         <div id="calibration" hidden role="tabpanel" aria-labelledby="roomTab">
         <section class="wide"><div class="row">
-        <button id="auto" class="primary"><span data-label="auto"></span></button><button id="load"><span data-label="load"></span></button><button id="scan"><span data-label="scan"></span></button></div>
+        <button id="auto" class="primary"><span data-label="auto"></span></button><button id="scan"><span data-label="scan"></span></button></div>
         <p id="status" role="status"><span data-label="loading"></span></p></section>
         <details class="roomCard wide" open><summary><span data-label="optics"></span></summary>
           <div class="row"><label><span data-label="preset"></span><select id="profile"></select></label>
@@ -1523,9 +1528,13 @@ class ReolinkRooms extends HTMLElement {
         </details>
         <div class="roomStack">
           <details class="roomCard" open><summary><span data-label="floor"></span></summary>
+            <div class="row photoActions">
+              <button id="load" type="button" class="primary" aria-controls="photo"><span data-label="load"></span></button>
+              <small id="photoStatus" role="status"></small>
+            </div>
             <div id="empty"><span data-label="empty"></span></div>
             <canvas id="photo" hidden></canvas>
-            <p id="hint"></p>
+            <div class="row cornerHint"><p id="hint"></p></div>
             <div class="row" id="corners" hidden></div>
             <div class="row"><button id="undo"><span data-label="undo"></span></button><button id="reset"><span data-label="reset"></span></button><button id="revert"><span data-label="revert"></span></button></div>
             <p><span data-label="cornersHelp"></span></p>
@@ -1701,7 +1710,7 @@ class ReolinkRooms extends HTMLElement {
       await this.usePhoto(await this.api("frame"));
       this.paint();
       this.status(()=>this.t("imageLoaded"));
-    });
+    },"photoStatus");
     el("photo").onclick = e => {
       if (this.busy) return;
       this.pendingFit=true;
@@ -1766,7 +1775,7 @@ class ReolinkRooms extends HTMLElement {
     await this.action(async ()=>{
       const data = await this.api("list");
       this.version=data.version;
-      this.defaultOrder=data.cameras;
+      this.defaultOrder=data.cameras.map(cam=>({...cam,guide:savedView(cam.guide)}));
       this.classes = data.classes;
       this.objectNames=data.objects;
       this.catalog = data.profiles;
@@ -1775,7 +1784,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01722");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01723");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1850,7 +1859,7 @@ class ReolinkRooms extends HTMLElement {
       root.querySelectorAll("[data-"+attr+"]").forEach(node=>node.setAttribute(attr,this.t(node.getAttribute("data-"+attr))));
     }
     if(!this.camera){
-      if(this.renderStatus)this.status(this.renderStatus);
+      this.renderStatus?.();
       return;
     }
     for(const opt of this.el("profile").options) opt.text=this.lensTitle(this.profiles[opt.value].title);
@@ -1860,26 +1869,29 @@ class ReolinkRooms extends HTMLElement {
     this.describeLens();
     this.paint();
     if(measurement) this.showMeasurement(...measurement);
-    if(this.renderStatus) this.status(this.renderStatus);
+    this.renderStatus?.();
   }
 
   api(action, extra={}) {
     return this.ha.callWS({type:"reolink_direct/room", action, ...(this.camera?{key:this.camera.key}:{}), ...extra});
   }
 
-  async action(fn) {
+  async action(fn, feedback="status") {
     if(this.busy) return;
+    this.actionFeedback=feedback;
     this.busy=true;
     const fields = this.shadowRoot.querySelectorAll("button:enabled,input:enabled,select:enabled");
     fields.forEach(f=>f.disabled=true);
     this.status(()=>this.t("wait"));
     try {await fn();} catch(err){this.status(()=>err.message || this.t("unreachable"));}
-    finally {this.busy=false;fields.forEach(f=>f.disabled=false);this.paint();}
+    finally {this.actionFeedback=null;this.busy=false;fields.forEach(f=>f.disabled=false);this.paint();}
   }
 
-  status(render){
-    this.renderStatus=render;
-    const target=this.el(this.camera?"status":"panelState");
+  status(render, feedback=this.actionFeedback || "status"){
+    this.renderStatus=()=>this.status(render,feedback);
+    const target=this.el(this.camera?feedback:"panelState");
+    if(this.statusNode && this.statusNode!==target)this.statusNode.textContent="";
+    this.statusNode=target;
     target.textContent=this.translate(render());
   }
   dirty(){
@@ -1918,7 +1930,8 @@ class ReolinkRooms extends HTMLElement {
         this.favorites=new Set(saved.favorites.filter(key=>typeof key==="string"));
       }
       if(typeof saved?.startCamera==="string")this.startCamera=saved.startCamera;
-      if(VIEWS.includes(saved?.startTopic))this.startTopic=saved.startTopic;
+      const startTopic=savedView(saved?.startTopic);
+      if(VIEWS.includes(startTopic))this.startTopic=startTopic;
       if(["byName","byModel"].includes(saved?.cameraOrder))this.cameraOrder=saved.cameraOrder;
     }catch(error){
       if(!(error instanceof SyntaxError))this.layoutKey=null;
@@ -2314,13 +2327,13 @@ class ReolinkRooms extends HTMLElement {
     const tips={
       device:data?.battery===true?"guideBattery":"guideDevice",
       detection:has("ai_people") || has("ai_person")?"guideAI":"guideLocal",
-      streams:"guideVideo",
       audio:data?.rtsp?"guideSound":"guideSource",
       room:cam.room?"guideMapped":"guideRoom"
     };
     el("guideTitle").textContent=[cam.camera.model,(i+1)+" / "+VIEWS.length,this.t(this.currentView+"Tab")].filter(Boolean).join(" · ");
     el("guideProgress").value=i+1;
-    el("guideHint").textContent=this.t(tips[this.currentView]);
+    const showVideo=this.currentView==="device" && data?.controls?.some(item=>/^(main|sub)_/.test(item.key));
+    el("guideHint").textContent=this.t(tips[this.currentView])+(showVideo?" "+this.t("guideVideo"):"");
     el("guideBack").disabled=i===0 || this.guideBusy;
     el("guideNext").textContent=this.t(i===VIEWS.length-1?"finishGuide":"nextGuide");
     el("guideNext").disabled=!!this.guideBusy;

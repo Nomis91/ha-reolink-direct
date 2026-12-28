@@ -154,7 +154,7 @@ Open **Reolink Direct** in the sidebar. Check the selected channel. Display opti
 
 ### Camera
 
-This tab lists the device controls reported by the firmware.
+This tab includes device controls and main stream and substream settings supported by the camera.
 
 Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
 
@@ -170,7 +170,7 @@ Open **Reolink Direct** in the sidebar. Check the selected channel. Display opti
 
 ### Streams
 
-Use the main stream for detail and the substream to conserve bandwidth.
+Open **Main stream** or **Substream** in the **Camera** tab. Use the main stream for detail and the substream to conserve bandwidth.
 
 Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
 
@@ -366,7 +366,7 @@ Open **Room calibration**, check the channel and load a frame using the final ca
 
 ### Load frame
 
-Loads a still image. Keep the camera in the same position afterwards.
+Select **Load camera image** above the image in **Camera image and floor area**. Keep the camera in the same position afterwards.
 
 Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
 
@@ -1042,7 +1042,7 @@ Open **Detection** on the desired channel and locate **Delay · Package**. Note 
 
 More detail in the main stream increases bandwidth use.
 
-Open **Streams** on the desired channel and locate **Main stream bit rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
+Open **Camera → Main stream** on the desired channel and locate **Main stream bit rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
 
 <a name="setting_sub_bit_rate"></a>
 
@@ -1050,7 +1050,7 @@ Open **Streams** on the desired channel and locate **Main stream bit rate**. Not
 
 Lower the bit rate for a smoother preview on weak Wi-Fi.
 
-Open **Streams** on the desired channel and locate **Substream bit rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
+Open **Camera → Substream** on the desired channel and locate **Substream bit rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
 
 <a name="setting_main_frame_rate"></a>
 
@@ -1058,7 +1058,7 @@ Open **Streams** on the desired channel and locate **Substream bit rate**. Note 
 
 Higher frame rates make fast movement smoother.
 
-Open **Streams** on the desired channel and locate **Main stream frame rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
+Open **Camera → Main stream** on the desired channel and locate **Main stream frame rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
 
 <a name="setting_sub_frame_rate"></a>
 
@@ -1066,7 +1066,7 @@ Open **Streams** on the desired channel and locate **Main stream frame rate**. N
 
 Adjust preview frame rate. Test motion in front of the camera.
 
-Open **Streams** on the desired channel and locate **Substream frame rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
+Open **Camera → Substream** on the desired channel and locate **Substream frame rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
 
 ## More actions
 

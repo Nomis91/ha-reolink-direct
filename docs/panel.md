@@ -50,17 +50,16 @@ Die Kameraauswahl steht über den Tabs. Das gewählte Thema bleibt beim Kamerawe
 
 Ändere einen Kamerawert. Im hervorgehobenen Feld erscheint **Übernehmen**. Prüfe dort die Rückmeldung der Kamera. Die Einstellungen der lokalen Audioanalyse speicherst du gemeinsam über **Audio speichern**.
 
-Öffne **Kamera**, **Erkennung** oder **Streams**. Ab vier Einstellungen erscheint das Suchfeld **In diesem Tab suchen**. Gib zum Beispiel `Status` oder `Bildrate` ein. Die Suche prüft die Bezeichnungen der Gruppen und Regler. Bei mehreren Wörtern müssen alle vorkommen. Treffer werden aufgeklappt. Mit **Esc** oder durch Leeren der Suche kehrst du zu den vorher geöffneten Gruppen zurück. Andere Tabs und Kameras beginnen mit einer leeren Suche. Ein Filter ändert keine Werte.
+Öffne **Kamera** oder **Erkennung**. Ab vier Einstellungen erscheint das Suchfeld **In diesem Tab suchen**. Gib zum Beispiel `Status` oder `Bildrate` ein. Die Suche prüft die Bezeichnungen der Gruppen und Regler. Bei mehreren Wörtern müssen alle vorkommen. Treffer werden aufgeklappt. Mit **Esc** oder durch Leeren der Suche kehrst du zu den vorher geöffneten Gruppen zurück. Andere Tabs und Kameras beginnen mit einer leeren Suche. Ein Filter ändert keine Werte.
 
 Nach der Anmeldung als Administrator **Reolink Direct** öffnen und oben die Kamera und gegebenenfalls den Kanal auswählen. Die Auswahl gilt für alle Bereiche.
 
 Klicke auf eine Rubrik, um sie einzeln zu öffnen oder zu schließen. Der Klappzustand bleibt während der Sitzung im Panel erhalten. Mit den Pfeiltasten wechselst du zwischen den Tabs, mit Pos1 und Ende zum ersten oder letzten Tab. Zum Öffnen oder Schließen einer fokussierten Rubrik drückst du Enter oder die Leertaste. Das Zuklappen ändert weder aktive Funktionen noch gespeicherte Werte.
 
-- **Kamera** enthält je nach Modell Bewegungsmelder, Bild, Licht, Objektiv, Aufzeichnung, Benachrichtigungen, PTZ und Wartung.
+- **Kamera** enthält je nach Modell Bewegungsmelder, Bild, Licht, Objektiv, Aufzeichnung, Benachrichtigungen, PTZ und Wartung. In den aufklappbaren Rubriken **Hauptstream** und **Nebenstream** stellst du Bildrate und Bitrate ein. **Übernehmen** kann das laufende Video kurz unterbrechen.
 - **Erkennung** enthält das automatische Prüfintervall und unterstützte KI-Empfindlichkeiten. 0 Sekunden deaktiviert die automatische Bildprüfung.
-- **Streams** zeigt die vom Gerät angebotenen Einstellungen für Haupt- und Nebenstream. Änderungen in diesen drei Tabs jeweils mit **Übernehmen** bestätigen.
 - **Audio** enthält Tonquelle, Pegelanzeige, Geräusch-, Ruf-, Sirenen- und Worterkennung. **Audio speichern** gilt für das ausgewählte Gerät und bei mehreren Kanälen für alle seine Kanäle. Der Eintrag wird bei geänderten Audiooptionen kurz neu geladen. Gespeicherte Audiooptionen älterer Versionen werden übernommen.
-- **Räume** (Thema **Räume einmessen**) enthält Kamerabild, Optik, Maße, Ecken, Objektklassen, Zonen und Grundriss.
+- **Räume** (Thema **Räume einmessen**) enthält Kamerabild, Optik, Maße, Ecken, Objektklassen, Zonen und Grundriss. In der Kachel **Kamerabild und Bodenfläche** steht **Kamerabild laden** direkt über dem Bild.
 
 Unter **Einstellungen → Geräte & Dienste** eine Kamera hinzufügen oder über **Neu konfigurieren** die IP-Adresse, Verbindungsart und Anmeldedaten derselben Kamera ändern. Die bisherige UID wird beim Anmelden geprüft. Bestehende Entitäts-IDs und Automationen bleiben erhalten. Die Konfigurationsentitäten können weiterhin in Automationen genutzt werden.
 
@@ -75,7 +74,7 @@ Das Panel benötigt für Kameraeinstellungen keine Home-Assistant-Entitäten. Es
 | Kamera | PIR, Status-LED, IR, Licht, Tag/Nacht, Umschaltschwelle, Anti-Flimmern, Bildwerte, Autofokus, optischer Zoom und Fokus |
 | Kamera mit PTZ | Automatische Rückkehr, Startposition und Wartezeit, Kalibrierung, automatische Verfolgung und Rückkehr nach Stillstand oder Verschwinden |
 | Erkennung | Bewegungs- und PIR-Empfindlichkeit, native Babyschrei-Empfindlichkeit, KI-Empfindlichkeit und Auslöseverzögerung je unterstützter Klasse |
-| Streams | Die tatsächlich gemeldeten Bitraten und Bildraten für Hauptstream und Nebenstream |
+| Kamera → Hauptstream und Nebenstream | Die vom Gerät angebotenen Bitraten und Bildraten je Stream |
 | Audio | Mikrofon für Aufzeichnungen, Lautstärke und separat die lokale Tonanalyse von Reolink Direct |
 | Aufzeichnung und Ereignisse im Tab Kamera | Ereignisaufzeichnung, Nachlaufzeit, E-Mail, FTP, Push und Sirene bei Ereignissen |
 | Wartung im Tab Kamera | Modell und installierte Firmware, ggf. bekannter Updatehinweis, Neustart und Zeitsynchronisation bei Einzelgeräten |

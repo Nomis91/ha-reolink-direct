@@ -13,7 +13,7 @@ Choose **?** next to a setting to read its explanation locally. Follow the link 
 1. Open HACS, choose **Custom repositories**, paste the repository URL below and choose **Integration**. Download Reolink Direct and restart Home Assistant. For manual installation, copy the complete `custom_components/reolink_direct` directory into `/config/custom_components/` and restart.
 2. Go to **Settings → Devices & services → Add integration → Reolink Direct**. Wake a battery camera in the Reolink app if necessary. Select a discovered device or enter its local IPv4 address and UID. Rows marked ✓ are already configured.
 3. Sign in with a local camera account. Leave transport on Automatic first. You can reuse credentials from an existing entry. The wizard checks the device UID before creating the entry.
-4. Open **Reolink Direct** in the sidebar as an administrator. Select your camera and channel. Follow the five setup steps, saving changes in each tab. **Later** pauses the guide. **Finish** ends it for that channel. **Start wizard** reopens it.
+4. Open **Reolink Direct** in the sidebar as an administrator. Select your camera and channel. Follow the four setup steps, saving changes in each tab. **Later** pauses the guide. **Finish** ends it for that channel. **Start wizard** reopens it.
 5. Check a snapshot. Walk across the camera view and check that motion turns on and returns to off. Live video and direct audio analysis require an accessible RTSP stream.
 
 ```text
@@ -34,13 +34,12 @@ These preferences are saved per Home Assistant profile in the current browser. *
 
 | Tab | How to use it |
 | --- | --- |
-| Camera | Review optics, lights, recording, notifications and maintenance. Apply individual values. Camera changes also affect other clients. |
+| Camera | Review optics, lights, recording, notifications and maintenance. Apply individual values. Camera changes also affect other clients. Expand **Main stream** or **Substream** to adjust supported frame and bit rates. Changes can interrupt video. |
 | Detection | Adjust supported AI controls and the local snapshot interval. Zero disables automatic snapshots. |
-| Streams | Choose supported frame and bit rates for the main and substreams. Changes can interrupt video. |
 | Audio | Choose a source with sound, configure detection and save. This reloads the device and affects its channels. |
-| Rooms (Room calibration) | Load a frame, verify the lens and floor points, save and scan. |
+| Rooms (Room calibration) | Select **Load camera image** in **Camera image and floor area**. Verify the lens and floor points, save and scan. |
 
-In **Camera**, **Detection** and **Streams**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
+In **Camera** and **Detection**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
 
 ## Camera microphone without RTSP
 

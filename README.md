@@ -52,7 +52,7 @@ Tippe auf **?** neben einer Funktion. Der Kurztext öffnet sich lokal. Über **A
 
 - Markiere Kameras in **Allgemein → Kameraübersicht** mit dem Stern. Sie stehen dann in Auswahlfeld und Kamera-Tabs vorn.
 - Suche in der Übersicht nach Name, Modell oder Raum. Filter zeigen Favoriten, offene Einrichtungen und Kameras ohne Einmessung.
-- Suche in längeren Listen unter **Kamera**, **Erkennung** und **Streams** direkt nach einer Einstellung.
+- Suche in längeren Listen unter **Kamera** und **Erkennung** direkt nach einer Einstellung. Unter **Kamera → Hauptstream** und **Kamera → Nebenstream** stellst du Bildrate und Bitrate ein.
 
 ## Projekt
 

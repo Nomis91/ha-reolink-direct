@@ -154,7 +154,7 @@ Vergleiche vor einem Fehlerbericht die installierte Version mit der Veröffentli
 
 ### Kamera
 
-Hier findest du die von der Firmware angebotenen Gerätefunktionen.
+Hier findest du die Gerätefunktionen und die Einstellungen für Haupt- und Nebenstream, sofern die Kamera sie unterstützt.
 
 Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
 
@@ -170,7 +170,7 @@ Unterscheide Kameraereignisse von der lokalen Einzelbildprüfung.
 
 ### Streams
 
-Der Hauptstream liefert Details, der Nebenstream spart Bandbreite.
+Öffne im Tab **Kamera** die Rubrik **Hauptstream** oder **Nebenstream**. Der Hauptstream liefert Details, der Nebenstream spart Bandbreite.
 
 Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
 
@@ -366,7 +366,7 @@ Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwend
 
 ### Kamerabild laden
 
-Lädt ein aktuelles Einzelbild. Halte die Kamera danach in derselben Position.
+Wähle in der Kachel **Kamerabild und Bodenfläche** direkt über dem Bild **Kamerabild laden**. Halte die Kamera danach in derselben Position.
 
 Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
 
@@ -1042,7 +1042,7 @@ So lange muss die Kamera die Klasse Paket erkennen, bevor sie meldet. Kurze Erei
 
 Mehr Daten für Details im Hauptstream erhöhen die Netzlast.
 
-Öffne **Streams** für den gewünschten Kanal und suche nach **Bitrate Hauptstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
+Öffne **Kamera → Hauptstream** für den gewünschten Kanal und suche nach **Bitrate Hauptstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
 
 <a name="setting_sub_bit_rate"></a>
 
@@ -1050,7 +1050,7 @@ Mehr Daten für Details im Hauptstream erhöhen die Netzlast.
 
 Senke die Bitrate für eine flüssigere Vorschau bei schwachem WLAN.
 
-Öffne **Streams** für den gewünschten Kanal und suche nach **Bitrate Nebenstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
+Öffne **Kamera → Nebenstream** für den gewünschten Kanal und suche nach **Bitrate Nebenstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
 
 <a name="setting_main_frame_rate"></a>
 
@@ -1058,7 +1058,7 @@ Senke die Bitrate für eine flüssigere Vorschau bei schwachem WLAN.
 
 Mehr Bilder pro Sekunde zeigen schnelle Bewegungen flüssiger.
 
-Öffne **Streams** für den gewünschten Kanal und suche nach **Bildrate Hauptstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
+Öffne **Kamera → Hauptstream** für den gewünschten Kanal und suche nach **Bildrate Hauptstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
 
 <a name="setting_sub_frame_rate"></a>
 
@@ -1066,7 +1066,7 @@ Mehr Bilder pro Sekunde zeigen schnelle Bewegungen flüssiger.
 
 Regelt die Bildrate der Vorschau. Prüfe sie mit einer Bewegung vor der Kamera.
 
-Öffne **Streams** für den gewünschten Kanal und suche nach **Bildrate Nebenstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
+Öffne **Kamera → Nebenstream** für den gewünschten Kanal und suche nach **Bildrate Nebenstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
 
 ## Weitere Aktionen
 

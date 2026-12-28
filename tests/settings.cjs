@@ -24,7 +24,8 @@ const snapshot={
   controls:[
     {key:"people_interval",type:"number",min:0,max:86400,step:10,value:60},
     {key:"power_led",type:"switch",value:false},
-    {key:"main_frame_rate",type:"select",value:"15",options:["10","15"]}
+    {key:"main_frame_rate",type:"select",value:"15",options:["10","15"]},
+    {key:"sub_bit_rate",type:"select",value:"256",options:["256","512"]}
   ],
   limits,audio,sources:{"camera.other":"Alternative camera"},engines:{},rtsp:false,shared:false
 };
@@ -60,8 +61,11 @@ const host={attachShadow(){return {...field(),host:this};}};
  assert.ok(!code.includes("this.ha.states["));
  assert.ok(!code.includes("config/entity_registry/update"));
  await page.load();
- assert.equal(page.controls.size,1);
+ assert.equal(page.controls.size,3);
  assert.ok(page.controls.has("power_led"));
+ assert.ok(page.controls.has("main_frame_rate"));
+ assert.ok(page.controls.has("sub_bit_rate"));
+ assert.ok(page.cards.has("mainStream") && page.cards.has("subStream"));
  const card=page.cards.values().next().value;
  assert.equal(card.open,true);
  card.open=false;
@@ -80,6 +84,9 @@ const host={attachShadow(){return {...field(),host:this};}};
  assert.equal(page.controls.get("power_led").apply.hidden,false);
  assert.equal(page.dirty,true);
  const savedCount=changes.length;
+ search.value="stream";
+ search.oninput();
+ assert.equal(page.searchRows.filter(entry=>!entry.row.hidden).length,2);
  search.value="SAMPLE2";
  search.oninput();
  assert.equal(page.searchRows.filter(entry=>!entry.row.hidden).length,1);
@@ -101,13 +108,11 @@ const host={attachShadow(){return {...field(),host:this};}};
  page.show("detection");
  assert.equal(page.controls.size,1);
  assert.ok(page.controls.has("people_interval"));
- page.show("streams");
- assert.equal(page.controls.size,1);
- assert.ok(page.controls.has("main_frame_rate"));
  page.show("device");
+ assert.ok(page.controls.has("main_frame_rate"));
  assert.equal(page.cards.values().next().value.open,false);
  assert.equal(changes.length,0);
- for(const [tab,id,value] of [["detection","people_interval","120"],["device","power_led",true],["streams","main_frame_rate","10"]]){
+ for(const [tab,id,value] of [["detection","people_interval","120"],["device","power_led",true],["device","main_frame_rate","10"],["device","sub_bit_rate","512"]]){
    page.show(tab);
    const {input}=page.controls.get(id);
    if(input.type==="checkbox")input.checked=value;else input.value=value;
@@ -127,7 +132,9 @@ const host={attachShadow(){return {...field(),host:this};}};
  assert.equal(changes[0].expected,60);
  assert.equal(changes[1].desired,true);
  assert.equal(changes[2].desired,"10");
- assert.equal(changes.length,3);
+ assert.equal(changes[3].control,"sub_bit_rate");
+ assert.equal(changes[3].desired,"512");
+ assert.equal(changes.length,4);
  assert.ok(changes.every(change=>!("entity_id" in change)));
  snapshot.controls.push(
    {key:"guard_here",type:"button",value:null,confirm:true},
@@ -144,7 +151,9 @@ const host={attachShadow(){return {...field(),host:this};}};
  context.confirm=()=>{consent++;return false;};
  await page.apply("guard_here");
  assert.equal(consent,1);
- assert.equal(changes.length,3);
+ assert.equal(changes[3].control,"sub_bit_rate");
+ assert.equal(changes[3].desired,"512");
+ assert.equal(changes.length,4);
  page.show("detection");
  assert.equal(String(page.controls.get("delay_people").input.value),"0");
  assert.equal(+page.controls.get("baby").input.max,5);

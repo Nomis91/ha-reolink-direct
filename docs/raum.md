@@ -14,7 +14,7 @@ Als Administrator in der Seitenleiste **Reolink Direct → Räume einmessen** ö
 
 ## Objektiv und Montage pro Kamera
 
-In **Räume einmessen** die Kamera auswählen und **Kamerabild laden**. Modell und Hardware kommen vom Gerät. Ein Hinweis auf die Megapixelzahl in der Hardwarekennung hat bei der Argus 3 Pro und der E1 Zoom Vorrang vor der Auflösung des abgerufenen Standbilds. Der Profilvorschlag verwendet lokal hinterlegte Herstellerangaben. Bitte vor der Übernahme die genaue Variante, die Blickrichtung und den Bildausschnitt prüfen. Alle Werte bleiben ein Entwurf, bis die Einmessung gespeichert wird.
+In **Räume einmessen** die Kamera auswählen. In der Kachel **Kamerabild und Bodenfläche** direkt über dem Bild auf **Kamerabild laden** tippen. Danach kannst du die Bodenecken im Bild markieren. Modell und Hardware kommen vom Gerät. Ein Hinweis auf die Megapixelzahl in der Hardwarekennung hat bei der Argus 3 Pro und der E1 Zoom Vorrang vor der Auflösung des abgerufenen Standbilds. Der Profilvorschlag verwendet lokal hinterlegte Herstellerangaben. Bitte vor der Übernahme die genaue Variante, die Blickrichtung und den Bildausschnitt prüfen. Alle Werte bleiben ein Entwurf, bis die Einmessung gespeichert wird.
 
 1. **Höhe der Linse** senkrecht vom Boden bis zur Objektivmitte in Metern messen. Die **Neigung nach unten** bezieht sich auf die waagerechte Blickrichtung (0°), direkt nach unten sind es 90°. Alternativ den Abstand vom Lot unter der Kamera zum Bodenpunkt am mittleren Fadenkreuz messen. **Neigung übernehmen** berechnet den Winkel mit atan2(Höhe, horizontalem Abstand). Das funktioniert nur bei sichtbarem Boden in der Bildmitte.
 2. **Automatisch einmessen** schlägt vier Punkte vor. Mit Höhe, Neigung und beiden Bildwinkeln schneidet die Software die Sehstrahlen mit der Bodenebene und passt ein Rechteck innerhalb der vorgeschlagenen Bodenfläche ein. Die vier neu projizierten Ecken und die geschätzten Seiten in Metern vor dem Speichern kontrollieren. Dasselbe funktioniert über **Maße aus vier Ecken schätzen** mit manuell gesetzten Punkten. Ohne Montageangaben bleiben relative Einmessungen und gemessene Seiten möglich.
@@ -38,7 +38,7 @@ Die [Argus 3 Pro mit 4 MP](https://reolink.com/blog/argus-3-ultra-vs-argus-3-pro
 
 ## Manuell einmessen
 
-1. **Kamerabild laden** öffnet ein Einzelbild. Auf dem Boden ein gut sichtbares Rechteck mit bekannten Maßen auswählen. Dafür eignet sich auch ein Teil des Raumes, zum Beispiel die Fläche zwischen vier Bodenmarkierungen.
+1. In der Kachel **Kamerabild und Bodenfläche** öffnet **Kamerabild laden** ein Einzelbild. Auf dem Boden ein gut sichtbares Rechteck mit bekannten Maßen auswählen. Dafür eignet sich auch ein Teil des Raumes, zum Beispiel die Fläche zwischen vier Bodenmarkierungen.
 2. Vier Ecken im Uhrzeigersinn anklicken. Punkt 1 ist im Grundriss links oben, Punkt 2 rechts oben, Punkt 3 rechts unten und Punkt 4 links unten. Breite ist die Strecke 1–2, Tiefe die Strecke 2–3. Beide in Metern eintragen. Das Bild darf perspektivisch verzerrt sein.
 3. Raumname eintragen und Erkennungsarten auswählen, beispielsweise Person, Stuhl, Tisch, Hund oder Rucksack. Für einen Bereich einen eindeutigen Namen und einen Radius angeben und auf die Mitte im Plan tippen. Bis zu 20 Kreisbereiche dürfen sich überlappen.
 4. **Speichern → Jetzt prüfen**. **Personen jetzt prüfen** und das vorhandene **Intervall der Personenprüfung** aktualisieren den Grundriss ebenfalls. Die bisherige Personenzahl bezieht sich weiterhin auf das ganze Bild.
