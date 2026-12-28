@@ -7,24 +7,43 @@ TRIGGERS = {"MOTION": "motion", "PERSON": "people", "VEHICLE": "vehicle",
             "ANIMAL": "dog_cat", "FACE": "face", "PACKAGE": "package"}
 
 
-async def read_index(host, channel, seconds):
-    """Read event types only. Baichuan event times are camera-local wall times."""
+async def read_index(host, channel, seconds, *, file_only=False):
+    """Use event metadata, falling back to the older recording type flags."""
     from reolink_aio.typings import VOD_trigger
+    from reolink_aio.exceptions import ReolinkError
 
     now = host.time() or datetime.now(host.timezone())
     now = now.replace(tzinfo=None)
-    async with asyncio.timeout(18):
-        _, groups = await host.baichuan.search_vod_type(
-            channel, now - timedelta(seconds=seconds), now, stream="main"
-        )
+    start = now - timedelta(seconds=seconds)
+    source = "events"
+    count = 0
     seen = {}
-    for flag, kind in TRIGGERS.items():
-        for item in groups.get(getattr(VOD_trigger, flag, None), ()):
-            timestamp = item.start_time.replace(tzinfo=None)
-            age = (now - timestamp).total_seconds()
-            if 0 <= age < seconds:
-                seen[kind] = min(age, seen.get(kind, seconds))
-    return seen
+
+    def record(kind, item):
+        age = (now - item.start_time.replace(tzinfo=None)).total_seconds()
+        if 0 <= age < seconds:
+            seen[kind] = min(age, seen.get(kind, seconds))
+
+    async with asyncio.timeout(22):
+        if not file_only:
+            try:
+                _, groups = await host.baichuan.search_vod_type(channel, start, now)
+            except (ReolinkError, NotImplementedError, AttributeError):
+                file_only = True
+            else:
+                for flag, kind in TRIGGERS.items():
+                    for item in groups.get(getattr(VOD_trigger, flag, None), ()):
+                        record(kind, item)
+        if file_only or not seen:
+            source = "files" if file_only else "fallback"
+            items = await host.baichuan.search_vod_files(channel, start, now)
+            count = len(items)
+            for item in items:
+                flags = item.triggers
+                for flag, kind in TRIGGERS.items():
+                    if flags & getattr(VOD_trigger, flag, VOD_trigger.NONE):
+                        record(kind, item)
+    return seen, source, count
 
 
 class AlarmIndex:
@@ -35,6 +54,7 @@ class AlarmIndex:
         self.last = {}
         self.locks = {}
         self.seen = {}
+        self.files_only = set()
         self.diagnostic = {}
 
     async def check(self, channel, *, diagnostic=False):
@@ -49,11 +69,16 @@ class AlarmIndex:
             began = monotonic()
             previous = owner.last_alarm.get(channel)
             try:
-                recent = await read_index(owner.host, channel, 900 if diagnostic else 75)
+                recent, method, count = await read_index(
+                    owner.host, channel, 3600 if diagnostic else 75,
+                    file_only=channel in self.files_only,
+                )
+                if method == "files":
+                    self.files_only.add(channel)
             except Exception as exc:
                 result = {"status": "failed", "error": type(exc).__name__}
             else:
-                result = {"status": "ok", "seconds_ago": recent}
+                result = {"status": "ok", "seconds_ago": recent, "index": method, "count": count}
                 if owner.last_alarm.get(channel) is previous:
                     self.apply(channel, recent, monotonic()-began)
             self.diagnostic[channel] = result

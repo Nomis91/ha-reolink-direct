@@ -4,6 +4,9 @@
 
 ## Ereignisse bei Akkukameras
 
+Bei Firmware ohne detaillierte Ereignissuche liest die Integration die von der Kamera gespeicherten Auslöser pro Datei. Eine Datei mit mehreren Klassen kann zeitlich ungenauer sein. Nur die ersten 30 Sekunden nach Beginn kommen als neuer Impuls in Betracht. Ohne kompatible Metadaten bleibt der Direktkanal maßgeblich.
+
+
 Prüfe unter **Kamera → PIR**, ob der Bewegungssensor aktiv ist. Ein Personenrahmen im Livebild der App kann auch bei ausgeschaltetem PIR erscheinen. Für schlafende Akkukameras ohne lokalen Webhook gibt es zusätzlich einen Abgleich mit den Ereignisklassen des kamerainternen Aufnahmeverzeichnisses. Dafür sind eine mit Ereignisdaten beschriebene Speicherkarte und eine kompatible Firmware nötig. Der Abgleich nutzt bestehende Wachphasen und Bildprüfungen. Ältere Aufnahmen lösen keinen neuen Alarm aus. Das Attribut `event_source` zeigt `recording_index` für die Auswertung der Kameraeinträge oder `baichuan` für Direktmeldungen. Ohne Einträge können kurze Ereignisse zwischen Prüfungen unbemerkt bleiben.
 
 

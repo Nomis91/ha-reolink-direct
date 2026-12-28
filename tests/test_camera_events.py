@@ -79,3 +79,37 @@ class EventsTest(unittest.TestCase):
         self.host.ai_detected.return_value=True
         self.assertTrue(self.value(2,"vehicle"))
         self.host.ai_detected.assert_called_once_with("vehicle",2)
+
+
+class NativeIndexTests(unittest.IsolatedAsyncioTestCase):
+    async def test_old_firmware_uses_native_recording_flags(self):
+        import sys
+        from datetime import datetime, timedelta
+        from enum import IntFlag
+        from unittest.mock import AsyncMock, patch
+
+        class Trigger(IntFlag):
+            NONE = 0
+            MOTION = 1
+            PERSON = 2
+            VEHICLE = 4
+
+        scope = {}
+        exec((ROOT / "events.py").read_text("utf8"), scope)
+        now = datetime(2026, 12, 28, 10, 43)
+        index = SimpleNamespace(
+            search_vod_type=AsyncMock(side_effect=OSError),
+            search_vod_files=AsyncMock(return_value=[
+                SimpleNamespace(start_time=now-timedelta(seconds=4), triggers=Trigger.MOTION|Trigger.PERSON),
+                SimpleNamespace(start_time=now-timedelta(seconds=7200), triggers=Trigger.VEHICLE),
+            ]),
+        )
+        host = SimpleNamespace(time=lambda: now, baichuan=index)
+        with patch.dict(sys.modules, {"reolink_aio.typings":SimpleNamespace(VOD_trigger=Trigger),
+                                      "reolink_aio.exceptions":SimpleNamespace(ReolinkError=OSError)}):
+            recent, method, count = await scope["read_index"](host, 0, 60)
+            self.assertEqual(method, "files")
+            self.assertEqual(count, 2)
+            self.assertEqual(recent, {"motion":4, "people":4})
+            await scope["read_index"](host, 0, 60, file_only=True)
+            index.search_vod_type.assert_awaited_once()
