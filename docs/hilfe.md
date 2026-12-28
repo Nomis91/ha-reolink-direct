@@ -120,7 +120,7 @@ Blende die Anleitung ein oder aus. Du kannst sie pro Kanal erneut starten.
 
 <a name="guideback"></a>
 
-### Schritt wechseln
+### Vorheriger Schritt
 
 Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.
 
@@ -128,7 +128,7 @@ Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.
 
 <a name="guidenext"></a>
 
-### Schritt wechseln
+### Nächster Schritt
 
 Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.
 

@@ -120,7 +120,7 @@ Open **Reolink Direct** in the sidebar. Check the selected channel. Display opti
 
 <a name="guideback"></a>
 
-### Change step
+### Previous step
 
 Records your setup step. Apply changed controls separately.
 
@@ -128,7 +128,7 @@ Open **Reolink Direct** in the sidebar. Check the selected channel. Display opti
 
 <a name="guidenext"></a>
 
-### Change step
+### Next step
 
 Records your setup step. Apply changed controls separately.
 

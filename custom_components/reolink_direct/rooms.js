@@ -1,6 +1,11 @@
 // Values sent by the camera service stay stable across language changes.
 const VIEWS = ["device","detection","streams","audio","room"];
 const HELP_URL="https://github.com/Nomis91/ha-reolink-direct/blob/main/docs/";
+// GitHub creates native section targets from the localized Markdown heading.
+function helpAnchor(heading){
+  return heading.toLowerCase().replace(/[^\p{L}\p{M}\p{N}_ -]/gu,"").replaceAll(" ","-");
+}
+
 const HELP={
   audioChart: ["Audiopegel","Audio level","Der aktuelle Pegel und die Spitzen der letzten Minute helfen beim Einstellen der Rufschwelle. 0 dBFS ist die digitale Obergrenze.","Use the current level and last minute of peaks to adjust call sensitivity. 0 dBFS is digital full scale."],
   previewMarks: ["Markierungen anzeigen", "Show markers", "Blendet nur Rahmen und Beschriftungen ein oder aus. Das aktuelle Bild bleibt erhalten.", "Toggle boxes and labels on the same image. This does not fetch another frame."],
@@ -23,8 +28,8 @@ const HELP={
   resetPrefs: ["Ansicht zurücksetzen", "Reset view", "Entfernt Favoriten und Startvorgaben in diesem Browser. Die Kamera behält ihre Werte.", "Clear local favorites and startup preferences. Camera values are retained."],
   returnPanel: ["Zurück zum Panel", "Back to panel", "Öffnet das zuvor gewählte Thema mit deinen offenen Eingaben.", "Return to the previous topic and its drafts."],
   guideToggle: ["Einrichtungsassistent", "Setup wizard", "Blende die Anleitung ein oder aus. Du kannst sie pro Kanal erneut starten.", "Show or hide the guide. You can restart it per channel."],
-  guideBack: ["Schritt wechseln", "Change step", "Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.", "Records your setup step. Apply changed controls separately."],
-  guideNext: ["Schritt wechseln", "Change step", "Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.", "Records your setup step. Apply changed controls separately."],
+  guideBack: ["Vorheriger Schritt", "Previous step", "Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.", "Records your setup step. Apply changed controls separately."],
+  guideNext: ["Nächster Schritt", "Next step", "Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.", "Records your setup step. Apply changed controls separately."],
   overviewTitle: ["Kameraübersicht", "Camera overview", "Mit dem Stern setzt du Favoriten nach vorn. Öffnen wechselt zur Kamera.", "Star favorites to keep them first. Open switches to that camera."],
   systemInfo: ["Systeminformationen", "System information", "Vergleiche vor einem Fehlerbericht die installierte Version mit der Veröffentlichung.", "Compare the installed version with the release before filing a report."],
   deviceTab: ["Kamera", "Camera", "Hier findest du die von der Firmware angebotenen Gerätefunktionen.", "This tab lists the device controls reported by the firmware."],
@@ -459,7 +464,7 @@ class ReolinkRooms extends HTMLElement {
       this.el("helpDescription").textContent=entry[de?2:3];
       const link=this.el("helpDocs");
       link.textContent=de?"Ausführliche Anleitung öffnen ↗":"Open detailed instructions ↗";
-      link.href=HELP_URL+(de?"hilfe":"help")+".md#"+key.toLowerCase();
+      link.href=HELP_URL+(de?"hilfe":"help")+".md#"+encodeURIComponent(helpAnchor(entry[de?0:1]));
       this.el("helpClose").textContent=de?"Schließen":"Close";
       dialog.showModal();
     };
@@ -1125,7 +1130,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0150");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0151");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);

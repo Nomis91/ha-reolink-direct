@@ -29,11 +29,11 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  mark.onclick(helpEvent);
  assert.equal(fields.helpDialog.open,true);
  assert.match(fields.helpDescription.textContent,/0/);
- assert.match(fields.helpDocs.href,/hilfe[.]md#setting_people_interval$/);
+ assert.equal(decodeURIComponent(fields.helpDocs.href.split("#")[1]),"intervall-der-lokalen-personenprüfung");
 
  p.language="en";
  p.helpButton("setting_privacy","Privacy").onclick(helpEvent);
- assert.match(fields.helpDocs.href,/help[.]md#setting_privacy$/);
+ assert.equal(fields.helpDocs.href.split("#")[1],"privacy-mode");
  assert.equal(fields.helpTitle.textContent,"Privacy");
  assert.equal(p.camera,previousCamera);
  assert.equal(calls.length,helpCalls);
@@ -42,11 +42,29 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  context.document.createElement=makeHelpNode;
  delete fields.helpDialog.showModal;
  const sources=fs.readFileSync("custom_components/reolink_direct/rooms.js","utf8");
+ context.document.createElement=()=>({...field(),dataset:{}});
+ fields.helpDialog.showModal=()=>{};
  const keys=vm.runInNewContext("Object.keys(HELP)",context);
  for(const language of ["help","hilfe"]){
    const guide=fs.readFileSync("docs/"+language+".md","utf8");
-   for(const key of keys)assert.ok(guide.includes('name="'+key.toLowerCase()+'"'),key);
+   const targets=new Set();
+   const titles=new Map([...guide.matchAll(/<a name="([^"]+)"><\/a>\s+### ([^\r\n]+)/gu)].map(m=>[m[1],m[2]]));
+   p.language=language==="hilfe"?"de":"en";
+   for(const key of keys){
+     const title=titles.get(key.toLowerCase());
+     assert.ok(title,key);
+     const expected=title.toLowerCase().replace(/[^\p{L}\p{N}\p{M}_ -]/gu,"").replaceAll(" ","-");
+     assert.ok(!targets.has(expected),title);
+     targets.add(expected);
+     p.helpButton(key,"Custom display title").onclick(helpEvent);
+     const [file,fragment]=fields.helpDocs.href.split("#");
+     assert.ok(file.endsWith("/docs/"+language+".md"),key);
+     assert.equal(decodeURIComponent(fragment),expected,key);
+   }
  }
+ p.language="de";
+ context.document.createElement=makeHelpNode;
+ delete fields.helpDialog.showModal;
  for(const hit of sources.matchAll(/<(?:button|input|select|textarea)\b[^>]*? id="(\w+)"/g)){
    assert.ok(hit[1]==="helpClose" || keys.includes(hit[1]),hit[1]);
  }
