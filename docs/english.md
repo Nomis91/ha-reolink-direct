@@ -22,6 +22,10 @@ https://github.com/Nomis91/ha-reolink-direct
 
 ## Navigate the panel
 
+Open **General → Camera overview**. Tap an image to open its Home Assistant live view. **Open** takes you to the controls. The timestamp shows when the panel received the analyzed frame. Local detection supplies boxes and counts. Camera events can also appear without a position.
+
+The expanded overview reads filtered channels sequentially. Each camera waits at least 30 seconds after each check, or 120 seconds on battery models. Snapshots can wake battery cameras. Collapse or leave the overview to pause refreshes. Battery video requires an active continuous feed under the selected power and battery limits.
+
 The camera selector sits above the tabs. Switching cameras keeps the current topic open. On small screens, **Wizard** opens setup. When you change a camera setting, **Apply** appears in the highlighted row. Local audio analysis has a separate **Save audio settings** button.
 
 Under **General**, choose **Topics** for one camera with multiple topics, or **Cameras** to compare one topic across channels. Choose a startup camera, startup topic and sort order. The default resumes the saved setup step. Mark favorite cameras with the star in **Camera overview** to put them first. Search names, models or saved room names. Filter by favorites, incomplete setup or missing calibration. **Clear filters** shows every loaded channel.

@@ -8,6 +8,10 @@ Tippe oder klicke auf **?** für eine kurze Erklärung. **Schließen** oder **Es
 
 ## Schnell zur richtigen Kamera
 
+Öffne **Allgemein → Kameraübersicht**. Tippe auf das Bild, um die Liveansicht der Kamera in Home Assistant zu öffnen. **Öffnen** führt zu den Einstellungen. Die Uhrzeit zeigt, wann das Panel das ausgewertete Bild empfangen hat. Die Rahmen und Anzahlen stammen aus der lokalen Erkennung. Die Kamera kann zusätzlich Ereignisse ohne genaue Position melden.
+
+Die geöffnete Übersicht fragt die gefilterten Kameras nacheinander ab. Nach jeder Messung wartet sie mindestens 30 Sekunden, bei Akkukameras 120 Sekunden. Bildabrufe können Akkukameras wecken. Zuklappen oder Verlassen der Übersicht pausiert weitere Abrufe. Ein Akku-Livebild erfordert einen aktiven Dauerstream gemäß den gewählten Strom- und Akkugrenzen.
+
 1. **Reolink Direct → Allgemein → Kameraübersicht** öffnen. Bei mehreren Kanälen kannst du einen Teil des Kameranamens, Modells oder gespeicherten Raumnamens eingeben. Groß- und Kleinschreibung spielen keine Rolle.
 2. Wähle bei Bedarf **Favoriten**, **Einrichtung offen** oder **Ohne Einmessung**. Suchtext und Filter wirken zusammen. **Filter löschen** zeigt wieder alle geladenen Kanäle. Die Zahlen oben beziehen sich auf alle geladenen Kanäle.
 3. Über den Stern neben dem Namen heftest du eine Kamera an. Favoriten erscheinen in der Kameraauswahl, in der Übersicht und in den Kamera-Tabs zuerst. Innerhalb der Gruppen gilt die gewählte Sortierung.

@@ -177,6 +177,9 @@ const EVENT_CLASSES={
 
 const NATIVE_AI={"people": ["Person", "Person"], "vehicle": ["Fahrzeug", "Vehicle"], "dog_cat": ["Hund oder Katze", "Dog or cat"], "animal": ["Tier", "Animal"], "face": ["Gesicht", "Face"], "package": ["Paket", "Package"], "non_motor": ["Zweirad", "Two-wheeler"], "cry": ["Babygeschrei", "Baby crying"], "pet": ["Haustier", "Pet"], "person": ["Person", "Person"], "car": ["Fahrzeug", "Vehicle"], "other": ["Sonstige", "Other"]};
 const PANEL_TEXT = {
+  openLive: {de:"Livebild öffnen",en:"Open live view"},
+  liveUnavailable: {de:"Livebild derzeit nicht verfügbar",en:"Live view currently unavailable"},
+  overviewHint: {de:"Bild antippen für das Livebild. Die Vorschau weckt auch Akkukameras.",en:"Tap an image for live video. Previews can wake battery cameras."},
   reportedAI: {"de":"Kamera meldet","en":"Camera reports"},
   pairedAI: {"de":"KI-Klasse aktiv","en":"AI class active"},
   eventExplanation: {"de":"Pink: aktive Kamerameldung. Gestrichelte Rahmen zeigen lokal gefundene Kandidaten derselben Klasse. Die Kamera meldet keine Bildposition. Ereignisse können zeitversetzt sein.","en":"Pink: active camera report. Dashed boxes show local candidates of the same class. The camera reports no coordinates. Events may differ in time."},
@@ -922,7 +925,9 @@ class ReolinkRooms extends HTMLElement {
       if(el("previewAuto").checked)this.fetchPreview();
     };
     el("previewMarks").onchange=()=>this.drawPreview();
+    el("cameraOverview").closest?.("details")?.addEventListener("toggle",()=>this.scheduleOverview());
     this.onPreviewVisibility=()=>{
+      this.scheduleOverview();
       if(document.hidden){
         this.clearPreview();
         this.settings?.stopMicrophone?.();
@@ -933,12 +938,14 @@ class ReolinkRooms extends HTMLElement {
   }
 
   connectedCallback(){
+    if(this.generalOpen && this.overviewRows)this.scheduleOverview();
     if(this.el && this.el('loadPanel')?.open && this.generalOpen)this.loadCommand('load_status');
     this.settings?.resumeLevel?.();
     if(this.onPreviewVisibility)document.addEventListener?.("visibilitychange",this.onPreviewVisibility);
   }
 
   disconnectedCallback(){
+    clearTimeout(this.tileTimer);
     this.loadRequest=null;
     clearTimeout(this.loadTimer);
     this.settings?.stopMicrophone?.();
@@ -1020,7 +1027,6 @@ class ReolinkRooms extends HTMLElement {
     canvas.height=this.frameImage.naturalHeight;
     canvas.hidden=false;
     const ctx=canvas.getContext("2d");
-    const {width:w,height:h}=canvas;
     ctx.drawImage(this.frameImage,0,0);
     const marks=el("previewMarks").checked;
     const {source,native,performance}=this.frameAnalysis || {};
@@ -1029,14 +1035,24 @@ class ReolinkRooms extends HTMLElement {
     el("previewSpeed").hidden=source==="camera" || !performance;
     if(source!=="local")this.nativeEvents(el("previewNative"),native);
     if(source!=="camera" && performance)this.showPerformance(el("previewSpeed"),performance);
+    const legend=el("previewLegend");
+    const summary=this.paintDetections(canvas,hits,native,source,marks,legend);
+    legend.textContent=summary;
+    const status=source==="camera"?"nativeVision":!Array.isArray(hits)?"previewNoAI":hits.length?"previewHits":"previewNone";
+    el("previewCaption").textContent=this.frameTime.toLocaleTimeString(this.language)+" · "+this.t(status);
+    canvas.setAttribute("aria-label",this.camera.name+" · "+(summary||this.t(status)));
+  }
+
+  paintDetections(canvas,hits,native,source,marks,legend){
+    const ctx=canvas.getContext("2d");
+    const {width:w,height:h}=canvas;
     const active=source==="local"?[]:Object.keys(native||{}).filter(key=>native[key]===true);
     const matches=new Set(active.flatMap(key=>EVENT_CLASSES[key]||[]));
     const accent="#ff94dd";
-    const size=Math.max(14,Math.round(w/48));
+    const size=Math.max(14,Math.round(w/(legend?48:32)));
     ctx.font="600 "+size+"px system-ui";
     ctx.textBaseline="top";
-    const legend=el("previewLegend");
-    legend.replaceChildren();
+    legend?.replaceChildren();
     const counts=new Map();
     for(const [kind,score,left,top,right,bottom] of hits || []){
       const label=this.objectNames?.[kind]?.[this.language==="de"?0:1] || this.translate(this.classes[kind]) || String(kind);
@@ -1075,10 +1091,7 @@ class ReolinkRooms extends HTMLElement {
       ctx.fillText(banner,16,y+4,Math.max(1,width-16));
     }
     const summary=[...counts].map(([label,n])=>n+" × "+label).join(" · ");
-    legend.textContent=summary;
-    const status=source==="camera"?"nativeVision":!Array.isArray(hits)?"previewNoAI":hits.length?"previewHits":"previewNone";
-    el("previewCaption").textContent=this.frameTime.toLocaleTimeString(this.language)+" · "+this.t(status);
-    canvas.setAttribute("aria-label",this.camera.name+" · "+(summary||this.t(status)));
+    return summary;
   }
 
   async start() {
@@ -1216,13 +1229,32 @@ class ReolinkRooms extends HTMLElement {
         .overviewStats strong{font-size:1.5rem;color:var(--accent);font-variant-numeric:tabular-nums}
         #filterBar .helpPair{flex:1 1 200px}
         #filterBar .helpPair:has(#cameraSearch){flex:2 1 250px}
-        #cameraOverview{margin-top:12px}
-        .camLine{display:grid;align-items:center;gap:8px 16px;grid-template-columns:1.2fr 1fr 1fr auto;
-          border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+        #cameraOverview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,312px),1fr));gap:16px;margin-top:12px}
+        .camLine{display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:start;align-items:center;
+          gap:6px 10px;border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;overflow-wrap:anywhere}
         .camTitle{display:flex;align-items:center;gap:6px;min-width:0}
         .favorite{border:0;background:transparent;padding:0;min-width:44px;font-size:23px;color:var(--muted)}
         .favorite[aria-pressed=true],.camLine[aria-current=true] strong{color:var(--accent)}
-        .camLine small{display:block}
+        .camLine[aria-current=true]{border-color:var(--accent)}
+        .camLine>button{grid-area:1/2;padding-inline:10px}
+        .camLine>div:not(.camTitle){grid-column:1/-1}
+        .camLine small{display:inline;margin-inline-end:6px;font-size:.875rem}
+        .camLine .camTitle small{display:block}
+        .camLine .cameraFrame{grid-area:2/1/3/-1;min-width:0;margin-block:4px}
+        .cameraFrame button.snapshot{padding:0;max-width:100%;border:0}
+        button.snapshot{position:relative;display:grid;grid-template-columns:1fr;width:100%;padding:0;overflow:hidden;
+          background:#101923;color:#fff;text-align:start;border:0;border-radius:9px}
+        button.snapshot::before,.snapshot canvas{content:"";grid-area:1/1;width:100%;aspect-ratio:16/9;object-fit:contain}
+        .snapshot .play{position:absolute;top:8px;right:8px;background:#071321df;border-radius:50%;padding:10px}
+        .play::before{content:"";display:block;border-block:7px solid transparent;border-left:11px solid white;margin-left:3px}
+        .captureTime{align-self:start;grid-area:2/1;justify-self:end;padding:10px 8px;font-size:.875rem;
+          color:var(--muted);font-variant-numeric:tabular-nums;z-index:1}
+        .objects{grid-area:2/1;overflow-wrap:anywhere}
+        .captureTime:not(:empty)+.objects{padding-inline-end:86px}
+        .captureTime:empty,.cameraFrame small:empty{display:none}
+        .objects{background:var(--wash);color:var(--ink);font-size:.875rem;padding:9px 12px;min-height:44px;line-height:1.55}
+        .snapshot:hover .objects{color:var(--accent)}
+        .cameraFrame small{color:var(--danger)}
         #systemInfo{line-height:1.65;overflow-wrap:anywhere}
         #advice{border-inline-start:3px solid var(--accent);padding:4px 12px;color:var(--ink)}
         #photo,#plan{display:block;width:100%;height:auto;border-radius:8px;cursor:crosshair;touch-action:manipulation}
@@ -1273,10 +1305,6 @@ class ReolinkRooms extends HTMLElement {
           #navigation[data-mode=cameras]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
           #navigation[data-mode=cameras] button{max-width:none;min-height:44px;font-size:.875rem;padding:6px}
           #navigation[data-mode=cameras] button:first-child{grid-column:1/-1}
-          .camLine{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
-          .camLine>button{grid-area:1/2/4/3}
-          .camLine small{display:inline;margin-inline-end:6px}
-          .camLine div:first-child small{display:block}
         }
         @container (max-width:580px){
           .bar{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;gap:6px 4px;padding-bottom:6px}
@@ -1292,10 +1320,6 @@ class ReolinkRooms extends HTMLElement {
           #guideToggle{max-width:130px}
           .row:has(>.helpPair>button)>.helpPair:has(>button){flex:1 1 100%}
           .row>.helpPair>button:not(.contextHelp){flex:1}
-          .camLine>button{padding-inline:10px}
-          .camLine>div:not(.camTitle){grid-column:1/-1}
-          .camLine>button{grid-area:1/2}
-          .camLine small{font-size:.875rem}
           #navigation .icon{height:17px;width:17px}
           .roomCard,#calibration section,.preferences,#guide{padding-inline:14px}
           .roomCard>summary{font-size:1rem;gap:8px}
@@ -1309,8 +1333,6 @@ class ReolinkRooms extends HTMLElement {
           #navigation .icon{display:none}
           .overviewStats{grid-template-columns:1fr}
           .overviewStats span{align-items:center;flex-direction:row;gap:12px}
-          .camLine{grid-template-columns:minmax(0,1fr)}
-          .camLine>button{grid-area:auto}
         }
         @container (max-width:14em){
           .brand{grid-column:1/3}
@@ -1381,6 +1403,7 @@ class ReolinkRooms extends HTMLElement {
             </div>
             <small id="favoriteHint" data-label="favoriteHint"></small>
             <p id="emptyOverview" role="status" hidden data-label="noneFound"></p>
+            <p data-label="overviewHint"></p>
             <div id="cameraOverview"></div>
           </details>
           <details id="loadPanel" class="roomCard">
@@ -1752,7 +1775,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01721");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01722");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1960,6 +1983,7 @@ class ReolinkRooms extends HTMLElement {
       if(match)visible++;
     }
     this.el("emptyOverview").hidden=visible>0;
+    this.scheduleOverview();
     this.el("clearFilter").hidden=!this.el("cameraSearch").value && (!filter || filter==="allCams");
   }
 
@@ -2006,6 +2030,96 @@ class ReolinkRooms extends HTMLElement {
     ].join(" · ");
   }
 
+  openLive(cam,notice){
+    const entity=cam.live_entity;
+    if(!entity || this.ha.states?.[entity]?.state==="unavailable"){
+      notice.textContent=this.t("liveUnavailable");
+      return;
+    }
+    notice.textContent="";
+    this.dispatchEvent(new CustomEvent("hass-more-info",{
+      bubbles:true,composed:true,detail:{entityId:entity}
+    }));
+  }
+
+  overviewTile(cam){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="snapshot";
+    const canvas=document.createElement("canvas");
+    canvas.hidden=true;
+    canvas.setAttribute("aria-hidden","true");
+    const play=document.createElement("span");
+    play.className="play";
+    play.setAttribute("aria-hidden","true");
+    const caption=document.createElement("span");
+    caption.className="captureTime";
+    const legend=document.createElement("span");
+    legend.className="objects";
+    legend.textContent=this.t("previewLoading");
+    const notice=document.createElement("small");
+    notice.setAttribute("role","status");
+    button.setAttribute("aria-label",this.t("openLive")+" · "+cam.name);
+    button.onclick=()=>this.openLive(cam,notice);
+    button.append(canvas,play,caption,legend);
+    const tile=document.createElement("div");
+    tile.className="cameraFrame";
+    tile.battery=cam.battery_scan;
+    tile.append(button,notice);
+    tile.refresh=async()=>{
+      try{
+        const data=await this.api("annotated",{key:cam.key,source:"both",thumbnail:true});
+        const received=new Date();
+        const image=new Image();
+        image.src="data:image/jpeg;base64,"+data.picture;
+        await image.decode();
+        if(!tile.isConnected || !this.generalOpen || document.hidden || !tile.closest("details")?.open)return;
+        canvas.width=image.naturalWidth;
+        canvas.height=image.naturalHeight;
+        const ctx=canvas.getContext("2d");
+        ctx.drawImage(image,0,0);
+        const summary=this.paintDetections(canvas,data.boxes,data.native,"both",true);
+        const status=Array.isArray(data.boxes)?"previewNone":"previewNoAI";
+        legend.textContent=summary || this.t(status);
+        caption.textContent=received.toLocaleTimeString(this.language);
+        button.setAttribute("aria-label",[this.t("openLive"),cam.name,caption.textContent,legend.textContent].join(" · "));
+        canvas.hidden=false;
+      }catch{
+        canvas.hidden=true;
+        caption.textContent="";
+        legend.textContent=this.t("previewFailed");
+        button.setAttribute("aria-label",this.t("openLive")+" · "+cam.name+" · "+legend.textContent);
+      }
+    };
+    return tile;
+  }
+
+  scheduleOverview(){
+    clearTimeout(this.tileTimer);
+    const overview=this.el("cameraOverview");
+    if(!this.isConnected || document.hidden || !this.generalOpen || !overview.closest("details")?.open)return;
+    if(["running","stopping"].includes(this.loadReport?.state)){
+      this.tileTimer=setTimeout(()=>this.scheduleOverview(),5000);
+      return;
+    }
+    const now=Date.now();
+    const visible=this.overviewRows.filter(row=>!row.hidden)
+      .map(row=>row.tile);
+    if(!visible.length || this.tilePending)return;
+    const tile=visible.find(item=>!item.nextFrame || item.nextFrame<=now);
+    if(!tile){
+      const next=Math.min(...visible.map(item=>item.nextFrame));
+      this.tileTimer=setTimeout(()=>this.scheduleOverview(),Math.max(100,next-now));
+      return;
+    }
+    this.tilePending=true;
+    tile.refresh().finally(()=>{
+      tile.nextFrame=Date.now()+(tile.battery?120000:30000);
+      this.tilePending=false;
+      this.scheduleOverview();
+    });
+  }
+
   renderOverview(){
     const el=this.el;
     const count=this.cameras.length;
@@ -2018,6 +2132,7 @@ class ReolinkRooms extends HTMLElement {
     filter.value=previous;
     el("filterBar").hidden=el("favoriteHint").hidden=count<2;
     const overview=el("cameraOverview");
+    const previousTiles=new Map((this.overviewRows || []).map(row=>[row.cameraKey,row.tile]));
     this.overviewRows=[];
     overview.replaceChildren();
     for(const [i,cam] of this.cameras.entries()){
@@ -2064,7 +2179,12 @@ class ReolinkRooms extends HTMLElement {
         this.cameraButtons[i].onclick();
         if(this.el("general").hidden)this.tabs.find(tab=>tab.tabIndex===0)?.focus();
       };
-      line.append(button);
+      line.cameraKey=cam.key;
+      const previous=previousTiles.get(cam.key);
+      const tile=previous?.lang===this.language?previous:this.overviewTile(cam);
+      line.tile=tile;
+      tile.lang=this.language;
+      line.append(tile,button);
       overview.append(line);
       this.overviewRows.push(line);
     }
@@ -2098,7 +2218,7 @@ class ReolinkRooms extends HTMLElement {
     const cameras=!!this.cameraTabs;
     const general=!!this.generalOpen;
     el("general").hidden=!general;
-    if(!general)clearTimeout(this.loadTimer);
+    if(!general){clearTimeout(this.loadTimer);clearTimeout(this.tileTimer);}
     else if(el("loadPanel").open && !this.loadRequest)this.loadCommand("load_status");
     const showVision=!general && this.currentView==="detection" && !!this.camera;
     el("visionPanel").hidden=!showVision;

@@ -69,11 +69,11 @@ def validate(config):
         names.add(zone["name"].casefold())
 
 
-def preview(data):
+def preview(data, width=1280):
     from PIL import Image
     with Image.open(BytesIO(data)) as im:
         resolution = im.size
-        im.thumbnail((1280, 960))
+        im.thumbnail((width, width * 3 // 4))
         buffer = BytesIO()
         im.convert("RGB").save(buffer, "JPEG", quality=88)
         return b64encode(buffer.getvalue()).decode("ascii"), resolution
@@ -132,6 +132,7 @@ class Room:
     vol.Optional("step"): vol.In(["device", "detection", "streams", "audio", "room", "done"]),
     vol.Optional("channels"): [vol.All(str, vol.Length(min=1, max=200))],
     vol.Optional("key"): str,
+    vol.Optional("thumbnail"): bool,
     vol.Optional("source"): vol.In(["both", "local", "camera"]),
     vol.Optional("room"): ROOM,
     vol.Optional("optics"): OPTICS,
@@ -163,12 +164,31 @@ async def room_command(hass, connection, msg):
         connection.send_result(msg["id"], test.status())
         return
     if action == "list":
+        from homeassistant.helpers import entity_registry as er
+
+        registry = er.async_get(hass)
+
+        def live_entity(entry, channel, scanner):
+            for stream in ("battery_feed", "main", "sub"):
+                if stream == "battery_feed":
+                    live = entry.runtime_data.battery_live.get(channel)
+                    if not live or not live.supported:
+                        continue
+                elif not scanner.host.rtsp_enabled:
+                    continue
+                unique_id = f"{entry.unique_id}_{channel}_{stream}"
+                entity_id = registry.async_get_entity_id("camera", DOMAIN, unique_id)
+                if entity_id and hass.states.get(entity_id):
+                    return entity_id
+            return None
+
         integration = await async_get_integration(hass, DOMAIN)
         connection.send_result(msg["id"], {
             "version": integration.version,
             "objects": OBJECTS,
             "classes": CLASSES, "profiles": profiles(),
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
+                         "live_entity": live_entity(e, ch, sc),
                          "enabled_scan": bool(sc.interval), "battery_scan": ch in e.runtime_data.battery_live,
                          "guide": e.data.get("setup_steps", {}).get(str(ch), "device"),
                          "room": sc.room.config, "camera": camera_info(sc.host, ch)} for k, (e, ch, sc) in cameras.items()],
@@ -270,7 +290,8 @@ async def room_command(hass, connection, msg):
                 local=source != "camera",
                 read_events=read_events if source != "local" else None,
             )
-            picture, _ = await hass.async_add_executor_job(preview, jpeg)
+            width = 720 if msg.get("thumbnail") else 1280
+            picture, _ = await hass.async_add_executor_job(preview, jpeg, width)
             connection.send_result(msg["id"], {
                 "picture": picture, "boxes": boxes, "native": native,
                 "performance": scanner.performance.status() if source != "camera" else None,
@@ -329,5 +350,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=01721", require_admin=True,
+        module_url=url + "?v=01722", require_admin=True,
     )

@@ -407,6 +407,23 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  assert.equal(fields.emptyOverview.hidden,false);
  fields.clearFilter.onclick();
  assert.equal(p.cameras[0].key,"B");
+ // The live shortcut must preserve the camera and its unsaved edits.
+ const selectedBefore=p.camera;
+ const previewCam={...p.cameras[1],live_entity:"camera.test_stream"};
+ const tile=p.overviewTile(previewCam);
+ context.CustomEvent=class{constructor(type,options){this.type=type;Object.assign(this,options)}};
+ let opened;
+ p.dispatchEvent=event=>{opened=event;};
+ tile.children[0].onclick();
+ assert.equal(opened.type,"hass-more-info");
+ assert.equal(opened.detail.entityId,"camera.test_stream");
+ assert.ok(opened.composed && opened.bubbles);
+ assert.equal(p.camera,selectedBefore);
+ assert.equal(p.settings.dirty,true);
+ opened=null;
+ p.openLive({...previewCam,live_entity:null},tile.children[1]);
+ assert.equal(opened,null);
+ assert.equal(tile.children[1].textContent,p.t("liveUnavailable"));
  console.log("Pinned cameras, search, setup filter, persistence and selection OK");
  assert.equal(root.rows[1].children[1].children[1],p.t("finishState"));
  assert.match(root.rows[1].children[2].children[1],/Office.*2/);
