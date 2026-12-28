@@ -58,6 +58,13 @@ class AlarmIndex:
         self.files_only = set()
         self.diagnostic = {}
         self.watchers = {}
+        self.automatic = {}
+
+    def status(self, channel):
+        """Read the background monitor without opening a camera connection."""
+        task = self.watchers.get(channel)
+        result = self.automatic.get(channel, {})
+        return {"running": task is not None and not task.done(), **result}
 
     def start(self, entry):
         """Use a separate schedule only on standalone Argus 3 Pro without webhooks."""
@@ -86,10 +93,20 @@ class AlarmIndex:
             try:
                 result = await self.check(channel)
                 failed = result["status"] == "failed"
-            except Exception:
+                error = result.get("error")
+            except Exception as exc:
                 failed = True
+                error = type(exc).__name__
             failures = min(failures + 1, 4) if failed else 0
             interval = min(10 * 2**failures, 120)
+            self.automatic[channel] = {
+                "checks": self.automatic.get(channel, {}).get("checks", 0) + 1,
+                "interval": interval,
+                "error": error,
+                "index": None if failed else result.get("index"),
+                "count": None if failed else result.get("count"),
+                "seconds_ago": {} if failed else result.get("seconds_ago", {}),
+            }
             await asyncio.sleep(max(1, interval - (monotonic() - started)))
 
 
@@ -109,8 +126,10 @@ class AlarmIndex:
                 await owner.request_events()
             began = monotonic()
             try:
+                # Establish idle from genuine older recordings after restart.
+                initial = channel in self.watchers and channel not in self.automatic
                 recent, method, count = await read_index(
-                    owner.host, channel, 3600 if diagnostic else 75,
+                    owner.host, channel, 3600 if diagnostic or initial else 75,
                     file_only=channel in self.files_only,
                 )
                 if method == "files":

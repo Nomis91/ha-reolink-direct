@@ -152,6 +152,10 @@ class AutomaticAlarmTests(unittest.IsolatedAsyncioTestCase):
         index.start(entry)
         await asyncio.sleep(0)
         index.check.assert_awaited_once_with(0)
+        self.assertTrue(index.status(0)["running"])
+        self.assertEqual(index.status(0)["checks"], 1)
+        self.assertEqual(index.status(0)["interval"], 10)
+        index.check.assert_awaited_once_with(0)
         task = index.watchers[0]
         await index.stop()
         self.assertTrue(task.cancelled())

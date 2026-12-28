@@ -117,7 +117,7 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "guide", "audio_probe", "audio_live", "levels", "event_check", "recognition", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
+    vol.Required("action"): vol.In(["list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
     vol.Optional("control"): vol.All(str, vol.Length(min=1, max=48)),
     vol.Optional("desired"): vol.Any(bool, int, str),
     vol.Optional("expected"): vol.Any(None, bool, int, float, str),
@@ -177,6 +177,9 @@ async def room_command(hass, connection, msg):
             connection.send_error(msg["id"], str(exc), str(exc))
             return
         connection.send_result(msg["id"], controls)
+        return
+    if action == "event_status":
+        connection.send_result(msg["id"], entry.runtime_data.alarm_index.status(channel))
         return
     if action == "event_check":
         coordinator = entry.runtime_data
