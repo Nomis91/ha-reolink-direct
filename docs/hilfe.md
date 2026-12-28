@@ -1195,3 +1195,33 @@ Der Dauerstream ist bei der Einrichtung aus. Öffne in Reolink Direct die Kamera
 ### Stromquelle prüfen
 
 Fragt nur den Akkustatus neu ab. Dadurch kann die Kamera aufwachen.
+
+<a name="loadall"></a>
+### Alle Kameras testen
+
+Wählt auch pausierte Kameras aus. Akkukameras können dabei aufwachen.
+
+<a name="loadactive"></a>
+### Aktive Bildprüfungen auswählen
+
+Wählt Kameras mit einem Prüfintervall über null Sekunden aus.
+
+<a name="loadstart"></a>
+### Kamera-Lasttest starten
+
+Misst drei Runden mit bis zu acht parallelen Bildabrufen. Die Auswertung teilt sich das Modell mit dem laufenden Betrieb.
+
+<a name="loadstop"></a>
+### Kamera-Lasttest abbrechen
+
+Stoppt weitere Messungen. Laufende Bildabrufe und Analysen können noch fertig werden.
+
+<a name="loadread"></a>
+### Lasttestergebnis abrufen
+
+Zeigt den aktuellen Stand oder das letzte Ergebnis seit dem Start von Home Assistant.
+
+<a name="loadjump"></a>
+### Zeitvorschläge für die Bildprüfung
+
+Öffnet den Lasttest unter Allgemein. Die vorgeschlagenen Intervalle kannst du pro Kamera übernehmen.

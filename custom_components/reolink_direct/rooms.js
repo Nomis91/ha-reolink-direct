@@ -7,6 +7,13 @@ function helpAnchor(heading){
 }
 
 const HELP={
+  loadAll: ["Alle Kameras testen", "Test all cameras", "Wählt auch pausierte Kameras aus. Akkukameras können dabei aufwachen.", "Includes paused cameras. Battery cameras may wake up."],
+  loadActive: ["Aktive Bildprüfungen auswählen", "Select active image checks", "Wählt Kameras mit einem Prüfintervall über null Sekunden aus.", "Selects cameras whose check interval is above zero."],
+  loadStart: ["Kamera-Lasttest starten", "Start the camera load test", "Misst drei Runden mit bis zu acht parallelen Bildabrufen. Die Auswertung teilt sich das Modell mit dem laufenden Betrieb.", "Measures three rounds with up to eight concurrent captures. Analysis shares the model with normal checks."],
+  loadStop: ["Kamera-Lasttest abbrechen", "Cancel the camera load test", "Stoppt weitere Messungen. Laufende Bildabrufe und Analysen können noch fertig werden.", "Stops further measurements. Pending captures and analyses may finish."],
+  loadRead: ["Lasttestergebnis abrufen", "Retrieve load test results", "Zeigt den aktuellen Stand oder das letzte Ergebnis seit dem Start von Home Assistant.", "Displays progress or the last result since Home Assistant started."],
+  loadJump: ["Zeitvorschläge für die Bildprüfung", "Suggested image check intervals", "Öffnet den Lasttest unter Allgemein. Die vorgeschlagenen Intervalle kannst du pro Kamera übernehmen.", "Opens the load test under General. Set the suggested intervals individually for each camera."],
+
   setting_probe_battery: ["Akku-Livebild testen","Test battery video","Prüft die Stromquelle, dekodiert ein einziges Schlüsselbild und schließt die Verbindung. Nur bei externer Versorgung oberhalb der Schutzgrenze.","Check the power source, decode one keyframe and close the feed. Requires external power above the cutoff."],
   setting_probe_battery_result: ["Letzte Videoprüfung","Last video check","Zeigt das Ergebnis der letzten manuellen Prüfung seit dem Laden dieser Kamera an.","Shows the last manual test result since this camera was loaded."],
   setting_power_input: ["Stromquelle", "Power source", "Die Kamera meldet Akku, Netzteil oder Solarpanel. Beim Laden ohne Angabe zum Anschluss bleibt der Typ unbekannt.", "The camera can report battery, adapter or solar panel. Charging alone cannot identify the connector."],
@@ -183,6 +190,38 @@ const PANEL_TEXT = {
   visionUnknown: {"de": "Status unbekannt", "en": "Status unknown"},
   visionIdle: {"de": "Keine aktive Meldung", "en": "No active alert"},
   visionSupported: {"de": "Verfügbare Klassen", "en": "Available classes"},
+  benchTitle: {"de": "Kamera-Lasttest", "en": "Camera load test"},
+  benchNote: {"de": "Drei Runden mit gleichzeitigen Bildabrufen und lokaler Erkennung. Die Prüfung kann Home Assistant verlangsamen und Akkukameras wecken. Laufzeit bis zu 15 Minuten.", "en": "Three rounds of concurrent snapshots and local detection. This may slow Home Assistant and wake battery cameras. Up to 15 minutes."},
+  benchAll: {"de": "Alle auswählen", "en": "Select all"},
+  benchActive: {"de": "Nur aktive Prüfungen", "en": "Active checks only"},
+  benchStart: {"de": "Lasttest starten", "en": "Start load test"},
+  benchStop: {"de": "Abbrechen", "en": "Cancel test"},
+  benchRefresh: {"de": "Ergebnis aktualisieren", "en": "Refresh results"},
+  benchAsk: {"de": "Drei Bilder pro ausgewählter Kamera abrufen und auswerten? Auch pausierte Kameras werden bei Auswahl abgefragt. Die Intervalle bleiben erhalten.", "en": "Capture and analyse three frames per selected camera? Selected paused cameras will also be queried. Settings stay unchanged."},
+  benchNone: {"de": "Wähle mindestens eine Kamera aus.", "en": "Select at least one camera."},
+  benchRunning: {"de": "Test läuft", "en": "Running"},
+  benchStopping: {"de": "Abbruch angefordert. Eine laufende Analyse kann noch fertig werden.", "en": "Stopping. An analysis already in progress may finish."},
+  benchComplete: {"de": "Test abgeschlossen", "en": "Test completed"},
+  benchPartial: {"de": "Messungen fehlen. Prüfe die Kameras mit Fehlern und wiederhole den Test für eine verlässliche Empfehlung.", "en": "Some measurements failed. Check affected cameras and repeat for a reliable recommendation."},
+  benchFailed: {"de": "Test fehlgeschlagen", "en": "Test failed"},
+  benchTimeout: {"de": "Zeitlimit erreicht. Wähle weniger Kameras und wiederhole den Test.", "en": "Time limit reached. Retry with fewer cameras."},
+  benchCancelled: {"de": "Test abgebrochen", "en": "Test cancelled"},
+  benchIdle: {"de": "Bereit", "en": "Ready"},
+  benchRound: {"de": "Runde", "en": "Round"},
+  benchCount: {"de": "Prüfungen", "en": "Checks"},
+  benchCamera: {"de": "Kamera", "en": "Camera"},
+  benchBattery: {"de": "Akku", "en": "Battery"},
+  benchOff: {"de": "pausiert", "en": "paused"},
+  benchTarget: {"de": "Empfohlenes Startintervall", "en": "Recommended start interval"},
+  benchTip: {"de": "Unter Erkennung → Automatische Bildprüfung kannst du die Empfehlung je Kamera eintragen. Im Automatikmodus dient sie als Mindestabstand. 0 pausiert die Prüfung.", "en": "Enter the suggestion under Detection → Automatic image checks per camera. Automatic mode uses it as a minimum. Zero pauses checks."},
+  benchGuide: {"de": "Je Kamera siehst du die längste Dauer jeder Phase. Die Empfehlung enthält 20 % Reserve und 10 Sekunden Pause. Die Messung gilt für die getestete Kameragruppe. Für Akkukameras gelten mindestens 60 Sekunden.", "en": "Each camera shows its slowest time per phase. Recommendations include 20% headroom and 10 seconds of rest for the tested group. Battery cameras have a minimum of 60 seconds."},
+  benchError: {"de": "Status nicht erreichbar. Erneut abrufen, bevor du einen weiteren Test startest.", "en": "Status unavailable. Refresh before starting another test."},
+  benchJump: {"de": "Zum Lasttest", "en": "Open load test"},
+  benchMax: {"de": "Langsamste Runde", "en": "Slowest round"},
+  benchCurrent: {"de": "Eingestellt", "en": "Configured"},
+  benchTime: {"de": "Testbeginn", "en": "Started"},
+  benchChoose: {"de": "Kameras für die Messung auswählen", "en": "Select cameras for the test"},
+  benchSafety: {"de": "Die Bildprüfung nutzt das gemeinsame Modell. Sensorwerte, Alarme und Kameraeinstellungen werden durch die Testtreffer nicht geändert.", "en": "The test uses the shared model. Test detections leave sensors, alarms and camera settings unchanged."},
   visionTime: {"de": "Lokale Auswertung", "en": "Local analysis"},
   visionImage: {"de": "Bildabruf", "en": "Snapshot"},
   visionWait: {"de": "Modell und Wartezeit", "en": "Model and wait"},
@@ -648,6 +687,102 @@ class ReolinkRooms extends HTMLElement {
     node.append(table,info,history);
   }
 
+  loadChoices(onlyActive=false){
+    const node=this.el("loadChoices");
+    node.replaceChildren();
+    for(const camera of this.cameras){
+      const label=document.createElement("label"),box=document.createElement("input");
+      box.type="checkbox";
+      box.value=camera.key;
+      box.checked=onlyActive?!!camera.enabled_scan:!camera.battery_scan || !!camera.enabled_scan;
+      label.append(box,document.createTextNode(camera.name+(camera.battery_scan?" · "+this.t("benchBattery"):"")));
+      node.append(label);
+    }
+  }
+
+  async loadCommand(action){
+    if(this.loadRequest && action!=="load_stop")return;
+    const el=this.el,params={};
+    if(action==="load_start"){
+      params.channels=Array.from(el("loadChoices").querySelectorAll("input:checked"),input=>input.value);
+      if(!params.channels.length){el("loadMessage").textContent=this.t("benchNone");return;}
+      if(!confirm(this.t("benchAsk")+" ("+params.channels.length+")"))return;
+      params.confirmed=true;
+    }
+    const token={};
+    this.loadRequest=token;
+    clearTimeout(this.loadTimer);
+    el("loadStart").disabled=true;
+    try{
+      const data=await this.api(action,params);
+      if(this.loadRequest!==token)return;
+      this.loadReport=data;
+      this.renderLoad(data);
+    }catch{
+      if(this.loadRequest!==token)return;
+      el("loadMessage").textContent=this.t("benchError");
+    }finally{
+      if(this.loadRequest===token){
+        this.loadRequest=null;
+        if(!el("general").hidden && el("loadPanel").open &&
+           ["running","stopping"].includes(this.loadReport?.state)){
+          this.loadTimer=setTimeout(()=>this.loadCommand("load_status"),3000);
+        }
+      }
+    }
+  }
+
+  renderLoad(data){
+    const el=this.el,running=["running","stopping"].includes(data.state);
+    el("loadStart").disabled=running;
+    el("loadStop").hidden=!running;
+    el("loadStop").disabled=data.state==="stopping";
+    el("loadChoices").querySelectorAll("input").forEach(box=>{
+      box.disabled=running;
+      if(running)box.checked=data.rows.some(row=>row.key===box.value);
+    });
+    el("loadActive").disabled=el("loadAll").disabled=running;
+    const progress=el("loadProgress");
+    progress.hidden=!running;
+    progress.max=data.total||1;
+    progress.value=data.completed;
+    const caption=this.t("bench"+data.state[0].toUpperCase()+data.state.slice(1));
+    el("loadMessage").textContent=data.total?
+      [caption,this.t("benchRound")+" "+data.round+"/"+data.rounds,data.completed+"/"+data.total+" "+this.t("benchCount"),data.elapsed+" s"].join(" · "):caption;
+    const result=el("loadResult");
+    result.replaceChildren();
+    if(!data.total)return;
+    const add=(parent,tag,value)=>{
+      const node=document.createElement(tag);
+      node.textContent=value;
+      parent.append(node);
+      return node;
+    };
+    const seconds=v=>Number.isFinite(v)?this.format(v)+" s":"–";
+    if(data.cycles.length)add(result,"p",this.t("benchMax")+" "+seconds(Math.max(...data.cycles)));
+    if(data.target)add(result,"strong",this.t("benchTarget")+" · "+seconds(data.target));
+    const grid=document.createElement("table");
+    const header=document.createElement("tr");
+    for(const key of ["benchCamera","benchCount","visionImage","visionWait","visionTime","visionTotal","visionFailures","benchCurrent","benchTarget"])add(header,"th",this.t(key));
+    grid.append(header);
+    for(const row of data.rows){
+      const tr=document.createElement("tr");
+      const cam=this.cameras.find(c=>c.key===row.key);
+      add(tr,"th",cam?.name||"–");
+      add(tr,"td",row.samples.length+"/"+data.rounds);
+      for(const field of ["capture","wait","analysis","total"]){
+        add(tr,"td",row.samples.length?seconds(Math.max(...row.samples.map(sample=>sample[field]))):"–");
+      }
+      add(tr,"td",row.errors?row.errors+" · "+row.last_error:"0");
+      add(tr,"td",row.interval?seconds(row.interval):this.t("benchOff"));
+      add(tr,"td",seconds(row.recommended));
+      grid.append(tr);
+    }
+    result.append(grid);
+    add(result,"p",this.t("benchGuide"));
+    if(data.target)add(result,"p",this.t("benchTip"));
+  }
+
   async readRecognition(){
     const el=this.el;
     if(!el("visionPanel").open || el("visionPanel").hidden || !this.camera)return;
@@ -742,11 +877,14 @@ class ReolinkRooms extends HTMLElement {
   }
 
   connectedCallback(){
+    if(this.el && this.el('loadPanel')?.open && this.generalOpen)this.loadCommand('load_status');
     this.settings?.resumeLevel?.();
     if(this.onPreviewVisibility)document.addEventListener?.("visibilitychange",this.onPreviewVisibility);
   }
 
   disconnectedCallback(){
+    this.loadRequest=null;
+    clearTimeout(this.loadTimer);
     this.settings?.stopMicrophone?.();
     this.settings?.stopLevel?.();
     if(!this.el)return;
@@ -1018,6 +1156,17 @@ class ReolinkRooms extends HTMLElement {
         #previewCard[hidden],#previewCard [hidden]{display:none!important}
         .nativeStatus{margin-block:10px 4px;line-height:1.55;overflow-wrap:anywhere}
         .nativeStatus[data-active=true]{color:var(--primary-color);font-weight:600}
+        #loadChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:8px;margin:12px 0}
+        #loadChoices label{display:flex;align-items:center;gap:8px;flex-direction:row;overflow-wrap:anywhere;cursor:pointer}
+        #loadChoices input{width:18px;height:18px;flex:none;accent-color:var(--primary-color)}
+        #loadProgress{width:100%;accent-color:var(--primary-color)}
+        #loadResult{overflow-x:auto;font-variant-numeric:tabular-nums}
+        #loadResult table{border-collapse:collapse;width:100%;margin-block:12px}
+        #loadResult :is(td,th){border-bottom:1px solid var(--divider-color);text-align:right;padding:8px;white-space:nowrap;font-size:14px}
+        #loadResult :is(th,td):first-child{text-align:left;white-space:normal;min-width:132px}
+        #loadResult td:last-child{font-weight:600;color:var(--primary-text-color)}
+        #loadResult strong{display:block;color:var(--primary-color);font-size:20px;margin-block:12px}
+        #loadPanel [hidden]{display:none!important}
         #timingReport{overflow-x:auto;font-size:14px;font-variant-numeric:tabular-nums}
         #timingReport table{width:100%;border-collapse:collapse}
         #timingReport :is(td,th){padding:8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--divider-color)}
@@ -1075,6 +1224,21 @@ class ReolinkRooms extends HTMLElement {
               <label><input id="byCamera" name="layout" value="cameras" type="radio"><span><strong data-label="byCamera"></strong><span data-label="camHelp"></span></span></label>
             </div>
           </fieldset>
+          <details id="loadPanel" class="roomCard">
+            <summary><span data-label="benchTitle"></span></summary>
+            <p data-label="benchNote"></p>
+            <div class="row"><button id="loadAll" type="button" data-label="benchAll"></button><button id="loadActive" type="button" data-label="benchActive"></button></div>
+            <div id="loadChoices" role="group" data-aria-label="benchChoose"></div>
+            <div class="row">
+              <button type="button" class="primary" id="loadStart" disabled data-label="benchStart"></button>
+              <button type="button" id="loadStop" hidden data-label="benchStop"></button>
+              <button type="button" id="loadRead" data-label="benchRefresh"></button>
+            </div>
+            <p id="loadMessage" role="status"></p>
+            <progress id="loadProgress" hidden></progress>
+            <div id="loadResult"></div>
+            <small data-label="benchSafety"></small>
+          </details>
           <fieldset id="startup">
             <legend data-label="startSection"></legend>
             <div class="choices">
@@ -1139,6 +1303,7 @@ class ReolinkRooms extends HTMLElement {
           <small data-label="visionMeasure"></small>
           <h3 data-label="timingTitle"></h3>
           <div id="timingReport" aria-live="polite"></div>
+          <button type="button" id="loadJump" data-label="benchJump"></button>
           <small data-label="timingNote"></small>
           <div class="row"><button id="probeStream" hidden type="button" data-label="timingProbe"></button><span id="probeResult" role="status"></span></div>
         </details>
@@ -1256,6 +1421,23 @@ class ReolinkRooms extends HTMLElement {
       this.applyOrder();
       this.saveLayout();
     };
+    el("loadJump").onclick=()=>{
+      el("generalTab").click();
+      if(!this.generalOpen)return;
+      el("loadPanel").open=true;
+      el("loadPanel").scrollIntoView({block:"start"});
+    };
+    el("loadPanel").ontoggle=()=>{
+      if(el("loadPanel").open){
+        this.loadChoices();
+        this.loadCommand("load_status");
+      }else clearTimeout(this.loadTimer);
+    };
+    el("loadAll").onclick=()=>el("loadChoices").querySelectorAll("input").forEach(box=>box.checked=true);
+    el("loadActive").onclick=()=>this.loadChoices(true);
+    el("loadRead").onclick=()=>this.loadCommand("load_status");
+    el("loadStart").onclick=()=>this.loadCommand("load_start");
+    el("loadStop").onclick=()=>this.loadCommand("load_stop");
     el("generalTab").onclick=()=>{
       if(this.busy || this.guideBusy || this.settings?.saving)return;
       this.generalOpen=true;
@@ -1471,6 +1653,7 @@ class ReolinkRooms extends HTMLElement {
   localize(){
     this.refreshHelp();
     this.lang=this.language;
+    if(this.loadReport)this.renderLoad(this.loadReport);
     if(this.frameImage){this.previewMode();this.drawPreview();}
     if(this.camera && this.el("visionPanel").open)this.readRecognition();
     if(this.camera){
@@ -1750,6 +1933,8 @@ class ReolinkRooms extends HTMLElement {
     const cameras=!!this.cameraTabs;
     const general=!!this.generalOpen;
     el("general").hidden=!general;
+    if(!general)clearTimeout(this.loadTimer);
+    else if(el("loadPanel").open && !this.loadRequest)this.loadCommand("load_status");
     const showVision=!general && this.currentView==="detection" && !!this.camera;
     el("visionPanel").hidden=!showVision;
     if(!showVision && el("visionPanel").open){

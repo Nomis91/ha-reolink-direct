@@ -46,6 +46,15 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         self.first = module.Scanner(coordinator, 0)
         self.second = module.Scanner(coordinator, 1)
 
+    async def test_load_test_has_no_sensor_or_timer_side_effects(self):
+        with patch.object(self.first, "snapshot", new=AsyncMock(return_value=b"frame")), patch.dict(
+            self.first.measure_load.__globals__, {"monotonic": Mock(side_effect=[0, 2, 7, 30])}
+        ):
+            result = await self.first.measure_load()
+        self.assertEqual(result, {"capture": 2, "wait": 5, "analysis": 23, "total": 30})
+        self.send.assert_not_called()
+        self.timer.assert_not_called()
+
     async def test_camera_only_keeps_event_state_without_local_inference(self):
         events = Mock(return_value={"people": True, "vehicle": False})
         jpeg, boxes, states = await self.first.annotated_frame(local=False, read_events=events)

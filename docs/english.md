@@ -95,3 +95,9 @@ For a separate report, run `python -B tests/test_camera_frames.py ../frames/indo
 ## Camera timing statistics
 
 Open Detection, expand Detection status and performance, then refresh. The rolling windows cover 30 snapshot operations and 30 local checks per channel since loading. Channel wait measures contention with other requests. Transfer includes retries. Model wait includes loading and queueing. Total ends when inference completes. Failed requests are listed separately. P95 uses nearest rank. The main stream test decodes two new keyframes using the Home Assistant dashboard stream.
+
+## Camera load test
+
+Open **General → Camera load test**. Select **Active checks only** or **Select all**, then confirm **Start load test**. Even paused cameras may wake up. Three rounds use up to eight concurrent snapshots and local inference. The test stops after 15 minutes. Pending captures and analyses may finish after cancellation.
+
+The suggested interval uses the greater of the slowest round and the sum of peak analysis times per camera. It adds 20% headroom and ten seconds, rounded up to ten-second steps. Battery cameras get at least 60 seconds. Only complete results yield suggestions. Apply them individually under **Detection** if desired. Results remain in memory until the next test or restart.

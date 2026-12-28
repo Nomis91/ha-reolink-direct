@@ -14,6 +14,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
+from .load_test import LoadTest
 from . import camera_controls, settings
 from .calibration import suggest
 from .optics import PROFILES, camera_info, profiles, profile, correct, fit_rectangle
@@ -121,7 +122,7 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
+    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
     vol.Optional("control"): vol.All(str, vol.Length(min=1, max=48)),
     vol.Optional("desired"): vol.Any(bool, int, str),
     vol.Optional("expected"): vol.Any(None, bool, int, float, str),
@@ -129,6 +130,7 @@ class Room:
     vol.Optional("audio"): settings.AUDIO,
     vol.Optional("previous"): settings.AUDIO,
     vol.Optional("step"): vol.In(["device", "detection", "streams", "audio", "room", "done"]),
+    vol.Optional("channels"): [vol.All(str, vol.Length(min=1, max=200))],
     vol.Optional("key"): str,
     vol.Optional("source"): vol.In(["both", "local", "camera"]),
     vol.Optional("room"): ROOM,
@@ -145,6 +147,21 @@ async def room_command(hass, connection, msg):
         for channel, scanner in entry.runtime_data.scanners.items():
             cameras[scanner.room.key] = (entry, channel, scanner)
     action = msg["action"]
+    if action in ("load_start", "load_status", "load_stop"):
+        test = hass.data.setdefault(DOMAIN + "_load_test", LoadTest())
+        if action == "load_start":
+            if msg.get("confirmed") is not True:
+                connection.send_error(msg["id"], "confirm_load", "Confirmation required")
+                return
+            try:
+                test.start(hass, cameras, msg.get("channels", []))
+            except ValueError as exc:
+                connection.send_error(msg["id"], str(exc), str(exc))
+                return
+        elif action == "load_stop":
+            test.stop()
+        connection.send_result(msg["id"], test.status())
+        return
     if action == "list":
         integration = await async_get_integration(hass, DOMAIN)
         connection.send_result(msg["id"], {
@@ -152,6 +169,7 @@ async def room_command(hass, connection, msg):
             "objects": OBJECTS,
             "classes": CLASSES, "profiles": profiles(),
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
+                         "enabled_scan": bool(sc.interval), "battery_scan": ch in e.runtime_data.battery_live,
                          "guide": e.data.get("setup_steps", {}).get(str(ch), "device"),
                          "room": sc.room.config, "camera": camera_info(sc.host, ch)} for k, (e, ch, sc) in cameras.items()],
         })
@@ -311,5 +329,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=0170", require_admin=True,
+        module_url=url + "?v=01720", require_admin=True,
     )

@@ -191,6 +191,42 @@ class Scanner:
             if not self.closed:
                 self.performance.capture(ended-started, attempts, error, stream, acquired-started)
 
+    async def measure_load(self):
+        """Use the production detector without publishing results or changing timers."""
+        if self.closed:
+            raise RuntimeError("unloaded")
+        started = monotonic()
+        # A regular check may share this frame. Let its capture finish on stop.
+        capture = asyncio.create_task(self.snapshot())
+        try:
+            jpeg = await asyncio.shield(capture)
+        except asyncio.CancelledError:
+            await asyncio.gather(capture, return_exceptions=True)
+            raise
+        received = monotonic()
+        if not jpeg or self.closed:
+            raise ValueError("no_frame")
+        model, lock = await self._model()
+        await lock.acquire()
+        try:
+            if self.closed:
+                raise RuntimeError("unloaded")
+            begin = monotonic()
+            future = asyncio.ensure_future(self.hass.async_add_executor_job(detect, model, jpeg, range(len(OBJECTS))))
+            try:
+                await asyncio.shield(future)
+            except asyncio.CancelledError:
+                # A running executor job cannot be terminated. Keep the model exclusive.
+                await asyncio.gather(future, return_exceptions=True)
+                raise
+            end = monotonic()
+        finally:
+            lock.release()
+        return {
+            "capture": round(received - started, 3), "wait": round(begin - received, 3),
+            "analysis": round(end - begin, 3), "total": round(end - started, 3),
+        }
+
     async def annotated_frame(self, local=True, read_events=None):
         """Read a single frame without publishing sensor or floor plan events."""
         if self.busy and not self.closed:

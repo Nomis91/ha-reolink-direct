@@ -81,3 +81,9 @@ Ein Beispiel für zwei mögliche Profile: Eine Argus mit PIR meldet Bewegungs- u
 ## Sprache und Bedienung
 
 Das Panel verwendet die Profilsprache und das gewählte Farbschema. Deutsch gilt auch für de-AT und de-CH. Für weitere Sprachen gilt Englisch. Die Spracherkennung hat eine eigene Einstellung. Der Name in der Seitenleiste und das Logo sind für alle Benutzer gleich. Der gemeinsam gespeicherte Grundriss und automatisch erzeugte Entitätsnamen folgen der Systemsprache.
+
+## Kamera-Lasttest
+
+Öffne **Allgemein → Kamera-Lasttest**. Wähle **Nur aktive Prüfungen** für den aktuellen Betrieb oder **Alle auswählen** für die volle Kameragruppe. Bestätige **Lasttest starten**. Auch pausierte Kameras können aufwachen. Drei Runden rufen jeweils bis zu acht Bilder gleichzeitig ab und nutzen die lokale Erkennung. Nach 15 Minuten endet die Messung. Beim Abbrechen dürfen laufende Abrufe und Analysen fertig werden.
+
+Der Vorschlag verwendet den größeren Wert aus der langsamsten Runde und der Summe der längsten Analysen pro Kamera. Hinzu kommen 20 % Reserve und 10 Sekunden Pause, aufgerundet auf zehn Sekunden. Für Akkukameras gilt ein Vorschlag von mindestens 60 Sekunden. Nur vollständige Messungen liefern einen Vorschlag. Stelle den Wert bei Bedarf je Kamera unter **Erkennung** ein. Das Ergebnis bleibt bis zum nächsten Test oder Neustart im Speicher.

@@ -231,6 +231,9 @@ async def reload_audio(hass, entry):
 async def async_unload_entry(hass, entry):
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
+    test = hass.data.get(DOMAIN + "_load_test")
+    if test and any(scanner in test.channels for scanner in entry.runtime_data.scanners.values()):
+        test.stop()
     for live in entry.runtime_data.battery_live.values():
         await live.close()
     await entry.runtime_data.alarm_index.stop()

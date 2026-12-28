@@ -465,4 +465,19 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  console.log("Guide: per-channel progress, resume, drafts, completion and failures OK");
  console.log('Automatic language selection and English fallback OK');
  console.log('Auto, profile detection, tilt, metric calculation, save, camera switch, retained control measurement OK');
+ const output=[];
+ p.el("loadResult").append=(...nodes)=>output.push(...nodes);
+ context.document.createElement=()=>({...field(),append(...children){output.push(...children)}});
+ const report={state:"running",round:1,rounds:3,elapsed:1,completed:0,total:3,cycles:[],
+   rows:[{key:"A",interval:0,errors:0,samples:[]}]};
+ p.renderLoad(report);
+ assert.equal(p.el("loadStart").disabled,true);
+ assert.equal(p.el("loadStop").hidden,false);
+ report.rows[0].samples=Array(3).fill({capture:1,wait:2,analysis:3,total:6});
+ report.rows[0].recommended=60;
+ p.renderLoad({...report,state:"complete",round:3,completed:3,cycles:[6,6,6],target:20});
+ assert.equal(p.el("loadStart").disabled,false);
+ assert.equal(p.el("loadStop").hidden,true);
+ assert.ok(output.some(node=>node.textContent==="60 s"));
+ assert.ok(output.some(node=>node.textContent?.endsWith("20 s")));
 })().catch(err=>{console.error(err);process.exitCode=1;});

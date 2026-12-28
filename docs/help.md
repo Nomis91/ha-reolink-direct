@@ -1195,3 +1195,33 @@ Continuous video is off by default. In Reolink Direct open Device → Power and 
 ### Check power source
 
 Ask for a fresh battery report. This can wake the camera.
+
+<a name="loadall"></a>
+### Test all cameras
+
+Includes paused cameras. Battery cameras may wake up.
+
+<a name="loadactive"></a>
+### Select active image checks
+
+Selects cameras whose check interval is above zero.
+
+<a name="loadstart"></a>
+### Start the camera load test
+
+Measures three rounds with up to eight concurrent captures. Analysis shares the model with normal checks.
+
+<a name="loadstop"></a>
+### Cancel the camera load test
+
+Stops further measurements. Pending captures and analyses may finish.
+
+<a name="loadread"></a>
+### Retrieve load test results
+
+Displays progress or the last result since Home Assistant started.
+
+<a name="loadjump"></a>
+### Suggested image check intervals
+
+Opens the load test under General. Set the suggested intervals individually for each camera.
