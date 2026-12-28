@@ -251,56 +251,119 @@ function numeric(value,min,max,step=1) {
 function toggle(value) {
   const input=node("input");
   input.type="checkbox";
+  input.setAttribute("role","switch");
   input.checked=value;
   return input;
 }
 
 const style = `
-  :host{display:block;color:var(--primary-text-color)}
+  :host{display:block;color:var(--ink);container-type:inline-size}
   *{box-sizing:border-box}
-  .filterSettings{display:inline-block;width:calc(100% - 40px);max-width:460px;margin:0 0 14px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color)}
   [hidden]{display:none!important}
-  .soundChart{box-sizing:border-box;min-width:0;border:1px solid var(--divider-color);padding:16px;border-radius:14px;background:var(--card-background-color);margin-bottom:16px}
-  .soundHeader{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-  .soundHeader small{flex:1 1 152px;line-height:1.45}
-  .soundHeader h3{margin:0;font:500 17px system-ui}
-  .soundChart canvas{display:block;width:100%;height:156px}
-  .soundValues,.soundAxis{display:flex;justify-content:space-between;gap:8px;color:var(--secondary-text-color);font-size:13px}
-  .soundValues{flex-wrap:wrap;margin:8px 0 12px}
-  .soundValues strong{display:block;color:var(--primary-text-color);font-size:clamp(14px,2.1vw,18px);font-weight:500;font-variant-numeric:tabular-nums}
-  .soundAxis{margin:2px 0 10px 34px}
-  .soundChart small{display:block;color:var(--secondary-text-color);line-height:1.45}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px;align-items:start}
-  details,footer{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,14px);padding:16px;min-width:0}
-  summary{display:flex;align-items:center;gap:12px;min-height:44px;list-style:none;cursor:pointer;font-size:17px;font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+  .icon{width:21px;height:21px;flex:none;color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(445px,100%),1fr));gap:16px;align-items:start}
+  details,.soundChart{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 20px}
+  summary{display:flex;align-items:center;gap:12px;min-height:54px;list-style:none;cursor:pointer;font-size:1.04rem;
+    font-weight:600;line-height:1.35;overflow-wrap:anywhere}
   summary::-webkit-details-marker{display:none}
-  summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(45deg);margin-right:5px;flex-shrink:0;color:var(--secondary-text-color)}
-  details[open]>summary::after{transform:rotate(225deg);color:var(--primary-color)}
-  details[open]>summary{margin-bottom:8px}
-  summary:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px;border-radius:4px}
-  p,small{color:var(--secondary-text-color);line-height:1.55;overflow-wrap:anywhere}
+  summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;border-inline-end:2px solid currentColor;
+    border-block-end:2px solid currentColor;transform:rotate(45deg);margin-right:5px;flex:none;color:var(--muted)}
+  details[open]>summary::after{transform:rotate(225deg);color:var(--accent)}
+  details[open]>summary{margin-bottom:4px}
+  p,small{color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+  small{font-size:.875rem}
   p{margin:6px 0 14px}
-  .control,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  .contextHelp{display:inline-grid;place-items:center;min-height:36px;min-width:34px;background:transparent;color:var(--primary-color);border:0;padding:4px;cursor:help;vertical-align:middle}
-  .contextHelp span{display:grid;place-items:center;width:18px;height:18px;font:600 14px system-ui;border:1px solid currentColor;border-radius:50%}
-  .control{position:relative}
-  .control>.contextHelp{position:absolute;inset-inline-end:0;top:3px;z-index:1}
-  .control:has(.contextHelp){padding-inline-end:36px;box-sizing:border-box}
-  .control:has(.contextHelp){min-height:38px}
-  .control{padding-block:11px;border-top:1px solid var(--divider-color)}
-  label{display:block;flex:1;min-width:min(185px,100%);line-height:1.45;overflow-wrap:anywhere}
-  label:has(input[type=checkbox]){display:flex;align-items:center;gap:12px;cursor:pointer}
-  textarea,input,select,button{font:inherit;color:inherit;min-height:42px}
-  textarea,input:not([type=checkbox]),select{display:block;margin-top:5px;width:100%;padding:8px 10px;background:var(--secondary-background-color);border:1px solid var(--divider-color);border-radius:8px}
-  input[type=checkbox]{width:21px;height:21px;min-height:21px;accent-color:var(--primary-color);flex:none;margin:0}
-  button{border:1px solid var(--primary-color);background:transparent;color:var(--primary-color);padding:8px 16px;cursor:pointer;border-radius:22px}
-  button.primary{background:var(--primary-color);color:var(--text-primary-color,#fff)}
-  button:disabled,input:disabled,select:disabled{opacity:.55;cursor:default}
-  :focus-visible{outline:2px solid var(--primary-color);outline-offset:3px}
-  footer{margin-top:14px;position:sticky;bottom:6px;padding:12px;z-index:1}
-  [role=status]{flex:1;min-width:140px;overflow-wrap:anywhere}
-  [role=alert]{color:var(--error-color);flex-basis:100%}
-  @media(max-width:540px){details{padding:13px}footer{bottom:0;gap:8px}footer button{flex:auto}}
+  .toolbar{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .model{flex:1 1 200px;min-width:0;font-size:1.17rem;font-weight:600;margin:0;overflow-wrap:anywhere}
+  .model small{display:inline-block;font-size:.875rem;margin-inline-start:12px;font-weight:400}
+  .search{display:flex;align-items:center;gap:2px;max-width:100%;flex:0 1 396px;min-width:0}
+  .search .filterSettings{margin:0;min-width:0;flex:1;padding-inline:12px;background:var(--surface)}
+  .control{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;padding-block:9px;border-top:1px solid var(--line);min-width:0}
+  .control>small{flex:1 1 100%;padding-bottom:4px}
+  label{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;min-height:44px;
+    flex:1 1 0;min-width:0;line-height:1.45;font-size:.96rem;overflow-wrap:anywhere}
+  label>span{min-width:0}
+  label>output{color:var(--ink);text-align:end;font-weight:550;min-width:0;max-width:60%;font-variant-numeric:tabular-nums}
+  label:has(output)>span{color:var(--muted)}
+  label:has(input[type=checkbox]){cursor:pointer}
+  label:has(select,textarea,input[type=text]){flex-direction:column;align-items:stretch}
+  .control:has(select,textarea,input[type=text])>.contextHelp{align-self:flex-end}
+  .control:has(.apply:not([hidden])){background:var(--wash);padding-inline:10px;border-radius:10px}
+  .control .apply{flex-basis:100%}
+  button,input,select,textarea{font:inherit;color:inherit;min-height:44px;min-width:0;max-width:100%}
+  input:not([type=checkbox]),select,textarea{display:block;font-size:1rem;width:100%;padding:8px 10px;
+    background:var(--surface);border:1px solid var(--field);border-radius:9px}
+  input[type=number]{flex:0 0 108px;max-width:48%;font-variant-numeric:tabular-nums;text-align:end}
+  input[type=checkbox]{
+    appearance:none;order:1;cursor:pointer;width:44px;height:26px;min-height:26px;flex:none;margin:0;
+    background:var(--field);border-radius:20px;position:relative;transition:background .15s
+  }
+  input[type=checkbox]::before{
+    content:"";width:20px;height:20px;border-radius:50%;background:var(--surface);
+    position:absolute;top:3px;left:3px;transition:transform .15s
+  }
+  input[type=checkbox]:checked{background:var(--accent)}
+  input[type=checkbox]:checked::before{transform:translateX(18px);background:var(--on-accent)}
+  button,summary{touch-action:manipulation;transition:background-color .15s,color .15s}
+  button{border:1px solid var(--line);background:var(--surface);color:var(--accent);padding:8px 14px;
+    font-weight:550;font-size:.9375rem;line-height:1.35;cursor:pointer;border-radius:9px;overflow-wrap:anywhere}
+  button.primary{background:var(--accent);color:var(--on-accent);border-color:transparent}
+  button.danger{color:var(--danger)}
+  button:disabled,input:disabled,select:disabled{opacity:.5;cursor:default}
+  button:active:not(:disabled){filter:brightness(.91)}
+  .contextHelp{display:inline-grid;place-items:center;min-width:44px;flex:none;background:transparent;
+    color:var(--muted);border:0;padding:4px;vertical-align:middle}
+  .contextHelp span{display:grid;place-items:center;width:18px;height:18px;font:600 13px/1 system-ui;border:1.5px solid currentColor;border-radius:50%}
+  .control>.contextHelp{margin-inline-end:-8px}
+  @media(hover:hover){
+    button:not(:disabled,.primary):hover{background-color:var(--wash)}
+    summary:hover{color:var(--accent)}
+  }
+  @media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+  @media(forced-colors:active){input[type=checkbox]{appearance:auto}input[type=checkbox]::before{display:none}}
+  .soundChart{padding-block:16px;margin-bottom:16px}
+  .soundHeader,.soundValues,.soundAxis{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .soundHeader small{flex:1 1 152px}
+  .soundHeader h3{margin:0;font-size:1.0625rem;font-weight:600}
+  .soundChart canvas{display:block;width:100%;height:156px}
+  .soundValues,.soundAxis{justify-content:space-between;color:var(--muted);font-size:.875rem}
+  .soundValues{margin:8px 0 12px}
+  .soundValues strong{display:block;color:var(--ink);font-size:1.125rem;font-weight:600;font-variant-numeric:tabular-nums}
+  .soundAxis{margin:2px 0 10px 34px}
+  .soundChart small{display:block}
+  footer{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}
+  footer [role=status]{flex:1;min-width:0;overflow-wrap:anywhere}
+  [role=alert]{color:var(--danger);flex-basis:100%}
+  .notice{margin:12px 0;overflow-wrap:anywhere;color:var(--accent);font-weight:550}
+  .notice:empty{display:none}
+  .control .notice{flex-basis:100%;margin:4px 0;font-size:.9rem}
+  .notice[role=alert]{color:var(--danger)}
+  @container (max-width:660px){
+    .grid{gap:12px}
+    details,.soundChart{padding-inline:14px}
+    summary{font-size:1rem;gap:9px}
+    .search{flex-basis:100%}
+    .model{font-size:1.0625rem}
+    .model small{margin-inline-start:8px}
+    footer{gap:6px 4px}
+    footer button:not(.contextHelp){flex:1 1 calc(100% - 52px)}
+    label:has(output){flex-wrap:wrap}
+    label>output{max-width:100%}
+    label:has(button){flex-wrap:wrap}
+    .control:has(output){align-items:flex-start}
+  }
+  @container (max-width:410px){
+    label:has(input[type=number]){flex-direction:column;align-items:stretch}
+    input[type=number]{flex:auto;max-width:none;text-align:start}
+    .control:has(input[type=number])>.contextHelp{align-self:flex-end}
+    label:has(button){flex-direction:column;align-items:stretch}
+    label>output{overflow-wrap:anywhere}
+  }
+  @container (max-width:345px){
+    .control{gap:4px}
+    .control label{gap:4px 8px}
+  }
 `;
 
 export class CameraSettings {
@@ -334,7 +397,9 @@ export class CameraSettings {
     this.message=null;
     this.edits.clear();
     this.audioDirty=false;
-    this.root.replaceChildren(node("p",this.t("loading")));
+    const loading=node("p",this.t("loading"));
+    loading.setAttribute("role","status");
+    this.root.replaceChildren(node("style",style),loading);
     try{
       const data=await this.panel.api("settings");
       if(token!==this.request)return;
@@ -393,12 +458,13 @@ export class CameraSettings {
     this.controls=new Map();
     this.root.replaceChildren(node("style",style));
     this.grid=node("div",undefined,"grid");
-    this.message=node("span");
+    this.message=node("p",undefined,"notice");
     this.root.append(this.grid);
     if(this.view==="audio")this.renderAudio();
     else this.renderCamera();
     const footer=node("footer");
-    this.root.append(footer);
+    this.footer=footer;
+    this.root.append(this.message,footer);
     if(this.view==="audio"){
       this.save=button(this.t("save"),()=>this.saveAudio());
       this.save.className="primary";
@@ -413,7 +479,7 @@ export class CameraSettings {
       footer.append(this.revert);
       if(this.panel.helpButton)footer.append(this.panel.helpButton("revertAudio"));
     }
-    footer.append(this.message,button(this.t("retry"),()=>{
+    footer.append(button(this.t("retry"),()=>{
       if(this.saving)return;
       if(!this.dirty||confirm(this.t("unsaved")))this.load();
     }));
@@ -431,7 +497,9 @@ export class CameraSettings {
   section(title,expanded=true){
     const card=node("details");
     card.open=this.expanded.get(title) ?? expanded;
-    card.append(node("summary",this.t(title)));
+    const summary=node("summary",this.t(title));
+    if(this.panel.icon)summary.prepend(this.panel.icon(title));
+    card.append(summary);
     this.cards.set(title,card);
     this.grid.append(card);
     return card;
@@ -460,8 +528,16 @@ export class CameraSettings {
 
   renderCamera(){
     const model=this.data.controls.find(item=>item.key==="model")?.value;
-    this.root.prepend(node("p",(model?model+" · ":"")+this.t("direct")));
     this.deviceControls();
+    this.toolbar=node("div",undefined,"toolbar");
+    const heading=node("h2",model || this.t("camera"),"model");
+    const count=this.controls.size;
+    const caption=this.language==="de"
+      ? (count===1?"Einstellung":"Einstellungen")
+      : (count===1?"setting":"settings");
+    heading.append(node("small",count+" "+caption));
+    this.toolbar.append(heading);
+    this.grid.before(this.toolbar);
     if(this.searchRows.length>=4 || this.query)this.addSearch();
     if(!this.controls.size)this.grid.append(node("p",this.t("empty")));
   }
@@ -474,8 +550,11 @@ export class CameraSettings {
     input.value=this.query || "";
     const empty=node("p",this.t("noMatch"));
     empty.setAttribute("role","status");
-    this.grid.before(input,empty);
-    if(this.panel.helpButton)input.after(this.panel.helpButton("findSetting"));
+    const search=node("div",undefined,"search");
+    search.append(input);
+    if(this.panel.helpButton)search.append(this.panel.helpButton("findSetting"));
+    this.toolbar.append(search);
+    this.grid.before(empty);
     input.oninput=()=>{
       this.query=input.value;
       const terms=this.query.trim().toLocaleLowerCase(this.language).split(/\s+/).filter(Boolean);
@@ -513,7 +592,9 @@ export class CameraSettings {
       const card=this.cards.get(group) ?? this.section(group);
       const title=this.title(item.key)+(item.unit?" ("+item.unit+")":"");
       if(item.type==="info"){
-        this.row(card,title,node("output",Object.hasOwn(nativeLabels,item.value)?this.t(item.value):String(item.value)),item.key);
+        const value=Object.hasOwn(nativeLabels,item.value)?this.t(item.value):String(item.value);
+        const unit=item.unit && typeof item.value==="number"?" "+item.unit:"";
+        this.row(card,this.title(item.key),node("output",value+unit),item.key);
         this.controls.set(item.key,{item});
         continue;
       }
@@ -522,6 +603,8 @@ export class CameraSettings {
       let input,apply;
       if(item.type==="button"){
         input=button(this.t("perform"),()=>this.apply(item.key));
+        input.setAttribute("aria-label",title+" · "+this.t("perform"));
+        if(item.key==="reboot")input.className="danger";
         this.row(card,title,input,item.key);
       }else{
         if(item.type==="switch")input=toggle(value);
@@ -530,9 +613,11 @@ export class CameraSettings {
         }else input=numeric(value,item.min,item.max,item.step);
         const row=this.row(card,title,input,item.key);
         apply=button(this.t("save_action"),()=>this.apply(item.key));
+        apply.className="primary apply";
         row.append(apply);
         if(item.key.endsWith("_interval"))row.append(node("small",this.t("interval")+(this.data.battery===true?" "+this.t("batteryHint"):"")));
         input.oninput=()=>{
+          row.append(this.message);
           const next=input.type==="checkbox"?input.checked:input.value;
           if(String(next)===String(item.value))this.edits.delete(item.key);
           else this.edits.set(item.key,{value:next,previous:draft?.previous ?? item.value});
@@ -546,13 +631,16 @@ export class CameraSettings {
   }
 
   sync(){
-    if(!this.data || !this.message || this.root.host.hidden)return;
+    if(!this.data || !this.message)return;
     this.grid.inert=!!this.saving;
     if(this.view==="audio"){
       this.save.disabled=this.revert.disabled=!!this.saving || !this.audioDirty;
     }
     for(const [key,{apply}] of this.controls){
-      if(apply)apply.disabled=!!this.saving||!this.edits.has(key);
+      if(apply){
+        apply.hidden=!this.edits.has(key);
+        apply.disabled=!!this.saving || apply.hidden;
+      }
     }
   }
 
@@ -577,6 +665,9 @@ export class CameraSettings {
       if(!confirmed)return;
     }
     this.saving=true;
+    const row=input.closest?.(".control");
+    if(row)row.append(this.message);
+    this.feedback("saving");
     this.sync();
     const token=this.request;
     try{
@@ -591,11 +682,17 @@ export class CameraSettings {
       this.edits.delete(key);
       this.notice=action?"done":"applied";
       this.render();
+      const updatedInput=this.controls.get(key)?.input;
+      updatedInput?.closest?.(".control")?.append(this.message);
     }catch(error){
       if(token!==this.request)return;
       const code=error?.code;
       this.feedback(Object.hasOwn(nativeLabels,code)?code:"control_failed",true);
-    }finally{this.saving=false;this.sync();}
+    }finally{
+      this.saving=false;
+      this.sync();
+      if(token===this.request)this.controls.get(key)?.input?.focus?.({preventScroll:true});
+    }
   }
 
   stopMicrophone(reason="micIdle"){
@@ -687,7 +784,7 @@ export class CameraSettings {
     chart.append(header,output,canvas,axis,note);
     this.grid.before(chart);
     if(this.data.direct_mic)this.renderMicrophone();
-    this.meter={chart,output,canvas,note};
+    this.meter={chart,output,canvas,note,axis};
     this.drawLevel();
     this.resumeLevel();
   }
@@ -741,6 +838,8 @@ export class CameraSettings {
     const message=!enabled?"chartDisabled":issue || (!Number.isFinite(current)?"chartOffline":"chartLegend");
     note.textContent=this.t(message);
     canvas.setAttribute("aria-label",[this.t("chartTitle"),this.t("levelValue"),fmt(current),this.t("chartMax"),fmt(peak),note.textContent].join(" · "));
+    canvas.hidden=!enabled || !Number.isFinite(peak);
+    this.meter.axis.hidden=canvas.hidden;
     if(!canvas.getContext)return;
     const width=Math.max(254,canvas.clientWidth || 640);
     const height=156;
@@ -815,6 +914,7 @@ export class CameraSettings {
           this.audio[key]=input.type==="checkbox"?input.checked:input.value;
           if(key==="threshold")this.drawLevel();
           this.audioDirty=Object.keys(this.audio).some(k=>String(this.audio[k])!==String(this.data.audio[k]));
+          this.footer.before(this.message);
           this.feedback(this.audioDirty?"pending":null);
           this.sync();
         };

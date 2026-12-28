@@ -42,6 +42,10 @@ Die Uhrzeit bezeichnet den Empfang im Panel. Ein leeres Erkennungsergebnis und e
 
 ## Einstellungen finden und übernehmen
 
+Die Kameraauswahl steht über den Tabs. Das gewählte Thema bleibt beim Kamerawechsel geöffnet. Auf kleinen Bildschirmen heißt die Schaltfläche für den Einrichtungsassistenten **Assistent**.
+
+Ändere einen Kamerawert. Im hervorgehobenen Feld erscheint **Übernehmen**. Prüfe dort die Rückmeldung der Kamera. Die Einstellungen der lokalen Audioanalyse speicherst du gemeinsam über **Audio speichern**.
+
 Öffne **Kamera**, **Erkennung** oder **Streams**. Ab vier Einstellungen erscheint das Suchfeld **In diesem Tab suchen**. Gib zum Beispiel `Status` oder `Bildrate` ein. Die Suche prüft die Bezeichnungen der Gruppen und Regler. Bei mehreren Wörtern müssen alle vorkommen. Treffer werden aufgeklappt. Mit **Esc** oder durch Leeren der Suche kehrst du zu den vorher geöffneten Gruppen zurück. Andere Tabs und Kameras beginnen mit einer leeren Suche. Ein Filter ändert keine Werte.
 
 Nach der Anmeldung als Administrator **Reolink Direct** öffnen und oben die Kamera und gegebenenfalls den Kanal auswählen. Die Auswahl gilt für alle Bereiche.
@@ -52,7 +56,7 @@ Klicke auf eine Rubrik, um sie einzeln zu öffnen oder zu schließen. Der Klappz
 - **Erkennung** enthält das automatische Prüfintervall und unterstützte KI-Empfindlichkeiten. 0 Sekunden deaktiviert die automatische Bildprüfung.
 - **Streams** zeigt die vom Gerät angebotenen Einstellungen für Haupt- und Nebenstream. Änderungen in diesen drei Tabs jeweils mit **Übernehmen** bestätigen.
 - **Audio** enthält Tonquelle, Pegelanzeige, Geräusch-, Ruf-, Sirenen- und Worterkennung. **Audio speichern** gilt für das ausgewählte Gerät und bei mehreren Kanälen für alle seine Kanäle. Der Eintrag wird bei geänderten Audiooptionen kurz neu geladen. Gespeicherte Audiooptionen älterer Versionen werden übernommen.
-- **Räume einmessen** enthält Kamerabild, Optik, Maße, Ecken, Objektklassen, Zonen und Grundriss.
+- **Räume** (Thema **Räume einmessen**) enthält Kamerabild, Optik, Maße, Ecken, Objektklassen, Zonen und Grundriss.
 
 Unter **Einstellungen → Geräte & Dienste** eine Kamera hinzufügen oder über **Neu konfigurieren** die IP-Adresse, Verbindungsart und Anmeldedaten derselben Kamera ändern. Die bisherige UID wird beim Anmelden geprüft. Bestehende Entitäts-IDs und Automationen bleiben erhalten. Die Konfigurationsentitäten können weiterhin in Automationen genutzt werden.
 

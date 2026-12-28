@@ -22,6 +22,8 @@ https://github.com/Nomis91/ha-reolink-direct
 
 ## Navigate the panel
 
+The camera selector sits above the tabs. Switching cameras keeps the current topic open. On small screens, **Wizard** opens setup. When you change a camera setting, **Apply** appears in the highlighted row. Local audio analysis has a separate **Save audio settings** button.
+
 Under **General**, choose **Topics** for one camera with multiple topics, or **Cameras** to compare one topic across channels. Choose a startup camera, startup topic and sort order. The default resumes the saved setup step. Mark favorite cameras with the star in **Camera overview** to put them first. Search names, models or saved room names. Filter by favorites, incomplete setup or missing calibration. **Clear filters** shows every loaded channel.
 
 These preferences are saved per Home Assistant profile in the current browser. **Reset view** clears layout choices and favorites. A reload loses unsaved edits. When switching cameras, cancel the prompt to keep your drafts. The panel follows the profile language and theme. Unsupported languages fall back to English.
@@ -32,7 +34,7 @@ These preferences are saved per Home Assistant profile in the current browser. *
 | Detection | Adjust supported AI controls and the local snapshot interval. Zero disables automatic snapshots. |
 | Streams | Choose supported frame and bit rates for the main and substreams. Changes can interrupt video. |
 | Audio | Choose a source with sound, configure detection and save. This reloads the device and affects its channels. |
-| Room calibration | Load a frame, verify the lens and floor points, save and scan. |
+| Rooms (Room calibration) | Load a frame, verify the lens and floor points, save and scan. |
 
 In **Camera**, **Detection** and **Streams**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
 

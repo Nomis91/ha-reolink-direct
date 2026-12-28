@@ -297,12 +297,12 @@ const PANEL_TEXT = {
   savedZones: {"de": "Zonen", "en": "Zones"},
   openChannel: {"de": "Öffnen", "en": "Open"},
   noModel: {"de": "Modell unbekannt", "en": "Unknown model"},
-  loadedCount: {"de": "Geladene Kameras und Kanäle", "en": "Loaded cameras and channels"},
-  setupProgress: {"de": "Einrichtung abgeschlossen", "en": "Setup complete"},
+  loadedCount: {"de": "Geladen", "en": "Loaded"},
+  setupProgress: {"de": "Eingerichtet", "en": "Set up"},
   resetHint: {"de": "Nur die Ansicht zurücksetzen. Kameraeinstellungen, Entwürfe und Assistentenfortschritt bleiben erhalten.", "en": "Reset the view only. Keep camera settings, drafts and setup progress."},
   systemInfo: {"de": "Systeminformationen", "en": "System information"},
   currentCamera: {"de": "Ausgewählt", "en": "Selected"},
-  savedCalibration: {"de": "Raum eingemessen", "en": "Room calibrated"},
+  savedCalibration: {"de": "Eingemessen", "en": "Calibrated"},
   tabLayout: {"de": "Was sollen die Tabs anzeigen?", "en": "What should the tabs show?"},
   byTopic: {"de": "Themen", "en": "Topics"},
   byCamera: {"de": "Kameras", "en": "Cameras"},
@@ -339,6 +339,7 @@ const PANEL_TEXT = {
   deviceTab: {"de":"Kamera","en":"Camera"},
   audioTab: {"de":"Audio","en":"Audio"},
   roomTab: {"de":"Räume einmessen","en":"Room calibration"},
+  roomNav: {"de":"Räume","en":"Rooms"},
   viewError: {"de":"Einstellungen konnten nicht geladen werden. Seite neu laden.","en":"Could not load settings. Reload this page."},
   camera: {"de":"Kamera","en":"Camera"},
   auto: {"de":"Automatisch einmessen","en":"Calibrate automatically"},
@@ -533,12 +534,61 @@ function panelLanguage(hass) {
   return /^de(?:[-_]|$)/i.test(language) ? "de" : "en";
 }
 
+// Reusable line icons in the panel and its settings shadow root.
+const ICONS = {
+  generalTab:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  deviceTab:"M4 5h10q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2Z M16 10l6-4v12l-6-4",
+  detectionTab:"M3 8V4h5 M16 4h5v4 M21 16v4h-5 M8 20H3v-4 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0 M7 17q5-6 10 0",
+  streamsTab:"M2 12h3l3-8 4 16 4-14 3 6h3",
+  audioTab:"M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0z M5 11v1a7 7 0 0 0 14 0v-1 M12 19v3 M9 22h6",
+  roomNav:"M3 3h18v18H3z M3 12h6m4 0h8M12 3v5m1 4v4",
+  previewTitle:"M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
+  benchTitle:"M4 18a10 10 0 1 1 16 0z M12 14l5-6 M8 9l-1-1",
+  systemInfo:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v6m0-10v.2",
+  batteryGroup:"M4 6h14q2 0 2 2v8q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z M23 10v4 M12 9l-3 3h4l-3 3",
+  lights:"M8 16c0-3-3-3-3-7a7 7 0 0 1 14 0c0 4-3 4-3 7z M9 19h6m-5 3h4",
+  picture:"M3 4h18v16H3z M3 17l6-6 5 5 3-3 4 4 M15 8h.1",
+  record:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0",
+  alerts:"M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3z M10 20q2 3 4 0",
+  private:"M12 2l8 3v7q0 6-8 10-8-4-8-10V5z M9 12l2 2 4-5",
+  autoCheck:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 6v6l4 2",
+  lens:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0",
+  settings:"M3 6h4m4 0h10 M3 12h10m4 0h4 M3 18h4m4 0h10 M7 4h4v4H7z M13 10h4v4h-4z M7 16h4v4H7z"
+};
+const GROUP_ICON = {
+  maintain:"systemInfo", movement:"detectionTab", visionInfo:"streamsTab", delay:"autoCheck",
+  mainStream:"deviceTab", subStream:"deviceTab", sound:"audioTab", mic:"audioTab", speech:"audioTab",
+  call:"streamsTab", noise:"streamsTab", siren:"alerts", recognition:"detectionTab", optics:"lens",
+  overviewTitle:"deviceTab", floor:"roomTab", plan:"roomTab", zonesTitle:"roomTab"
+};
+
 class ReolinkRooms extends HTMLElement {
+  icon(name){
+    const ns="http://www.w3.org/2000/svg";
+    const icon=document.createElementNS(ns,"svg");
+    icon.setAttribute("class","icon");
+    icon.setAttribute("aria-hidden","true");
+    icon.setAttribute("viewBox","0 0 24 24");
+    icon.setAttribute("fill","none");
+    icon.setAttribute("stroke","currentColor");
+    icon.setAttribute("stroke-width","1.8");
+    icon.setAttribute("stroke-linecap","round");
+    icon.setAttribute("stroke-linejoin","round");
+    const path=document.createElementNS(ns,"path");
+    path.setAttribute("d",ICONS[GROUP_ICON[name] || name] || ICONS.settings);
+    icon.append(path);
+    return icon;
+  }
+
   set hass(value) {
     this.ha = value;
     const previous=this.language;
     this.language=panelLanguage(value);
-    this.dark=!!value.themes?.darkMode;
+    const dark=!!value.themes?.darkMode;
+    if(dark!==this.dark){
+      this.dark=dark;
+      this.setAttribute?.("data-theme",dark?"dark":"light");
+    }
     if (!this.shadowRoot) this.start();
     else {
       this.shadowRoot.querySelector("ha-menu-button").hass = value;
@@ -594,7 +644,11 @@ class ReolinkRooms extends HTMLElement {
     dialog.onclose=()=>this.el("helpDocs").removeAttribute("href");
     const tip=this.helpButton("deviceTab");
     tip.id="topicHelpButton";
-    this.el("contextRow").append(tip);
+    tip.dataset.caption=this.language==="de"?"Hilfe":"Help";
+    this.el("tabStrip").append(tip);
+    for(const heading of root.querySelectorAll("#navigation [data-label],.roomCard>summary [data-label]")){
+      heading.before(this.icon(heading.dataset.label));
+    }
     this.el("general").querySelector("legend").append(this.helpButton("generalTab"));
     this.el("corners").before(this.helpButton("corners"));
     for(const input of root.querySelectorAll("input[id],select[id],textarea[id],button[id]")){
@@ -652,26 +706,31 @@ class ReolinkRooms extends HTMLElement {
     }
   }
 
+  measurementRow(table,columns,values){
+    const row=document.createElement("tr");
+    (values || columns).forEach((value,i)=>{
+      const cell=document.createElement(values && i?"td":"th");
+      if(!values)cell.scope="col";
+      else if(i===0)cell.scope="row";
+      else cell.dataset.label=columns[i];
+      cell.textContent=value;
+      row.append(cell);
+    });
+    table.append(row);
+  }
+
   showTimings(stats){
     const node=this.el("timingReport");
     if(!node)return;
     node.replaceChildren();
     if(!stats?.requests){node.textContent=this.t("timingPending");return;}
     const table=document.createElement("table");
-    const row=(items,heading=false)=>{
-      const tr=document.createElement("tr");
-      for(const value of items){
-        const td=document.createElement(heading?"th":"td");
-        td.textContent=value;
-        tr.append(td);
-      }
-      table.append(tr);
-    };
+    const columns=[this.t("timingPhase"),this.t("timingCount"),"Min",this.t("timingAverage"),"P95","Max"];
+    this.measurementRow(table,columns);
     const seconds=n=>Number.isFinite(n)?this.format(n/1000)+" s":"–";
-    row([this.t("timingPhase"),this.t("timingCount"),"Min",this.t("timingAverage"),"P95","Max"],true);
     for(const [key,label] of [["capture","timingFetch"],["queue","timingQueue"],["transfer","visionImage"],["wait","visionWait"],["analysis","visionTime"],["total","visionTotal"]]){
       const group=stats[key];
-      if(group?.count)row([this.t(label),group.count,...["min","mean","p95","max"].map(k=>seconds(group[k]))]);
+      if(group?.count)this.measurementRow(table,columns,[this.t(label),group.count,...["min","mean","p95","max"].map(k=>seconds(group[k]))]);
     }
     const info=document.createElement("p");
     info.textContent=[this.t("timingFetch")+" "+stats.requests,this.t("timingRetries")+" "+stats.retries,this.t("timingErrors")+" "+stats.failures].join(" · ");
@@ -762,21 +821,18 @@ class ReolinkRooms extends HTMLElement {
     if(data.cycles.length)add(result,"p",this.t("benchMax")+" "+seconds(Math.max(...data.cycles)));
     if(data.target)add(result,"strong",this.t("benchTarget")+" · "+seconds(data.target));
     const grid=document.createElement("table");
-    const header=document.createElement("tr");
-    for(const key of ["benchCamera","benchCount","visionImage","visionWait","visionTime","visionTotal","visionFailures","benchCurrent","benchTarget"])add(header,"th",this.t(key));
-    grid.append(header);
+    const columns=["benchCamera","benchCount","visionImage","visionWait","visionTime","visionTotal",
+      "visionFailures","benchCurrent","benchTarget"].map(key=>this.t(key));
+    this.measurementRow(grid,columns);
     for(const row of data.rows){
-      const tr=document.createElement("tr");
       const cam=this.cameras.find(c=>c.key===row.key);
-      add(tr,"th",cam?.name||"–");
-      add(tr,"td",row.samples.length+"/"+data.rounds);
-      for(const field of ["capture","wait","analysis","total"]){
-        add(tr,"td",row.samples.length?seconds(Math.max(...row.samples.map(sample=>sample[field]))):"–");
-      }
-      add(tr,"td",row.errors?row.errors+" · "+row.last_error:"0");
-      add(tr,"td",row.interval?seconds(row.interval):this.t("benchOff"));
-      add(tr,"td",seconds(row.recommended));
-      grid.append(tr);
+      const peaks=["capture","wait","analysis","total"].map(field=>
+        seconds(Math.max(...row.samples.map(sample=>sample[field]))));
+      this.measurementRow(grid,columns,[
+        cam?.name || "–",row.samples.length+"/"+data.rounds,...peaks,
+        row.errors?row.errors+" · "+row.last_error:"0",
+        row.interval?seconds(row.interval):this.t("benchOff"),seconds(row.recommended)
+      ]);
     }
     result.append(grid);
     add(result,"p",this.t("benchGuide"));
@@ -1029,160 +1085,248 @@ class ReolinkRooms extends HTMLElement {
     const root = this.attachShadow({mode:"open"});
     root.innerHTML = `
       <style>
-        #wordmark{margin-inline-start:auto;object-fit:contain;max-width:38vw;height:auto}
-        @media(max-width:500px){header{font-size:16px!important;gap:8px!important}#wordmark{max-width:31vw}}
-        details{margin:12px 0}summary{cursor:pointer;color:var(--primary-color);font-weight:500}#advice{border-left:3px solid var(--primary-color);padding:4px 12px;color:var(--primary-text-color)}#profile{max-width:100%}#sheet{color:var(--primary-color)}
-        :host{display:block;background:var(--primary-background-color);color:var(--primary-text-color);height:100%;overflow:auto;font:var(--ha-font-body-medium,15px system-ui)}
-        header{display:flex;align-items:center;gap:14px;padding:12px 18px;font-size:20px;background:var(--card-background-color);border-bottom:1px solid var(--divider-color)}
-        main{max-width:1180px;margin:auto;padding:20px;display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
-        section{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,14px);padding:18px;min-width:0}
-        .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-        .wide{grid-column:1/-1}
-        h2{font-size:18px;margin:0 0 12px;font-weight:500}
-        p,label,small{color:var(--secondary-text-color);line-height:1.5}
-        label{display:block;flex:1;min-width:90px;font-size:14px}
-        input,select,button{box-sizing:border-box;font:inherit;color:inherit;padding:10px;border:1px solid var(--divider-color);border-radius:9px;background:var(--card-background-color)}
-        input:not([type=checkbox]),select{display:block;width:100%;margin:4px 0 10px;color:var(--primary-text-color)}
-        input[type=checkbox]{accent-color:var(--primary-color);width:18px;height:18px;margin:0}
-        button{cursor:pointer;color:var(--primary-color);font-weight:500}
-        button:disabled{opacity:.55;cursor:default}
-        .primary{background:var(--primary-color);color:var(--text-primary-color,#fff);border:none}
-        #photo,#plan{display:block;width:100%;height:auto;border-radius:8px;cursor:crosshair;touch-action:manipulation}
-        #photo[hidden]{display:none}
-        #empty{padding:42px 12px;background:var(--secondary-background-color);text-align:center;border-radius:8px}
-        #status{min-height:22px;color:var(--primary-text-color);margin:0;overflow-wrap:anywhere}
-        #types{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:10px 0}
-        #types label{display:flex;align-items:center;gap:8px}
-        #zones div{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0;overflow-wrap:anywhere}
-        #remove{color:var(--error-color);margin-left:auto}
-        @media(max-width:800px){main{grid-template-columns:1fr;padding:10px}section{padding:13px}.row button{font-size:14px}}
-        [hidden]{display:none!important}
-        #cameraBar{padding-block:12px}
-        #navigation button{max-width:100%;overflow-wrap:anywhere}
-        #navigation[data-mode=cameras] button{white-space:normal;max-width:min(100%,260px)}
-        #general #startup{margin-top:22px;border-top:1px solid var(--divider-color);padding-top:12px}
-        #general #startup legend{margin:0;padding:0 12px 0 0}
-        #general #startup label{display:block;min-width:0;padding:0;border:0;cursor:auto}
-        #general .roomCard{margin-top:20px}
-        #general .row small{flex:1 1 220px}
-        .overviewStats{display:flex;gap:12px 28px;flex-wrap:wrap;margin:8px 0 16px}
-        .overviewStats span{display:flex;gap:7px;align-items:baseline;color:var(--secondary-text-color);font-size:14px}
-        #general .overviewStats strong{font-size:20px;margin:0;font-variant-numeric:tabular-nums}
-        .filterBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
-        #general .filterBar :is(input,select){min-height:44px;margin:0;min-width:0;flex:1 1 152px}
-        #general #cameraSearch{flex:2 1 230px}
-        #cameraOverview{margin-top:8px}
-        .camLine .camTitle{display:flex;align-items:center;gap:6px;min-width:0}
-        .camLine .favorite{border:0;background:transparent;padding:0;min-width:44px;font-size:23px;color:var(--secondary-text-color)}
-        .camLine .favorite[aria-pressed=true]{color:var(--primary-color)}
-        .camLine{display:grid;align-items:center;gap:8px 16px;grid-template-columns:1.2fr 1fr 1fr auto;border-top:1px solid var(--divider-color);padding:12px 0;overflow-wrap:anywhere}
-        .camLine small{display:block;font-size:13px}
-        .camLine button{min-height:44px}
-        .camLine[aria-current=true] strong{color:var(--primary-color)}
+        :host{
+          --surface:var(--card-background-color,#fff);
+          --ink:var(--primary-text-color,#182637);
+          --muted:color-mix(in srgb,var(--ink) 70%,var(--surface));
+          --line:color-mix(in srgb,var(--ink) 14%,var(--surface));
+          --field:color-mix(in srgb,var(--ink) 48%,var(--surface));
+          --accent:#0068ae;
+          --on-accent:#fff;
+          --wash:color-mix(in srgb,var(--accent) 8%,var(--surface));
+          --danger:#b3261e;
+          --radius:var(--ha-card-border-radius,14px);
+          --pad:clamp(12px,2.4vw,28px);
+          --content:1200px;
+          display:block;height:100%;overflow:auto;container-type:inline-size;
+          color:var(--ink);background:var(--primary-background-color,#f3f6fa);
+          font-family:var(--ha-font-family-body,Roboto,system-ui,sans-serif);
+          font-size:1rem;line-height:1.5;scroll-padding-block:16px;
+        }
+        :host([data-theme=dark]){
+          --accent:#7acbff;--on-accent:#092943;--danger:#ffb4aa;color-scheme:dark;
+        }
+        *{box-sizing:border-box}
+        [hidden],.helpPair:has(>[hidden]){display:none!important}
+        .icon{width:21px;height:21px;flex:none;vertical-align:middle}
+        h1,h2,h3,p{margin:0}
+        h2,h3{font-size:1.06rem;font-weight:600;line-height:1.4}
+        p,small,li{color:var(--muted);overflow-wrap:anywhere}
+        p{margin-block:8px 12px}
+        small{font-size:.875rem;line-height:1.5}
+        label{display:block;flex:1;min-width:0;font-size:.925rem;overflow-wrap:anywhere}
+        a{color:var(--accent);text-underline-offset:3px}
+        input,select,button{font:inherit;color:var(--ink);background:var(--surface);min-width:0;max-width:100%}
+        input:not([type=checkbox],[type=radio]),select{
+          display:block;width:100%;min-height:44px;font-size:1rem;padding:8px 12px;
+          margin:4px 0;border:1px solid var(--field);border-radius:9px;
+        }
+        input:is([type=checkbox],[type=radio]){width:20px;height:20px;accent-color:var(--accent);margin:0;flex:none}
+        label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+        :is(button,summary){touch-action:manipulation;cursor:pointer;transition:background-color .15s,color .15s}
+        button{min-height:44px;font-size:.9375rem;font-weight:550;line-height:1.35;
+          border:1px solid var(--line);border-radius:9px;color:var(--accent);padding:9px 15px;overflow-wrap:anywhere}
+        button:disabled{opacity:.5;cursor:default}
+        .primary,#guideNext{background:var(--accent);color:var(--on-accent);border-color:transparent}
+        @media(hover:hover){
+          button:not(:disabled,.primary,#guideNext):hover{background-color:var(--wash)}
+          summary:hover{color:var(--accent)}
+        }
+        button:active:not(:disabled){filter:brightness(.91)}
+        :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+        @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+        #cameraBar{background:var(--surface);border-bottom:1px solid var(--line)}
+        .bar,main{max-width:var(--content);margin-inline:auto;padding-inline:var(--pad)}
+        .bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 24px;padding-top:12px}
+        .brand{display:flex;align-items:center;gap:10px;min-width:0}
+        .brand h1{line-height:1;min-width:0}
+        #wordmark{display:block;width:124px;max-width:100%;height:auto;object-fit:contain}
+        #contextRow{display:contents}
+        #contextRow .helpPair:has(label){max-width:440px;width:100%;justify-self:center}
+        #contextRow label{display:flex;align-items:center;min-height:46px;gap:12px;border:1px solid var(--line);
+          padding-inline:12px 4px;border-radius:10px;background:var(--surface);box-shadow:0 2px 6px #00000006}
+        #contextRow label span{color:var(--muted);font-size:.875rem}
+        #contextRow select{margin:0;font-weight:600;border:0;border-radius:0;padding:4px;flex:1;background:transparent}
+        #contextRow select option{background:var(--surface)}
+        #guideToggle{background:var(--wash);border-color:transparent}
+        #guideToggle[aria-expanded=true]{border-color:var(--accent)}
+        #tabStrip{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+        #navigation{display:flex;align-items:stretch;flex:1;flex-wrap:wrap;gap:4px}
+        #navigation button{
+          display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;
+          color:var(--muted);border:0;border-bottom:3px solid transparent;
+          padding:10px clamp(8px,1.3vw,20px);border-radius:8px 8px 0 0;font-weight:500;
+        }
+        #navigation button[aria-selected=true]{color:var(--accent);border-bottom-color:currentColor;font-weight:650;background:var(--wash)}
+        #navigation[data-mode=cameras] button{max-width:240px}
+        #tabStrip .contextHelp{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:500}
+        #tabStrip .contextHelp::after{content:attr(data-caption)}
+        #guide{border:1px solid var(--line);background:var(--surface);padding:16px 20px;border-radius:var(--radius)}
+        #guide h2{color:var(--accent)}
+        #guide p{max-width:76ch}
+        #guideFeedback{color:var(--danger);min-width:0}
+        #guideFeedback:empty{display:none}
+        #guideNext{margin-inline-start:auto}
+        progress{width:100%;height:8px;accent-color:var(--accent)}
+        main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;
+          gap:16px;padding-block:20px max(32px,env(safe-area-inset-bottom))}
+        .wide{grid-column:1/-1;min-width:0}
+        .row,.filterBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+        .helpPair{display:inline-flex;align-items:center;min-width:0;max-width:100%;gap:2px}
+        .helpPair:has(>label){display:flex;flex:1 1 190px}
+        .helpPair>input[type=search],.helpPair>select{flex:1;width:auto}
+        .contextHelp{display:inline-grid;place-items:center;vertical-align:middle;min-width:44px;
+          min-height:44px;flex:none;padding:0 8px;color:var(--muted);border:0;background:transparent}
+        .contextHelp span{display:grid;place-items:center;border:1.5px solid currentColor;width:18px;height:18px;border-radius:50%;font:600 13px/1 system-ui}
+        #helpDialog{width:min(440px,92vw);border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:22px}
+        #helpDialog::backdrop{background:rgb(8 20 34/.6)}
+        #helpDialog p{margin:12px 0 20px}
+        #helpDialog a{font-weight:550;overflow-wrap:anywhere}
+        #helpDialog .helpActions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+        #calibration{display:contents}
+        .roomStack,#general{display:grid;min-width:0;gap:16px}
+        .roomCard,#calibration section,.preferences{
+          padding:16px 20px;min-width:0;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)
+        }
+        summary{cursor:pointer;min-height:44px;color:var(--accent);font-weight:550;overflow-wrap:anywhere}
+        .roomCard{padding-block:8px}
+        .roomCard>summary{display:flex;align-items:center;gap:10px;min-height:48px;list-style:none;
+          color:var(--ink);font-size:1.05rem;font-weight:600;line-height:1.35}
+        .roomCard>summary>.icon{color:var(--accent)}
+        .roomCard>summary::-webkit-details-marker{display:none}
+        .roomCard>summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;border-inline-end:2px solid currentColor;
+          border-block-end:2px solid currentColor;transform:rotate(45deg);margin-right:5px;color:var(--muted);flex:none}
+        .roomCard[open]{padding-bottom:18px}
+        .roomCard[open]>summary{margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+        .roomCard[open]>summary::after{transform:rotate(225deg);color:var(--accent)}
+        #general .row{margin-top:12px}
+        #general .row small{flex:1 1 240px}
+        #general fieldset{margin:0;padding:0;min-width:0;border:0}
+        #general #startup{border-top:1px solid var(--line);padding-top:12px;margin-top:20px}
+        #general legend{padding:0 12px 0 0;font-size:1.0625rem;font-weight:600}
+        #general .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+        #general .choices label:has(input[type=radio]){align-self:stretch;display:flex;align-items:center;gap:12px;
+          border:1px solid var(--line);border-radius:10px;padding:12px;cursor:pointer}
+        #general .choices label:has(:checked){border-color:var(--accent);background:var(--wash)}
+        #general .choices strong,.camLine strong{display:block;font-weight:600}
+        #general .choices span span{color:var(--muted)}
+        .overviewStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+        .overviewStats span{display:flex;align-items:center;gap:10px;color:var(--muted);background:var(--wash);
+          font-size:.9rem;line-height:1.35;overflow-wrap:anywhere;border-radius:10px;padding:12px 16px}
+        .overviewStats strong{font-size:1.5rem;color:var(--accent);font-variant-numeric:tabular-nums}
+        #filterBar .helpPair{flex:1 1 200px}
+        #filterBar .helpPair:has(#cameraSearch){flex:2 1 250px}
+        #cameraOverview{margin-top:12px}
+        .camLine{display:grid;align-items:center;gap:8px 16px;grid-template-columns:1.2fr 1fr 1fr auto;
+          border-top:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
+        .camTitle{display:flex;align-items:center;gap:6px;min-width:0}
+        .favorite{border:0;background:transparent;padding:0;min-width:44px;font-size:23px;color:var(--muted)}
+        .favorite[aria-pressed=true],.camLine[aria-current=true] strong{color:var(--accent)}
+        .camLine small{display:block}
         #systemInfo{line-height:1.65;overflow-wrap:anywhere}
-        @media(max-width:700px){
+        #advice{border-inline-start:3px solid var(--accent);padding:4px 12px;color:var(--ink)}
+        #photo,#plan{display:block;width:100%;height:auto;border-radius:8px;cursor:crosshair;touch-action:manipulation}
+        #empty{padding:42px 12px;background:var(--wash);text-align:center;border-radius:8px}
+        #status{min-height:22px;color:var(--ink);margin:8px 0 0}
+        #types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,184px),1fr));gap:4px 12px}
+        #zones div{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0;overflow-wrap:anywhere}
+        #remove,#resetPrefs{color:var(--danger)}
+        #previewCanvas{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain;background:#101316;border-radius:10px}
+        #previewCaption,#previewCard small,#visionPanel small{display:block;margin-block:8px;color:var(--muted);font-size:.875rem}
+        #previewLegend,.nativeStatus{margin-block:10px 6px;overflow-wrap:anywhere}
+        .nativeStatus[data-active=true]{color:var(--accent);font-weight:600}
+        #loadChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:4px 16px;margin-block:12px}
+        #loadMessage{color:var(--ink)}
+        #loadResult,#timingReport{font-variant-numeric:tabular-nums;font-size:.9rem;overflow-wrap:anywhere}
+        table{color:var(--ink);font:inherit;border-collapse:collapse;width:100%;margin-block:12px}
+        td,th{border-bottom:1px solid var(--line);text-align:end;padding:10px 8px}
+        tr>:first-child{text-align:start}
+        #loadResult td:last-child{font-weight:650;color:var(--accent)}
+        #loadResult strong{display:block;color:var(--accent);font-size:1.125rem;margin-block:12px;text-wrap:balance}
+        .visionStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(132px,100%),1fr));gap:10px;margin-block:12px}
+        .visionStats div{background:var(--wash);padding:12px;border-radius:10px;color:var(--muted);font-size:.875rem;overflow-wrap:anywhere}
+        .visionStats strong{display:block;color:var(--ink);font-weight:600;font-size:1.125rem;font-variant-numeric:tabular-nums}
+        @container (max-width:1100px){
+          table{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,302px),1fr));gap:16px;align-items:start}
+          tr:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+          tr{display:grid;min-width:0;border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+          tr th{color:var(--ink);font-size:1rem}
+          td,th{padding:7px 0}
+          td{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+          td::before{content:attr(data-label);font-weight:400;text-align:start;color:var(--muted)}
+          td:last-child{border-bottom:0}
+        }
+        @container (max-width:975px){
+          #navigation[data-mode=topics]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+          #navigation[data-mode=topics] button{padding-inline:4px;gap:5px;flex-direction:column;font-size:.875rem}
+          #tabStrip .contextHelp::after{display:none}
+        }
+        @container (max-width:780px){
+          main{grid-template-columns:minmax(0,1fr);gap:12px;padding-top:12px}
+          .bar{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-top:8px}
+          #wordmark{width:108px}
+          #contextRow .helpPair:has(label){grid-column:1/-1;grid-row:2;max-width:none}
+          #contextRow .helpPair:has(#guideToggle){grid-column:2;grid-row:1}
+          #tabStrip{margin-top:0}
+          #navigation[data-mode=topics]{grid-template-columns:repeat(3,minmax(0,1fr))}
+          #navigation[data-mode=topics] button{min-height:44px;flex-direction:row;border-radius:8px}
+          #navigation[data-mode=cameras]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+          #navigation[data-mode=cameras] button{max-width:none;min-height:44px;font-size:.875rem;padding:6px}
+          #navigation[data-mode=cameras] button:first-child{grid-column:1/-1}
           .camLine{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
           .camLine>button{grid-area:1/2/4/3}
           .camLine small{display:inline;margin-inline-end:6px}
           .camLine div:first-child small{display:block}
         }
-        #general fieldset{border:0;padding:0;margin:0;min-width:0}
-        #general legend{font-size:18px;font-weight:500;margin-bottom:16px;padding:0}
-        #general .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px}
-        #general .choices label{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--divider-color);border-radius:12px;padding:16px;cursor:pointer}
-        #general .choices label:has(:checked){border-color:var(--primary-color);background:var(--secondary-background-color)}
-        #general input[type=radio]{flex:none;width:18px;height:18px;margin:2px 0;accent-color:var(--primary-color)}
-        #general strong{display:block;color:var(--primary-text-color);font-size:16px;font-weight:500;margin-bottom:4px}
-        #general .row{margin-top:16px;justify-content:space-between}
-        #contextRow{margin-top:12px}
-        #cameraBar .row{gap:14px}
-        #cameraBar label{max-width:460px}
-        #navigation{display:flex;max-width:100%;gap:4px;padding-block:4px;overflow-x:auto;scrollbar-width:thin}
-        #navigation button{flex:none;white-space:nowrap;min-height:44px}
-        #navigation button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--secondary-text-color);padding:10px 12px}
-        #navigation button[aria-selected=true]{font-weight:600;color:var(--primary-color);border-bottom-color:currentColor;background:var(--secondary-background-color)}
-        #navigation button:focus-visible{outline:2px solid var(--primary-color)}
-        #calibration{display:contents}
-        .roomStack{display:grid;min-width:0;gap:16px}
-        .roomCard{margin:0;min-width:0;padding:16px;border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,14px);background:var(--card-background-color)}
-        .roomCard>summary{display:flex;align-items:center;gap:12px;min-height:44px;list-style:none;color:var(--primary-text-color);font-size:17px;font-weight:500;cursor:pointer}
-        .roomCard>summary::-webkit-details-marker{display:none}
-        .roomCard>summary::after{content:"";margin-inline-start:auto;width:9px;height:9px;border-inline-end:2px solid currentColor;border-block-end:2px solid currentColor;transform:rotate(45deg);margin-right:5px;color:var(--secondary-text-color);flex:none}
-        .roomCard[open]>summary::after{transform:rotate(225deg);color:var(--primary-color)}
-        .roomCard[open]>summary{margin-bottom:8px}
-        .roomCard>summary:focus-visible{outline:2px solid var(--primary-color);outline-offset:3px;border-radius:4px}
-        @media(max-width:540px){.roomCard{padding:13px}}
-        #configHost{min-width:0}
-        @media(max-width:650px){
-          #cameraBar label{flex-basis:100%}
-          #navigation{width:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
-          #navigation button{grid-column:span 2;padding:8px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
-          #navigation[data-mode=cameras]{grid-template-columns:repeat(2,minmax(0,1fr))}
-          #navigation[data-mode=cameras] button{grid-column:span 1}
-          #navigation[data-mode=cameras] button:first-child{grid-column:1/-1}
+        @container (max-width:580px){
+          .bar{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;gap:6px 4px;padding-bottom:6px}
+          #guideToggle{padding:6px 9px;font-size:0}
+          #guideToggle::before{content:attr(data-compact);font-size:.875rem}
+          #tabStrip{display:contents}
+          #navigation{grid-column:1/-1}
+          #tabStrip .contextHelp{grid-row:1;grid-column:3;padding:0 4px}
+          #tabStrip .contextHelp span{display:none}
+          #tabStrip .contextHelp::after{display:block;color:var(--accent);font-size:.875rem}
+          .brand{gap:4px}
+          #contextRow .helpPair:has(#guideToggle){min-width:0}
+          #guideToggle{max-width:130px}
+          .row:has(>.helpPair>button)>.helpPair:has(>button){flex:1 1 100%}
+          .row>.helpPair>button:not(.contextHelp){flex:1}
+          .camLine>button{padding-inline:10px}
+          .camLine>div:not(.camTitle){grid-column:1/-1}
+          .camLine>button{grid-area:1/2}
+          .camLine small{font-size:.875rem}
+          #navigation .icon{height:17px;width:17px}
+          .roomCard,#calibration section,.preferences,#guide{padding-inline:14px}
+          .roomCard>summary{font-size:1rem;gap:8px}
+          .overviewStats{gap:6px}
+          .overviewStats span{align-items:flex-start;flex-direction:column;gap:4px;padding:8px;font-size:.8125rem}
+          #filterBar{gap:4px}
+          #types{grid-template-columns:minmax(0,1fr)}
         }
-        #guide{border-inline-start:3px solid var(--primary-color);padding:4px 14px;margin:12px 0}
-        #guide h2{margin:0;font-size:16px}
-        #guide progress{width:100%;height:6px;accent-color:var(--primary-color)}
-        #guide p{margin:6px 0 12px;max-width:76ch}
-        #guideFeedback{color:var(--error-color)}
-        #guideNext{margin-inline-start:auto;background:var(--primary-color);color:var(--text-primary-color,#fff)}
-        #contextRow .helpPair:has(>label){flex-basis:185px}
-        #filterBar .helpPair{flex:1 1 152px;min-width:0}
-        #filterBar .helpPair:has(#cameraSearch){flex:2 1 216px}
-        #general #startup .helpPair{display:grid;grid-template-columns:minmax(0,1fr) auto}
-        #general #startup .helpPair>label{padding:0}
-        #general .choices>.helpPair:has(input[type=radio]){align-items:center}
-        #general .helpPair>button:not(.contextHelp){margin:0}
-        .helpPair>input[type=search],.helpPair>select{min-width:0;flex:1;width:auto}
-        .contextHelp{display:inline-grid;place-items:center;vertical-align:middle;border:0;background:transparent;color:var(--primary-color);cursor:help;min-width:32px;min-height:34px;padding:3px;flex:none;font:600 14px system-ui}
-        .contextHelp::before{content:"";grid-area:1/1;width:18px;height:18px;border:1px solid currentColor;border-radius:50%}
-        .contextHelp:focus-visible{outline:2px solid currentColor;outline-offset:1px}
-        .contextHelp span{grid-area:1/1}
-        #helpDialog{box-sizing:border-box;width:min(420px,92vw);border:1px solid var(--divider-color);border-radius:16px;background:var(--card-background-color);color:var(--primary-text-color);padding:22px}
-        #helpDialog::backdrop{background:rgba(0,0,0,.52)}
-        #helpDialog p{line-height:1.55;margin:12px 0 20px}
-        #helpDialog a{color:var(--primary-color);font-weight:500;overflow-wrap:anywhere}
-        #helpDialog button{margin-inline-start:auto}
-        #helpDialog .helpActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-        .helpPair{display:inline-flex;align-items:center;min-width:0;gap:2px}
-        .helpPair:has(>[hidden]){display:none!important}
-        .helpPair:has(>label){display:flex;flex:1;align-items:center}
-        .helpPair>label{flex:1;min-width:0}
-        #general .choices>.helpPair{display:grid;grid-template-columns:minmax(0,1fr) auto}
-        #general .choices>.helpPair>label{height:100%;box-sizing:border-box}
-        #contextRow .helpPair:has(>label){max-width:460px}
-        .roomCard summary .contextHelp{margin-inline-start:4px}
-        #previewCard[hidden],#previewCard [hidden]{display:none!important}
-        .nativeStatus{margin-block:10px 4px;line-height:1.55;overflow-wrap:anywhere}
-        .nativeStatus[data-active=true]{color:var(--primary-color);font-weight:600}
-        #loadChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:8px;margin:12px 0}
-        #loadChoices label{display:flex;align-items:center;gap:8px;flex-direction:row;overflow-wrap:anywhere;cursor:pointer}
-        #loadChoices input{width:18px;height:18px;flex:none;accent-color:var(--primary-color)}
-        #loadProgress{width:100%;accent-color:var(--primary-color)}
-        #loadResult{overflow-x:auto;font-variant-numeric:tabular-nums}
-        #loadResult table{border-collapse:collapse;width:100%;margin-block:12px}
-        #loadResult :is(td,th){border-bottom:1px solid var(--divider-color);text-align:right;padding:8px;white-space:nowrap;font-size:14px}
-        #loadResult :is(th,td):first-child{text-align:left;white-space:normal;min-width:132px}
-        #loadResult td:last-child{font-weight:600;color:var(--primary-text-color)}
-        #loadResult strong{display:block;color:var(--primary-color);font-size:20px;margin-block:12px}
-        #loadPanel [hidden]{display:none!important}
-        #timingReport{overflow-x:auto;font-size:14px;font-variant-numeric:tabular-nums}
-        #timingReport table{width:100%;border-collapse:collapse}
-        #timingReport :is(td,th){padding:8px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--divider-color)}
-        #timingReport :is(td,th):first-child{text-align:left}
-        #timingReport summary{cursor:pointer}
-        .visionStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px;margin-block:12px}
-        .visionStats div{background:var(--secondary-background-color);padding:10px;border-radius:10px;color:var(--secondary-text-color);font-size:13px;overflow-wrap:anywhere}
-        .visionStats strong{display:block;color:var(--primary-text-color);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums}
-        #visionPanel small{color:var(--secondary-text-color);line-height:1.5}
-        #previewCard{box-sizing:border-box;min-width:0;background:var(--card-background-color)}
-        #previewCanvas{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain;background:#101316;border-radius:10px}
-        #previewCaption{color:var(--secondary-text-color);font-size:14px;margin:10px 0 5px}
-        #previewLegend{margin-bottom:10px;font-weight:500;overflow-wrap:anywhere}
-        #previewCard .row>.helpPair{flex:1 1 184px;min-width:0}
-        #previewCard small{display:block;line-height:1.55;margin-top:8px;color:var(--secondary-text-color)}
-        #previewCard label{display:flex;align-items:center;gap:8px;min-height:44px}
+        @container (max-width:19em){
+          #navigation[data-mode=topics]{grid-template-columns:repeat(2,minmax(0,1fr))}
+          #navigation .icon{display:none}
+          .overviewStats{grid-template-columns:1fr}
+          .overviewStats span{align-items:center;flex-direction:row;gap:12px}
+          .camLine{grid-template-columns:minmax(0,1fr)}
+          .camLine>button{grid-area:auto}
+        }
+        @container (max-width:14em){
+          .brand{grid-column:1/3}
+          #contextRow .helpPair:has(#guideToggle){grid-row:3;grid-column:1/-1}
+          #guideToggle{max-width:none;flex:1}
+          #contextRow label{flex-wrap:wrap;gap:0}
+          #contextRow select{flex-basis:100%}
+          #navigation[data-mode=topics],#navigation[data-mode=cameras]{grid-template-columns:1fr}
+        }
+        @container (max-width:365px){
+          #navigation .icon{display:none}
+          #navigation[data-mode=topics]{gap:3px}
+          #guideToggle{padding-inline:4px}
+          .overviewStats span{font-size:.8rem;padding-inline:5px}
+          #navigation[data-mode=topics] button{font-size:.85rem}
+        }
       </style>
       <dialog id="helpDialog" aria-labelledby="helpTitle" aria-describedby="helpDescription">
         <h2 id="helpTitle"></h2>
@@ -1191,64 +1335,42 @@ class ReolinkRooms extends HTMLElement {
           <button type="button" id="helpClose" autofocus></button>
         </div>
       </dialog>
-      <header><ha-menu-button></ha-menu-button><span data-label="title"></span><img id="wordmark" width="154" height="54"></header>
+      <header id="cameraBar">
+        <div class="bar">
+          <div class="brand">
+            <ha-menu-button></ha-menu-button>
+            <h1 data-aria-label="title"><img id="wordmark" width="124" height="42"></h1>
+          </div>
+          <div id="contextRow">
+            <label id="cameraChoice"><span data-label="camera"></span><select id="camera"></select></label>
+            <label id="topicChoice" hidden><span data-label="topic"></span><select id="topic"></select></label>
+            <button type="button" id="guideToggle" aria-controls="guide" hidden></button>
+          </div>
+          <div id="tabStrip">
+            <nav id="navigation" role="tablist">
+              <button type="button" role="tab" aria-controls="general" id="generalTab"><span data-label="generalTab"></span></button>
+              <button type="button" role="tab" aria-controls="configHost" id="deviceTab"><span data-label="deviceTab"></span></button>
+              <button type="button" role="tab" aria-controls="configHost" id="detectionTab"><span data-label="detectionTab"></span></button>
+              <button type="button" role="tab" aria-controls="configHost" id="streamsTab"><span data-label="streamsTab"></span></button>
+              <button type="button" role="tab" aria-controls="configHost" id="audioTab"><span data-label="audioTab"></span></button>
+              <button type="button" role="tab" aria-controls="calibration" id="roomTab" data-aria-label="roomTab"><span data-label="roomNav"></span></button>
+            </nav>
+          </div>
+        </div>
+      </header>
       <main>
-        <section id="cameraBar" class="wide">
-        <nav id="navigation" role="tablist">
-          <button type="button" role="tab" aria-controls="general" id="generalTab"><span data-label="generalTab"></span></button>
-          <button type="button" role="tab" aria-controls="configHost" id="deviceTab"><span data-label="deviceTab"></span></button>
-          <button type="button" role="tab" aria-controls="configHost" id="detectionTab"><span data-label="detectionTab"></span></button>
-          <button type="button" role="tab" aria-controls="configHost" id="streamsTab"><span data-label="streamsTab"></span></button>
-          <button type="button" role="tab" aria-controls="configHost" id="audioTab"><span data-label="audioTab"></span></button>
-          <button type="button" role="tab" aria-controls="calibration" id="roomTab"><span data-label="roomTab"></span></button>
-        </nav>
-        <div id="contextRow" class="row"><label id="cameraChoice"><span data-label="camera"></span><select id="camera"></select></label>
-          <label id="topicChoice" hidden><span data-label="topic"></span><select id="topic"></select></label>
-          <button type="button" id="guideToggle" aria-controls="guide" hidden></button></div>
-          <div id="guide" hidden>
-            <h2 id="guideTitle" aria-live="polite"></h2>
-            <progress id="guideProgress" max="5" aria-labelledby="guideTitle"></progress>
-            <p id="guideHint"></p>
-            <div class="row">
-              <button type="button" id="guideBack" data-label="backGuide"></button>
-              <span role="alert" id="guideFeedback"></span>
-              <button type="button" id="guideNext"></button>
-            </div>
-          </div><div class="row">
-        </section>
+        <p id="panelState" class="wide" role="status" data-label="loading"></p>
+        <div id="guide" class="wide" hidden>
+          <h2 id="guideTitle" aria-live="polite"></h2>
+          <progress id="guideProgress" max="5" aria-labelledby="guideTitle"></progress>
+          <p id="guideHint"></p>
+          <div class="row">
+            <button type="button" id="guideBack" data-label="backGuide"></button>
+            <span role="alert" id="guideFeedback"></span>
+            <button type="button" id="guideNext"></button>
+          </div>
+        </div>
         <section id="general" class="wide" role="tabpanel" aria-labelledby="generalTab" hidden>
-          <fieldset>
-            <legend><span data-label="tabLayout"></span></legend>
-            <div class="choices">
-              <label><input id="byTopic" name="layout" value="topics" type="radio"><span><strong data-label="byTopic"></strong><span data-label="topicHelp"></span></span></label>
-              <label><input id="byCamera" name="layout" value="cameras" type="radio"><span><strong data-label="byCamera"></strong><span data-label="camHelp"></span></span></label>
-            </div>
-          </fieldset>
-          <details id="loadPanel" class="roomCard">
-            <summary><span data-label="benchTitle"></span></summary>
-            <p data-label="benchNote"></p>
-            <div class="row"><button id="loadAll" type="button" data-label="benchAll"></button><button id="loadActive" type="button" data-label="benchActive"></button></div>
-            <div id="loadChoices" role="group" data-aria-label="benchChoose"></div>
-            <div class="row">
-              <button type="button" class="primary" id="loadStart" disabled data-label="benchStart"></button>
-              <button type="button" id="loadStop" hidden data-label="benchStop"></button>
-              <button type="button" id="loadRead" data-label="benchRefresh"></button>
-            </div>
-            <p id="loadMessage" role="status"></p>
-            <progress id="loadProgress" hidden></progress>
-            <div id="loadResult"></div>
-            <small data-label="benchSafety"></small>
-          </details>
-          <fieldset id="startup">
-            <legend data-label="startSection"></legend>
-            <div class="choices">
-              <label><span data-label="firstCamera"></span><select id="startCamera"></select></label>
-              <label><span data-label="firstView"></span><select id="startTopic"></select></label>
-              <label><span data-label="sortCameras"></span><select id="cameraOrder"></select></label>
-            </div>
-            <small data-label="startHelp"></small>
-          </fieldset>
-          <div class="row"><small id="layoutNote" role="status"></small><button type="button" id="returnPanel" class="primary" data-label="returnPanel"></button></div>
           <details class="roomCard" open>
             <summary><span data-label="overviewTitle"></span></summary>
             <div class="overviewStats" id="overviewStats"></div>
@@ -1261,6 +1383,40 @@ class ReolinkRooms extends HTMLElement {
             <p id="emptyOverview" role="status" hidden data-label="noneFound"></p>
             <div id="cameraOverview"></div>
           </details>
+          <details id="loadPanel" class="roomCard">
+            <summary><span data-label="benchTitle"></span></summary>
+            <p data-label="benchNote"></p>
+            <div class="row"><button id="loadAll" type="button" data-label="benchAll"></button><button id="loadActive" type="button" data-label="benchActive"></button></div>
+            <div id="loadChoices" role="group" data-aria-label="benchChoose"></div>
+            <div class="row">
+              <button type="button" class="primary" id="loadStart" disabled data-label="benchStart"></button>
+              <button type="button" id="loadStop" hidden data-label="benchStop"></button>
+              <button type="button" id="loadRead" data-label="benchRefresh"></button>
+            </div>
+            <p id="loadMessage" role="status"></p>
+            <progress id="loadProgress" aria-labelledby="loadMessage" hidden></progress>
+            <div id="loadResult"></div>
+            <small data-label="benchSafety"></small>
+          </details>
+          <div class="preferences">
+            <fieldset>
+              <legend><span data-label="tabLayout"></span></legend>
+              <div class="choices">
+                <label><input id="byTopic" name="layout" value="topics" type="radio"><span><strong data-label="byTopic"></strong><span data-label="topicHelp"></span></span></label>
+                <label><input id="byCamera" name="layout" value="cameras" type="radio"><span><strong data-label="byCamera"></strong><span data-label="camHelp"></span></span></label>
+              </div>
+            </fieldset>
+            <fieldset id="startup">
+              <legend data-label="startSection"></legend>
+              <div class="choices">
+                <label><span data-label="firstCamera"></span><select id="startCamera"></select></label>
+                <label><span data-label="firstView"></span><select id="startTopic"></select></label>
+                <label><span data-label="sortCameras"></span><select id="cameraOrder"></select></label>
+              </div>
+              <small data-label="startHelp"></small>
+            </fieldset>
+            <div class="row"><small id="layoutNote" role="status"></small><button type="button" id="returnPanel" class="primary" data-label="returnPanel"></button></div>
+          </div>
           <details class="roomCard">
             <summary><span data-label="systemInfo"></span></summary>
             <div id="systemInfo"></div>
@@ -1308,7 +1464,7 @@ class ReolinkRooms extends HTMLElement {
           <div class="row"><button id="probeStream" hidden type="button" data-label="timingProbe"></button><span id="probeResult" role="status"></span></div>
         </details>
         <div id="configHost" class="wide" role="tabpanel" hidden></div>
-        <div id="calibration" role="tabpanel" aria-labelledby="roomTab">
+        <div id="calibration" hidden role="tabpanel" aria-labelledby="roomTab">
         <section class="wide"><div class="row">
         <button id="auto" class="primary"><span data-label="auto"></span></button><button id="load"><span data-label="load"></span></button><button id="scan"><span data-label="scan"></span></button></div>
         <p id="status" role="status"><span data-label="loading"></span></p></section>
@@ -1373,6 +1529,7 @@ class ReolinkRooms extends HTMLElement {
             <section>
             <div class="row"><button id="save" class="primary"><span data-label="save"></span></button><button id="remove"><span data-label="clear"></span></button></div>
             </section>
+        </div>
         </div>
       </main>`;
     this.el = id => root.getElementById(id);
@@ -1595,7 +1752,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0170");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01721");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1614,8 +1771,12 @@ class ReolinkRooms extends HTMLElement {
         }
         this.choose(true);
         if(!this.settings || !this.currentView)this.showView(this.settings?"device":"room");
+        el("panelState").hidden=true;
       }
-      else this.status(()=>this.t("noCamera"));
+      else{
+        el("contextRow").hidden=el("tabStrip").hidden=true;
+        this.status(()=>this.t("noCamera"));
+      }
     });
   }
 
@@ -1665,7 +1826,10 @@ class ReolinkRooms extends HTMLElement {
     for(const attr of ["aria-label","placeholder"]){
       root.querySelectorAll("[data-"+attr+"]").forEach(node=>node.setAttribute(attr,this.t(node.getAttribute("data-"+attr))));
     }
-    if(!this.camera)return;
+    if(!this.camera){
+      if(this.renderStatus)this.status(this.renderStatus);
+      return;
+    }
     for(const opt of this.el("profile").options) opt.text=this.lensTitle(this.profiles[opt.value].title);
     for(const box of this.el("types").querySelectorAll("input"))box.nextSibling.textContent=this.translate(this.classes[box.value]);
     this.el("unitHint").textContent=this.t(this.el("relative").checked?"relativeHint":"metricHint");
@@ -1683,7 +1847,7 @@ class ReolinkRooms extends HTMLElement {
   async action(fn) {
     if(this.busy) return;
     this.busy=true;
-    const fields = this.shadowRoot.querySelectorAll("button,input,select");
+    const fields = this.shadowRoot.querySelectorAll("button:enabled,input:enabled,select:enabled");
     fields.forEach(f=>f.disabled=true);
     this.status(()=>this.t("wait"));
     try {await fn();} catch(err){this.status(()=>err.message || this.t("unreachable"));}
@@ -1692,7 +1856,8 @@ class ReolinkRooms extends HTMLElement {
 
   status(render){
     this.renderStatus=render;
-    this.el("status").textContent=this.translate(render());
+    const target=this.el(this.camera?"status":"panelState");
+    target.textContent=this.translate(render());
   }
   dirty(){
     if(this.lastMeasurement) this.describeLens();
@@ -1944,9 +2109,9 @@ class ReolinkRooms extends HTMLElement {
     const showPreview=!general && this.currentView==="device" && !!this.camera;
     el("previewCard").hidden=!showPreview;
     if(!showPreview && (this.frameRequest || this.frameImage || el("previewCard").open))this.clearPreview();
-    if(el("topicHelpButton")?.replaceWith && !general){
-      const view=this.currentView || "device";
-      const tip=this.helpButton(view+"Tab");
+    if(el("topicHelpButton")?.replaceWith){
+      const tip=this.helpButton(general?"generalTab":(this.currentView || "device")+"Tab");
+      tip.dataset.caption=this.language==="de"?"Hilfe":"Help";
       tip.id="topicHelpButton";
       el("topicHelpButton").replaceWith(tip);
     }
@@ -2016,7 +2181,11 @@ class ReolinkRooms extends HTMLElement {
     el("previewBattery").hidden=this.settings.data?.battery!==true;
     const open=this.guiding && !this.generalOpen;
     el("guide").hidden=!open;
-    el("guideToggle").textContent=this.t(open?"pauseGuide":cam.guide==="done"?"restartGuide":"startGuide");
+    const guideLabel=this.t(open?"pauseGuide":cam.guide==="done"?"restartGuide":"startGuide");
+    el("guideToggle").textContent=guideLabel;
+    el("guideToggle").title=guideLabel;
+    el("guideToggle").setAttribute("aria-label",guideLabel);
+    el("guideToggle").dataset.compact=open?guideLabel:(this.language==="de"?"Assistent":"Wizard");
     el("guideToggle").setAttribute("aria-expanded",String(open));
     if(!open)return;
     const i=VIEWS.indexOf(this.currentView);
@@ -2137,8 +2306,13 @@ class ReolinkRooms extends HTMLElement {
     for(const [id,title] of Object.entries(this.classes)){
       const label=document.createElement("label"), box=document.createElement("input");
       box.type="checkbox";box.value=id;box.checked=(room?.classes || [0]).includes(+id);
-      label.append(box,document.createTextNode(this.translate(title)));el("types").append(label);
-      if(this.el("helpDialog").showModal)el("types").append(this.helpButton("recognition",this.translate(title)));
+      label.append(box,document.createTextNode(this.translate(title)));
+      if(this.el("helpDialog").showModal){
+        const pair=document.createElement("div");
+        pair.className="helpPair";
+        pair.append(label,this.helpButton("recognition",this.translate(title)));
+        el("types").append(pair);
+      }else el("types").append(label);
     }
     this.status(()=>room?this.t("restored"):this.t("fresh"));
     this.paint();
