@@ -194,6 +194,7 @@ async def async_setup_entry(hass, entry):
         entry.runtime_data = coordinator
         entry.async_on_unload(entry.add_update_listener(reload_audio))
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        coordinator.alarm_index.start(entry)
     except CredentialsInvalidError as err:
         await host.logout()
         raise ConfigEntryAuthFailed from err
@@ -219,6 +220,7 @@ async def reload_audio(hass, entry):
 async def async_unload_entry(hass, entry):
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
+    await entry.runtime_data.alarm_index.stop()
     for scanner in entry.runtime_data.scanners.values():
         await scanner.stop()
     for mic in entry.runtime_data.direct_audio.values():

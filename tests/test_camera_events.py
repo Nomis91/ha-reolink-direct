@@ -131,3 +131,42 @@ class NativeIndexTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(recent, {"motion":4, "people":4})
             await scope["read_index"](host, 0, 60, file_only=True)
             index.search_vod_type.assert_awaited_once()
+
+
+class AutomaticAlarmTests(unittest.IsolatedAsyncioTestCase):
+    async def test_standalone_argus_starts_once_and_stops(self):
+        import asyncio
+        from unittest.mock import AsyncMock
+
+        scope = {}
+        exec((ROOT / "events.py").read_text("utf8"), scope)
+        host = SimpleNamespace(channels=[0, 1], camera_model=lambda ch: ["Reolink Argus 3 Pro", "E1 Zoom"][ch])
+        owner = SimpleNamespace(host=host, hass=Mock(), direct_events=False)
+        index = scope["AlarmIndex"](owner)
+        entry = SimpleNamespace(async_create_background_task=lambda hass, coro, name: asyncio.create_task(coro))
+        index.check = AsyncMock(return_value={"status": "ok"})
+        index.start(entry)
+        self.assertFalse(index.watchers)
+        owner.direct_events = True
+        index.start(entry)
+        index.start(entry)
+        await asyncio.sleep(0)
+        index.check.assert_awaited_once_with(0)
+        task = index.watchers[0]
+        await index.stop()
+        self.assertTrue(task.cancelled())
+        self.assertFalse(index.watchers)
+
+    async def test_retry_after_failure_then_resume_fast_schedule(self):
+        import asyncio
+        from unittest.mock import AsyncMock, patch
+
+        scope = {}
+        exec((ROOT / "events.py").read_text("utf8"), scope)
+        index = scope["AlarmIndex"](Mock())
+        index.check = AsyncMock(side_effect=[{"status":"failed"}, OSError(), {"status":"ok"}])
+        scope["monotonic"] = lambda: 10
+        with patch.object(asyncio, "sleep", side_effect=[None, None, asyncio.CancelledError]) as sleep:
+            with self.assertRaises(asyncio.CancelledError):
+                await index.watch(0)
+            self.assertEqual([call.args[0] for call in sleep.await_args_list], [20, 40, 10])

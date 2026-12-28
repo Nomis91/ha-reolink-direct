@@ -48,7 +48,7 @@ async def read_index(host, channel, seconds, *, file_only=False):
 
 
 class AlarmIndex:
-    """Check recordings only during existing wake-ups. Never replay old events."""
+    """Monitor native recording triggers independently of image detection."""
 
     def __init__(self, owner):
         self.owner = owner
@@ -57,19 +57,56 @@ class AlarmIndex:
         self.seen = {}
         self.files_only = set()
         self.diagnostic = {}
+        self.watchers = {}
+
+    def start(self, entry):
+        """Use a separate schedule only on standalone Argus 3 Pro without webhooks."""
+        host = self.owner.host
+        if not self.owner.direct_events:
+            return
+        for channel in host.channels:
+            model = (host.camera_model(channel) or host.model or "").lower()
+            if "argus 3 pro" in model and channel not in self.watchers:
+                self.watchers[channel] = entry.async_create_background_task(
+                    self.owner.hass, self.watch(channel), f"Argus events {channel}"
+                )
+
+    async def stop(self):
+        tasks = list(self.watchers.values())
+        self.watchers.clear()
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    async def watch(self, channel):
+        """Start immediately, serialize requests and back off on connection failures."""
+        failures = 0
+        while True:
+            started = monotonic()
+            try:
+                result = await self.check(channel)
+                failed = result["status"] == "failed"
+            except Exception:
+                failed = True
+            failures = min(failures + 1, 4) if failed else 0
+            interval = min(10 * 2**failures, 120)
+            await asyncio.sleep(max(1, interval - (monotonic() - started)))
+
 
     async def check(self, channel, *, diagnostic=False):
         owner = self.owner
         if not owner.direct_events:
             return {"status": "push"}
         lock = self.locks.setdefault(channel, asyncio.Lock())
-        if lock.locked() or monotonic() - self.last.get(channel, -1000) < 15:
+        interval = 9 if channel in self.watchers else 15
+        if lock.locked() or monotonic() - self.last.get(channel, -1000) < interval:
             return self.diagnostic.get(channel, {"status": "busy"})
         async with lock:
             self.last[channel] = monotonic()
             previous = owner.last_alarm.get(channel)
             # A sleeping camera can miss the initial subscription at startup.
-            await owner.request_events()
+            if channel not in self.watchers or owner.last_request is None or monotonic() - owner.last_request >= 60:
+                await owner.request_events()
             began = monotonic()
             try:
                 recent, method, count = await read_index(
@@ -83,7 +120,11 @@ class AlarmIndex:
             else:
                 result = {"status": "ok", "seconds_ago": recent, "index": method, "count": count}
                 if owner.last_alarm.get(channel) is previous:
-                    self.apply(channel, recent, monotonic()-began)
+                    self.apply(channel, recent, monotonic() - began)
+                else:
+                    # A direct report arrived during the search. Consume matching files once.
+                    for kind, age in recent.items():
+                        self.seen[channel, kind] = began - age
             self.diagnostic[channel] = result
             return result
 
@@ -93,7 +134,15 @@ class AlarmIndex:
         if not recent or not any(k in keys for k in recent):
             return
         now = monotonic()
-        states = dict.fromkeys(keys,False)
+        previous = owner.last_alarm.get(channel)
+        states = dict.fromkeys(keys, False)
+        if previous and now - previous[0] < 30 and any(previous[1].values()):
+            # Do not let a delayed file replace a live signal from the camera.
+            for kind, age in recent.items():
+                self.seen[channel, kind] = max(
+                    self.seen.get((channel, kind), -1e20), now - age - elapsed
+                )
+            return
         for kind, age in recent.items():
             if kind not in keys:
                 continue
