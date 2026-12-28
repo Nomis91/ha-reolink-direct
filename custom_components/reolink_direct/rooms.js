@@ -7,6 +7,8 @@ function helpAnchor(heading){
 }
 
 const HELP={
+  visionReload: ["Erkennungsstatus abrufen", "Refresh detection status", "Liest die letzten Messwerte und Kamerameldungen des Kanals, ohne ein Bild anzufordern.", "Read the last measurements and camera events for this channel without requesting a frame."],
+  previewSource: ["Erkennungsquelle", "Detection source", "Lokal analysiert ein Bild in Home Assistant. Kamera zeigt die gemeldeten KI-Ereignisse. Beide hält die Ergebnisse getrennt.", "Local processes a frame in Home Assistant. Camera reads reported AI events. Both keeps results separate."],
   audioChart: ["Audiopegel","Audio level","Der aktuelle Pegel und die Spitzen der letzten Minute helfen beim Einstellen der Rufschwelle. 0 dBFS ist die digitale Obergrenze.","Use the current level and last minute of peaks to adjust call sensitivity. 0 dBFS is digital full scale."],
   previewMarks: ["Markierungen anzeigen", "Show markers", "Blendet nur Rahmen und Beschriftungen ein oder aus. Das aktuelle Bild bleibt erhalten.", "Toggle boxes and labels on the same image. This does not fetch another frame."],
   previewAuto: ["Alle 5 s aktualisieren", "Refresh every 5 s", "Fordert fünf Sekunden nach jeder abgeschlossenen Auswertung das nächste Bild an. Zuklappen beendet die Folge.", "Fetch another frame five seconds after each completed check. Collapse the preview to stop."],
@@ -145,7 +147,32 @@ const HELP={
   setting_ai_package: ["KI-Empfindlichkeit · Paket", "AI sensitivity · Package", "Regelt die kamerainterne Erkennung für Paket. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.", "Adjust camera detection for Package. Reduce sensitivity gradually for false alarms."],
   setting_delay_package: ["Verzögerung · Paket", "Delay · Package", "So lange muss die Kamera die Klasse Paket erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Package before reporting. Brief events may be missed."],
 };
+const NATIVE_AI={"people": ["Person", "Person"], "vehicle": ["Fahrzeug", "Vehicle"], "dog_cat": ["Hund oder Katze", "Dog or cat"], "animal": ["Tier", "Animal"], "face": ["Gesicht", "Face"], "package": ["Paket", "Package"], "non_motor": ["Zweirad", "Two-wheeler"], "cry": ["Babygeschrei", "Baby crying"], "pet": ["Haustier", "Pet"], "person": ["Person", "Person"], "car": ["Fahrzeug", "Vehicle"], "other": ["Sonstige", "Other"]};
 const PANEL_TEXT = {
+  visionSource: {"de": "Erkennungsquelle", "en": "Detection source"},
+  bothVision: {"de": "Beide Quellen", "en": "Both sources"},
+  localVision: {"de": "Lokale Bildanalyse", "en": "Local image analysis"},
+  nativeVision: {"de": "Kamerainterne Erkennung", "en": "Camera detection"},
+  visionNativeTip: {"de": "Letzter gemeldeter KI-Status. Kameraereignisse können zeitlich vom Bild abweichen und liefern keine Rahmen.", "en": "Last reported AI status. Camera events can differ in time from the snapshot and have no boxes."},
+  visionNoNative: {"de": "Keine KI-Klassen gemeldet", "en": "No AI classes reported"},
+  visionUnknown: {"de": "Status unbekannt", "en": "Status unknown"},
+  visionIdle: {"de": "Keine aktive Meldung", "en": "No active alert"},
+  visionSupported: {"de": "Verfügbare Klassen", "en": "Available classes"},
+  visionTime: {"de": "Lokale Auswertung", "en": "Local analysis"},
+  visionImage: {"de": "Bildabruf", "en": "Snapshot"},
+  visionWait: {"de": "Modell und Wartezeit", "en": "Model and wait"},
+  visionTotal: {"de": "Gesamtzeit", "en": "Total time"},
+  visionMean: {"de": "Ø Auswertung", "en": "Mean analysis"},
+  visionAge: {"de": "Vor {n} s", "en": "{n} s ago"},
+  visionFailures: {"de": "Fehler", "en": "Errors"},
+  visionChecks: {"de": "Erfolgreiche Prüfungen", "en": "Successful scans"},
+  visionMeasure: {"de": "Bildabruf, Modellwartezeit und lokale Analyse der letzten Prüfung. Der Mittelwert umfasst bis zu 30 erfolgreiche Auswertungen im letzten Fenster.", "en": "Snapshot, model wait and analysis for the last check. The average includes successful analyses within the last 30 checks."},
+  visionEmpty: {"de": "Noch keine lokale Prüfung. Öffne Kamera → Kameravorschau und lade ein Bild.", "en": "No local check yet. Open Camera → Camera preview to load a frame."},
+  visionInfo: {"de": "Erkennungsstatus und Leistung", "en": "Detection status and performance"},
+  visionReload: {"de": "Status aktualisieren", "en": "Refresh status"},
+  visionCount: {"de": "Lokale Treffer je Klasse", "en": "Local detections by class"},
+  visionNotReady: {"de": "Erkennung nicht verfügbar", "en": "Detection unavailable"},
+  visionLocalHelp: {"de": "80 Objektklassen · Türkis: Personen · Gelb: Tiere und Gegenstände. Prozentwerte zeigen die Sicherheit des Modells.", "en": "80 object classes · Cyan: people · Yellow: animals and objects. Percentages show confidence."},
   previewTitle: {"de": "Kameravorschau", "en": "Camera preview"},
   previewRefresh: {"de": "Bild aktualisieren", "en": "Refresh image"},
   previewAuto: {"de": "Alle 5 s aktualisieren", "en": "Refresh every 5 s"},
@@ -506,8 +533,91 @@ class ReolinkRooms extends HTMLElement {
     }
   }
 
+  nativeEvents(node,states){
+    const label=key=>NATIVE_AI[key]?.[this.language==="de"?0:1] || key;
+    const keys=Object.keys(states || {});
+    const active=keys.filter(key=>states[key]===true).map(label);
+    const unknown=keys.filter(key=>states[key]===null).map(label);
+    node.dataset.active=String(active.length>0);
+    const status=states==null?this.t("visionUnknown"):!keys.length?this.t("visionNoNative"):
+      active.length?active.join(", "):unknown.length?this.t("visionUnknown"):this.t("visionIdle");
+    node.textContent=this.t("nativeVision")+" · "+status;
+    if(keys.length){
+      const detail=document.createElement("small");
+      detail.textContent=this.t("visionSupported")+": "+keys.map(label).join(", ");
+      node.append(detail);
+    }
+  }
+
+  showPerformance(node,stats,full=false){
+    node.replaceChildren();
+    if(!stats){
+      node.textContent=this.t("visionEmpty");
+      return;
+    }
+    const metrics=[["visionTime","analysis"],["visionImage","image"],["visionTotal","total"],["visionMean","mean"]];
+    if(full)metrics.push(["visionWait","wait"],["visionChecks","samples"],["visionFailures","errors"]);
+    for(const [label,key] of metrics){
+      const tile=document.createElement("div");
+      const value=document.createElement("strong");
+      value.textContent=Number.isFinite(stats[key])?this.format(stats[key])+(["errors","samples"].includes(key)?"":" ms"):"–";
+      tile.append(this.t(label),value);
+      node.append(tile);
+    }
+    if(full){
+      const age=document.createElement("div");
+      age.textContent=this.t("visionAge").replace("{n}",stats.age);
+      node.append(age);
+    }
+  }
+
+  async readRecognition(){
+    const el=this.el;
+    if(!el("visionPanel").open || el("visionPanel").hidden || !this.camera)return;
+    const request={};
+    this.visionRequest=request;
+    const key=this.camera.key;
+    el("visionReload").disabled=true;
+    try{
+      const data=await this.api("recognition");
+      if(this.visionRequest!==request || this.camera.key!==key)return;
+      this.nativeEvents(el("visionEvents"),data.camera);
+      this.showPerformance(el("visionMetrics"),data.performance,true);
+    }catch{
+      if(request!==this.visionRequest)return;
+      el("visionEvents").textContent=this.t("visionNotReady");
+      el("visionMetrics").replaceChildren();
+    }finally{
+      if(this.visionRequest===request)el("visionReload").disabled=false;
+    }
+  }
+
+  previewMode(){
+    const el=this.el;
+    const source=el("previewSource").value || "both";
+    el("previewLocalNote").hidden=source==="camera";
+    el("previewNativeNote").hidden=source==="local";
+    el("previewMarks").disabled=source==="camera";
+    if(el("previewMarks").closest)el("previewMarks").closest("label").hidden=source==="camera";
+    return source;
+  }
+
+  clearRecognition(){
+    this.visionRequest=null;
+    this.el("visionEvents").textContent="";
+    this.el("visionMetrics").replaceChildren();
+    this.el("visionReload").disabled=false;
+  }
+
   initPreview(){
     const el=this.el;
+    el("visionPanel").ontoggle=()=>el("visionPanel").open?this.readRecognition():this.clearRecognition();
+    el("visionReload").onclick=()=>this.readRecognition();
+    el("previewSource").onchange=()=>{
+      this.previewMode();
+      this.fetchPreview();
+    };
+    this.previewMode();
     el("previewCard").ontoggle=()=>{
       if(!el("previewCard").open)this.clearPreview();
       else if(!this.frameImage)this.fetchPreview();
@@ -540,11 +650,16 @@ class ReolinkRooms extends HTMLElement {
   }
 
   clearPreview(){
+    const el=this.el;
     clearTimeout(this.previewTimer);
     this.frameRequest=null;
     this.frameImage=null;
     this.frameBoxes=null;
-    const el=this.el;
+    this.frameAnalysis=null;
+    el("previewSource").disabled=false;
+    el("previewNative").hidden=el("previewSpeed").hidden=true;
+    el("previewNative").textContent="";
+    el("previewSpeed").replaceChildren();
     el("previewAuto").checked=false;
     el("previewRefresh").disabled=false;
     el("previewCanvas").hidden=true;
@@ -562,10 +677,13 @@ class ReolinkRooms extends HTMLElement {
     this.frameRequest=token;
     const key=this.camera.key;
     const current=()=>token===this.frameRequest && this.camera?.key===key;
+    const source=this.previewMode();
+    el("previewSource").disabled=true;
+    el("previewNative").hidden=el("previewSpeed").hidden=true;
     el("previewRefresh").disabled=true;
     el("previewCaption").textContent=this.t("previewLoading");
     try{
-      const data=await this.api("annotated");
+      const data=await this.api("annotated",{source});
       if(!current())return;
       const image=new Image();
       image.src="data:image/jpeg;base64,"+data.picture;
@@ -574,8 +692,9 @@ class ReolinkRooms extends HTMLElement {
       this.frameImage=image;
       this.frameTime=new Date();
       this.frameBoxes=data.boxes;
+      this.frameAnalysis={source,native:data.native,performance:data.performance};
       this.drawPreview();
-      if(!Array.isArray(data.boxes))el("previewAuto").checked=false;
+      if(source!=="camera" && !Array.isArray(data.boxes))el("previewAuto").checked=false;
     }catch{
       if(!current())return;
       this.frameImage=null;
@@ -587,6 +706,7 @@ class ReolinkRooms extends HTMLElement {
     }finally{
       if(current()){
         this.frameRequest=null;
+        el("previewSource").disabled=false;
         el("previewRefresh").disabled=false;
         if(el("previewAuto").checked)this.previewTimer=setTimeout(()=>this.fetchPreview(),5000);
       }
@@ -605,6 +725,11 @@ class ReolinkRooms extends HTMLElement {
     ctx.drawImage(this.frameImage,0,0);
     const marks=el("previewMarks").checked;
     const hits=this.frameBoxes;
+    const {source,native,performance}=this.frameAnalysis || {};
+    el("previewNative").hidden=source==="local";
+    el("previewSpeed").hidden=source==="camera" || !performance;
+    if(source!=="local")this.nativeEvents(el("previewNative"),native);
+    if(source!=="camera" && performance)this.showPerformance(el("previewSpeed"),performance);
     const size=Math.max(14,Math.round(w/48));
     ctx.font="600 "+size+"px system-ui";
     ctx.textBaseline="top";
@@ -612,7 +737,7 @@ class ReolinkRooms extends HTMLElement {
     legend.replaceChildren();
     const counts=new Map();
     for(const [kind,score,left,top,right,bottom] of hits || []){
-      const label=this.translate(this.classes[kind]);
+      const label=this.objectNames?.[kind]?.[this.language==="de"?0:1] || this.translate(this.classes[kind]) || String(kind);
       counts.set(label,(counts.get(label)||0)+1);
       if(!marks)continue;
       const x=left*w,y=top*h;
@@ -635,7 +760,7 @@ class ReolinkRooms extends HTMLElement {
     }
     const summary=[...counts].map(([label,n])=>n+" × "+label).join(" · ");
     legend.textContent=summary;
-    const status=!Array.isArray(hits)?"previewNoAI":hits.length?"previewHits":"previewNone";
+    const status=source==="camera"?"nativeVision":!Array.isArray(hits)?"previewNoAI":hits.length?"previewHits":"previewNone";
     el("previewCaption").textContent=this.frameTime.toLocaleTimeString(this.language)+" · "+this.t(status);
     canvas.setAttribute("aria-label",this.camera.name+" · "+(summary||this.t(status)));
   }
@@ -769,6 +894,12 @@ class ReolinkRooms extends HTMLElement {
         #contextRow .helpPair:has(>label){max-width:460px}
         .roomCard summary .contextHelp{margin-inline-start:4px}
         #previewCard[hidden],#previewCard [hidden]{display:none!important}
+        .nativeStatus{margin-block:10px 4px;line-height:1.55;overflow-wrap:anywhere}
+        .nativeStatus[data-active=true]{color:var(--primary-color);font-weight:600}
+        .visionStats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:10px;margin-block:12px}
+        .visionStats div{background:var(--secondary-background-color);padding:10px;border-radius:10px;color:var(--secondary-text-color);font-size:13px;overflow-wrap:anywhere}
+        .visionStats strong{display:block;color:var(--primary-text-color);font-weight:500;font-size:17px;font-variant-numeric:tabular-nums}
+        #visionPanel small{color:var(--secondary-text-color);line-height:1.5}
         #previewCard{box-sizing:border-box;min-width:0;background:var(--card-background-color)}
         #previewCanvas{display:block;width:100%;height:auto;max-height:58vh;object-fit:contain;background:#101316;border-radius:10px}
         #previewCaption{color:var(--secondary-text-color);font-size:14px;margin:10px 0 5px}
@@ -848,17 +979,37 @@ class ReolinkRooms extends HTMLElement {
         <details id="previewCard" class="wide roomCard" hidden>
           <summary><span data-label="previewTitle"></span></summary>
           <div class="previewBody">
+            <div class="row">
+              <label><span data-label="visionSource"></span>
+                <select id="previewSource">
+                  <option value="both" data-label="bothVision"></option>
+                  <option value="local" data-label="localVision"></option>
+                  <option value="camera" data-label="nativeVision"></option>
+                </select>
+              </label>
+            </div>
             <canvas id="previewCanvas" role="img" hidden></canvas>
             <div id="previewCaption" role="status"></div>
             <div id="previewLegend"></div>
+            <div id="previewNative" class="nativeStatus" hidden></div>
+            <div id="previewSpeed" class="visionStats" hidden></div>
             <div class="row">
               <button id="previewRefresh" type="button" data-label="previewRefresh"></button>
               <label><input id="previewMarks" type="checkbox" checked> <span data-label="previewMarks"></span></label>
               <label><input id="previewAuto" type="checkbox"> <span data-label="previewAuto"></span></label>
             </div>
-            <small data-label="previewNote"></small>
+            <small id="previewLocalNote" data-label="visionLocalHelp"></small>
+            <small id="previewNativeNote" data-label="visionNativeTip"></small>
             <small id="previewBattery" hidden data-label="previewBattery"></small>
           </div>
+        </details>
+        <details id="visionPanel" class="wide roomCard" hidden>
+          <summary><span data-label="visionInfo"></span></summary>
+          <div class="row"><button id="visionReload" type="button" data-label="visionReload"></button></div>
+          <div id="visionEvents" class="nativeStatus" role="status"></div>
+          <small data-label="visionNativeTip"></small>
+          <div id="visionMetrics" class="visionStats"></div>
+          <small data-label="visionMeasure"></small>
         </details>
         <div id="configHost" class="wide" role="tabpanel" hidden></div>
         <div id="calibration" role="tabpanel" aria-labelledby="roomTab">
@@ -1124,13 +1275,14 @@ class ReolinkRooms extends HTMLElement {
       this.version=data.version;
       this.defaultOrder=data.cameras;
       this.classes = data.classes;
+      this.objectNames=data.objects;
       this.catalog = data.profiles;
       this.applyOrder();
       if(data.cameras.length){
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0151");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0160");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1189,6 +1341,7 @@ class ReolinkRooms extends HTMLElement {
     this.refreshHelp();
     this.lang=this.language;
     if(this.frameImage)this.drawPreview();
+    if(this.camera && this.el("visionPanel").open)this.readRecognition();
     if(this.camera){
       for(const option of this.el("topic").options)option.text=this.t(option.value+"Tab");
       this.updateTabs();
@@ -1466,6 +1619,12 @@ class ReolinkRooms extends HTMLElement {
     const cameras=!!this.cameraTabs;
     const general=!!this.generalOpen;
     el("general").hidden=!general;
+    const showVision=!general && this.currentView==="detection" && !!this.camera;
+    el("visionPanel").hidden=!showVision;
+    if(!showVision && el("visionPanel").open){
+      el("visionPanel").open=false;
+      this.clearRecognition();
+    }
     const showPreview=!general && this.currentView==="device" && !!this.camera;
     el("previewCard").hidden=!showPreview;
     if(!showPreview && (this.frameRequest || this.frameImage || el("previewCard").open))this.clearPreview();
@@ -1611,8 +1770,14 @@ class ReolinkRooms extends HTMLElement {
       }
     }
     const previousKey=this.camera?.key;
-    if(previousKey!==el("camera").value)this.clearPreview();
+    if(previousKey!==el("camera").value){
+      this.clearPreview();
+      this.clearRecognition();
+      el("previewSource").value="both";
+      this.previewMode();
+    }
     this.camera=this.cameras.find(c=>c.key===el("camera").value);
+    if(this.camera && previousKey!==this.camera.key && el("visionPanel").open)this.readRecognition();
     if(this.settings && this.settings.key!==this.camera.key){
       this.settings.key=this.camera.key;
       this.settings.load();

@@ -1107,3 +1107,19 @@ Aktiviere die Folge nur bei Bedarf. Bildabrufe können Akkukameras wecken. Ein T
 ### Audiopegel
 
 Öffne **Audio** und aktiviere die Analyse. Speichere und warte auf einen neuen Messwert. Beobachte den Raum zuerst bei Ruhe und dann bei einem normalen Ruf. Pro Sekunde bleibt der höchste gemessene 100-ms-Pegel als Balken sichtbar. Die gestrichelte Linie folgt dem eingegebenen Rufschwellwert. Erst **Audio speichern** aktiviert den neuen Wert für die Erkennung. Die Mindestdauer und der Stimmfilter können Treffer unterdrücken. [Audio einrichten](audio.md)
+
+<a name="previewsource"></a>
+
+### Erkennungsquelle
+
+Lokal analysiert ein Bild in Home Assistant. Kamera zeigt die gemeldeten KI-Ereignisse. Beide hält die Ergebnisse getrennt.
+
+Prüfe unter **Kamera → Kameravorschau** ein aktuelles Bild. Vergleiche unter **Erkennung → Erkennungsstatus und Leistung** den letzten Gerätestatus und die lokalen Zeiten. [Messwerte und Erkennung](erkennung.md)
+
+<a name="visionreload"></a>
+
+### Erkennungsstatus abrufen
+
+Liest die letzten Messwerte und Kamerameldungen des Kanals, ohne ein Bild anzufordern.
+
+Prüfe unter **Kamera → Kameravorschau** ein aktuelles Bild. Vergleiche unter **Erkennung → Erkennungsstatus und Leistung** den letzten Gerätestatus und die lokalen Zeiten. [Messwerte und Erkennung](erkennung.md)

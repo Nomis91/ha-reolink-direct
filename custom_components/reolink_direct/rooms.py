@@ -17,6 +17,7 @@ from . import DOMAIN
 from . import camera_controls, settings
 from .calibration import suggest
 from .optics import PROFILES, camera_info, profiles, profile, correct, fit_rectangle
+from .recognition import OBJECTS, native_status
 from .floor import CLASSES, transform, project, draw_plan
 
 METRES = vol.All(vol.Coerce(float), vol.Range(min=0.25, max=100))
@@ -116,7 +117,7 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["list", "guide", "levels", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
+    vol.Required("action"): vol.In(["list", "guide", "levels", "recognition", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
     vol.Optional("control"): vol.All(str, vol.Length(min=1, max=48)),
     vol.Optional("desired"): vol.Any(bool, int, str),
     vol.Optional("expected"): vol.Any(None, bool, int, float, str),
@@ -125,6 +126,7 @@ class Room:
     vol.Optional("previous"): settings.AUDIO,
     vol.Optional("step"): vol.In(["device", "detection", "streams", "audio", "room", "done"]),
     vol.Optional("key"): str,
+    vol.Optional("source"): vol.In(["both", "local", "camera"]),
     vol.Optional("room"): ROOM,
     vol.Optional("optics"): OPTICS,
     vol.Optional("points"): POINTS,
@@ -143,6 +145,7 @@ async def room_command(hass, connection, msg):
         integration = await async_get_integration(hass, DOMAIN)
         connection.send_result(msg["id"], {
             "version": integration.version,
+            "objects": OBJECTS,
             "classes": CLASSES, "profiles": profiles(),
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
                          "guide": e.data.get("setup_steps", {}).get(str(ch), "device"),
@@ -175,6 +178,12 @@ async def room_command(hass, connection, msg):
             return
         connection.send_result(msg["id"], controls)
         return
+    if action == "recognition":
+        connection.send_result(msg["id"], {
+            "camera": native_status(entry.runtime_data, channel),
+            "performance": scanner.performance.status(),
+        })
+        return
     if action == "levels":
         monitor = entry.runtime_data.monitors.get(channel)
         result = monitor.history.snapshot(monotonic()) if monitor else None
@@ -196,9 +205,14 @@ async def room_command(hass, connection, msg):
     result = None
     try:
         if action == "annotated":
-            jpeg, boxes = await scanner.annotated_frame(CLASSES)
+            source = msg.get("source", "both")
+            jpeg, boxes = await scanner.annotated_frame(local=source != "camera")
+            native = native_status(entry.runtime_data, channel) if source != "local" else None
             picture, _ = await hass.async_add_executor_job(preview, jpeg)
-            connection.send_result(msg["id"], {"picture": picture, "boxes": boxes})
+            connection.send_result(msg["id"], {
+                "picture": picture, "boxes": boxes, "native": native,
+                "performance": scanner.performance.status() if source != "camera" else None,
+            })
             return
         if action in ("picture", "frame", "auto"):
             async with asyncio.timeout(35):
@@ -254,5 +268,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=0151", require_admin=True,
+        module_url=url + "?v=0160", require_admin=True,
     )

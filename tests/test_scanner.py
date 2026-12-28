@@ -16,7 +16,10 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
             modules[name] = ModuleType(name)
         modules["camera_test"].DOMAIN = "rd"
         modules["camera_test.vision"].load_model = Mock()
-        modules["camera_test.vision"].count_people = Mock(return_value=2)
+        modules["camera_test.vision"].detect = Mock()
+        modules["camera_test.recognition"] = ModuleType("camera_test.recognition")
+        stats = Path(__file__).resolve().parents[1] / "custom_components/reolink_direct/recognition.py"
+        exec(compile(stats.read_text(encoding="utf-8-sig"), str(stats), "exec"), modules["camera_test.recognition"].__dict__)
         modules["homeassistant.core"].callback = lambda f: f
         class TranslatedError(RuntimeError):
             def __init__(self, *, translation_domain, translation_key, translation_placeholders=None):
@@ -32,7 +35,7 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         path = Path(__file__).resolve().parents[1] / "custom_components/reolink_direct/scanner.py"
         with patch.dict(sys.modules, modules):
             exec(compile(path.read_text(encoding="utf-8-sig"), str(path), "exec"), module.__dict__)
-        self.hass = SimpleNamespace(data={"rd_vision_session": object()}, async_add_executor_job=AsyncMock(return_value=2))
+        self.hass = SimpleNamespace(data={"rd_vision_session": object()}, async_add_executor_job=AsyncMock(return_value=[(0,.91,.2,.3),(0,.74,.5,.5),(16,.86,.1,.4),(56,.89,.45,.72)]))
         self.host = SimpleNamespace(get_snapshot=AsyncMock(return_value=b"frame"))
         coordinator = SimpleNamespace(hass=self.hass, host=self.host, config_entry=SimpleNamespace(entry_id="test"))
         self.first = module.Scanner(coordinator, 0)
@@ -49,6 +52,9 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         await self.second.run(None)
         self.host.get_snapshot.assert_awaited_once_with(1, stream="main")
         self.send.assert_called_once_with(self.hass, "test_vision_1", 2)
+        self.assertEqual(self.second.objects, {"person": 2, "dog": 1, "chair": 1})
+        self.assertEqual(self.second.performance.status()["samples"], 1)
+        self.assertIsNone(self.first.performance.status())
         self.assertAlmostEqual(self.timer.call_args.args[1], 60, delta=1)
 
     async def test_failed_image_reschedules(self):

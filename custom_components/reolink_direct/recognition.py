@@ -1,0 +1,136 @@
+"""Per-channel timing and class counts for the existing local YOLOX model."""
+from collections import Counter, deque
+from time import monotonic
+
+# COCO class indices in YOLOX output order. Floor projection has its own subset.
+OBJECTS = (
+    ("Person","Person"),
+    ("Fahrrad","Bicycle"),
+    ("Auto","Car"),
+    ("Motorrad","Motorcycle"),
+    ("Flugzeug","Airplane"),
+    ("Bus","Bus"),
+    ("Zug","Train"),
+    ("Lkw","Truck"),
+    ("Boot","Boat"),
+    ("Ampel","Traffic light"),
+    ("Hydrant","Fire hydrant"),
+    ("Stoppschild","Stop sign"),
+    ("Parkuhr","Parking meter"),
+    ("Bank","Bench"),
+    ("Vogel","Bird"),
+    ("Katze","Cat"),
+    ("Hund","Dog"),
+    ("Pferd","Horse"),
+    ("Schaf","Sheep"),
+    ("Kuh","Cow"),
+    ("Elefant","Elephant"),
+    ("Bär","Bear"),
+    ("Zebra","Zebra"),
+    ("Giraffe","Giraffe"),
+    ("Rucksack","Backpack"),
+    ("Regenschirm","Umbrella"),
+    ("Handtasche","Handbag"),
+    ("Krawatte","Tie"),
+    ("Koffer","Suitcase"),
+    ("Frisbee","Frisbee"),
+    ("Ski","Skis"),
+    ("Snowboard","Snowboard"),
+    ("Ball","Sports ball"),
+    ("Drachen","Kite"),
+    ("Baseballschläger","Baseball bat"),
+    ("Baseballhandschuh","Baseball glove"),
+    ("Skateboard","Skateboard"),
+    ("Surfbrett","Surfboard"),
+    ("Tennisschläger","Tennis racket"),
+    ("Flasche","Bottle"),
+    ("Weinglas","Wine glass"),
+    ("Tasse","Cup"),
+    ("Gabel","Fork"),
+    ("Messer","Knife"),
+    ("Löffel","Spoon"),
+    ("Schüssel","Bowl"),
+    ("Banane","Banana"),
+    ("Apfel","Apple"),
+    ("Sandwich","Sandwich"),
+    ("Orange","Orange"),
+    ("Brokkoli","Broccoli"),
+    ("Karotte","Carrot"),
+    ("Hotdog","Hot dog"),
+    ("Pizza","Pizza"),
+    ("Donut","Donut"),
+    ("Kuchen","Cake"),
+    ("Stuhl","Chair"),
+    ("Sofa","Couch"),
+    ("Topfpflanze","Potted plant"),
+    ("Bett","Bed"),
+    ("Esstisch","Dining table"),
+    ("Toilette","Toilet"),
+    ("Fernseher","TV"),
+    ("Laptop","Laptop"),
+    ("Maus","Mouse"),
+    ("Fernbedienung","Remote"),
+    ("Tastatur","Keyboard"),
+    ("Handy","Cell phone"),
+    ("Mikrowelle","Microwave"),
+    ("Backofen","Oven"),
+    ("Toaster","Toaster"),
+    ("Spüle","Sink"),
+    ("Kühlschrank","Refrigerator"),
+    ("Buch","Book"),
+    ("Uhr","Clock"),
+    ("Vase","Vase"),
+    ("Schere","Scissors"),
+    ("Teddybär","Teddy bear"),
+    ("Haartrockner","Hair dryer"),
+    ("Zahnbürste","Toothbrush"),
+)
+
+
+def summarize(hits):
+    """Stable keys for automations, independent of the UI language."""
+    return dict(Counter(OBJECTS[kind][1].lower().replace(" ", "_") for kind, *_ in hits))
+
+
+class Performance:
+    """Keep durations only. No snapshots, coordinates or detections in history."""
+
+    def __init__(self):
+        self.recent = deque(maxlen=30)
+
+    def record(self, started, received, begin, end, failed=False):
+        self.recent.append({
+            "at": end,
+            "image": round(1000*(received-started), 1),
+            "analysis": None if failed else round(1000*(end-begin), 1),
+            "wait": round(1000*(begin-received), 1),
+            "total": round(1000*(end-started), 1),
+        })
+
+    def status(self):
+        if not self.recent:
+            return None
+        last = self.recent[-1]
+        times = [sample["analysis"] for sample in self.recent if sample["analysis"] is not None]
+        return {
+            "image": last["image"], "analysis": last["analysis"],
+            "wait": last["wait"], "total": last["total"],
+            "mean": round(sum(times)/len(times), 1) if times else None,
+            "samples": len(times), "errors": len(self.recent)-len(times),
+            "age": max(0, round(monotonic()-last["at"])),
+        }
+
+
+def native_status(coordinator, channel):
+    """Read the same channel-specific state as the integration's AI binary sensors."""
+    host = coordinator.host
+    if not coordinator.last_update_success:
+        return None
+    try:
+        states = {}
+        for kind in host.ai_supported_types(channel):
+            active = host.ai_detected(kind, channel)
+            states[kind] = active if isinstance(active, bool) else None
+        return states
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return None

@@ -1107,3 +1107,19 @@ Use repeated snapshots only when needed. Battery cameras can wake up. Switching 
 ### Audio level
 
 Open **Audio**, enable analysis and save. Compare quiet background noise with a call. Bars represent the highest 100 ms RMS level per second. The dashed line follows the draft call threshold. Save audio to activate changes. Duration and voice filtering can prevent an alert even above the line. [Audio setup](english.md)
+
+<a name="previewsource"></a>
+
+### Detection source
+
+Local processes a frame in Home Assistant. Camera reads reported AI events. Both keeps results separate.
+
+Open **Camera → Camera preview** for a fresh snapshot. Under **Detection → Detection status and performance**, review cached AI flags and timings. [Detection guide](english.md)
+
+<a name="visionreload"></a>
+
+### Refresh detection status
+
+Read the last measurements and camera events for this channel without requesting a frame.
+
+Open **Camera → Camera preview** for a fresh snapshot. Under **Detection → Detection status and performance**, review cached AI flags and timings. [Detection guide](english.md)

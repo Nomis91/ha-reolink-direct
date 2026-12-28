@@ -36,5 +36,14 @@ class Battery(CameraEntity, SensorEntity):
 
 class PeopleCount(VisionResult, SensorEntity):
     @property
+    def extra_state_attributes(self):
+        attributes = dict(super().extra_state_attributes or {})
+        if self.count is not None:
+            scanner = self.coordinator.scanners[self.channel]
+            attributes["local_objects"] = dict(scanner.objects)
+            attributes["local_performance"] = scanner.performance.status()
+        return attributes
+
+    @property
     def native_value(self):
         return self.count

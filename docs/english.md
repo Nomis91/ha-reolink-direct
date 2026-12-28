@@ -40,6 +40,12 @@ In **Camera**, **Detection** and **Streams**, a search box appears when the tab 
 
 Open **Audio** with analysis enabled. Bars show the highest 100 ms RMS value each second for one minute. Gaps mean missing samples. Compare quiet periods and calls, then adjust the dashed threshold and save. Levels are digital dBFS, with 0 at full scale. The chart uses the existing source and opens no extra stream.
 
+## Camera events and local analysis
+
+Select **Both sources**, **Camera detection** or **Local image analysis** in Camera preview. Camera reports are the last known channel events. They may refer to a different moment and have no coordinates. Local analysis uses all 80 COCO classes on the displayed frame. Compare sources separately. Only the local model draws boxes.
+
+Under **Detection → Detection status and performance**, refresh the last reported AI state and timings without loading a new frame. Snapshot, model wait, local analysis and total are in milliseconds. The mean includes successful analyses within the last 30 checks per channel. Model confidence is separate from processing speed. The person count sensor keeps its numeric meaning. Automated and manual checks provide the attributes `local_objects` (for example `dog`, `person` and `chair`) and `local_performance`. Existing room selections remain scoped to supported classes.
+
 ## Camera preview
 
 Expand **Camera → Camera preview** to load a snapshot and mark people in cyan and other supported objects in yellow. Toggle markers to compare the same frame. The percentage is model confidence. Refresh once or request another image five seconds after each completed check. Repeated snapshots may wake a battery camera. Collapse the panel or change channels or topics to stop. The preview does not require RTSP and does not publish sensor events.

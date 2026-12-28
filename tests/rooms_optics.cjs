@@ -95,6 +95,41 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
  assert.deepEqual(drawn[0],[160,90,320,180]);
  assert.equal(drawn.length,4);
  assert.equal(pending[0][1],5000);
+ // Native reports are independent of frame boxes and must not invent coordinates.
+ const sourceApi=p.api;
+ const nameTable=p.objectNames;
+ p.objectNames={0:["Person","Person"],16:["Hund","Dog"],56:["Stuhl","Chair"]};
+ const selectedLanguage=p.language;
+ p.language="en";
+ fields.previewSource.value="camera";
+ fields.previewAuto.checked=false;
+ p.api=async (action,opts)=>{
+   assert.equal(action,"annotated");
+   assert.equal(opts.source,"camera");
+   return {picture:"camera",native:{people:true,dog_cat:false},boxes:null};
+ };
+ await p.fetchPreview();
+ assert.equal(drawn.length,0);
+ assert.match(fields.previewNative.textContent,/Person/);
+ assert.equal(fields.previewSpeed.hidden,true);
+ assert.equal(fields.previewMarks.disabled,true);
+ fields.previewSource.value="local";
+ p.api=async (action,opts)=>{
+   assert.equal(opts.source,"local");
+   return {picture:"local",boxes:[[16,83,0.2,0.3,0.7,0.8]],performance:{analysis:0,image:160,total:220,mean:15}};
+ };
+ await p.fetchPreview();
+ assert.equal(fields.previewNative.hidden,true);
+ assert.match(fields.previewLegend.textContent,/Dog/);
+ assert.equal(fields.previewSpeed.hidden,false);
+ assert.equal(fields.previewCanvas.hidden,false);
+ assert.equal(drawn.length,2);
+ fields.previewSource.value="both";
+ p.language=selectedLanguage;
+ p.api=sourceApi;
+ p.objectNames=nameTable;
+ await p.fetchPreview();
+ console.log("Independent native reports, local object labels, performance and source selection OK");
  fields.previewMarks.checked=false;
  fields.previewMarks.onchange();
  assert.equal(drawn.length,0);

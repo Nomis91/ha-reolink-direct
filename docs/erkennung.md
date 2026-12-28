@@ -2,6 +2,41 @@
 
 [Startseite](../README.md) · [Installation](installation.md) · [Bedienung](panel.md) · [Audio](audio.md) · [Räume](raum.md) · [Fehlerhilfe](betrieb.md)
 
+## Zwei Quellen vergleichen
+
+Öffne **Kamera → Kameravorschau** und wähle eine Quelle. Die Auswahl gilt für die Vorschau. Die Binärsensoren der Kamera und das Prüfintervall behalten ihre Einstellungen.
+
+| Quelle | Anzeige | Bedeutung |
+| --- | --- | --- |
+| Kamerainterne Erkennung | Aktive Meldungen und unterstützte KI-Klassen des Kanals | Letzter von der Kamera gemeldeter Stand. Eine Meldung kann länger aktiv sein als das Motiv im Bild. |
+| Lokale Bildanalyse | Rahmen, Modellwert und Anzahl pro erkannter Klasse | Home Assistant wertet genau das angezeigte Bild lokal aus. |
+| Beide Quellen | Beide Ergebnisse separat | Zeigt zum Beispiel eine Kamerameldung „Tier“ und zwei lokal erkannte Hunde. Addiere die Ergebnisse nicht. |
+
+Bei **Kamerainterne Erkennung** ruft die Vorschau ein Einzelbild ab und überspringt das lokale Modell. Der Reolink-Status stammt aus den gemeldeten Ereignissen. Die Kamera liefert hier weder Koordinaten noch eine Anzahl. Fehlende Unterstützung, ein unbekannter Status und keine aktive Meldung werden getrennt angezeigt. Ein fehlender Kamerastatus blockiert die lokale Erkennung nicht.
+
+## Leistung in Millisekunden
+
+Unter **Erkennung → Erkennungsstatus und Leistung** liest **Status aktualisieren** den letzten Stand ohne Bildabruf. Bei lokaler Auswertung zeigt die Vorschau die Messwerte für das neue Bild. Pro Kanal werden die Zeiten der letzten 30 lokalen Prüfungen seit dem Laden im Arbeitsspeicher gehalten.
+
+- **Bildabruf** misst die Wartezeit auf das Einzelbild. Aufwachen und Netzwerk können den Wert erhöhen.
+- **Modell und Wartezeit** umfasst den ersten Modellabruf, das Laden und das Warten auf andere Kanäle.
+- **Lokale Auswertung** umfasst Bildaufbereitung, Modellberechnung und das Zusammenführen überlappender Treffer im Hintergrundprozess. Sie misst die Zeit bis zur Rückgabe des Auswertungsauftrags.
+- **Gesamtzeit** reicht vom Start des Abrufs bis zum Ende der Auswertung. Bildübertragung zum Browser und Zeichnen sind darin nicht enthalten.
+- **Ø Auswertung** mittelt die erfolgreichen Auswertungen im Fenster. Fehlgeschlagene Modellprüfungen zählen separat. Fehler vor Erhalt eines Bildes gehen nicht ein.
+
+Vergleiche bei gleichbleibendem Motiv mehrere Prüfungen und beachte den ersten Modellstart. Ein hoher Prozentwert an einem Rahmen ist eine Modellschätzung für diesen einzelnen Treffer. Er misst weder die Verarbeitungsgeschwindigkeit noch die allgemeine Trefferquote.
+
+## Tiere und Gegenstände
+
+Die lokale Prüfung berücksichtigt alle 80 COCO-Klassen des vorhandenen YOLOX-Modells. Beispiele sind Katze, Hund, Vogel, Pferd, Auto, Fahrrad, Rucksack, Flasche, Stuhl, Sofa, Laptop und Handy. Sie erkennt Objektarten. Individuelle Namen oder Identitäten werden nicht bestimmt. Für die Raumprojektion bleibt die bisherige Auswahl an Klassen gültig.
+
+Bei einer manuellen oder zeitgesteuerten Personenprüfung bleibt der Sensorwert die Anzahl der Menschen. Das Attribut `local_objects` enthält die erkannten Klassen als englische Schlüssel und die Zahl der Treffer, z. B. `{"person": 2, "dog": 1, "chair": 3}`. `local_performance` enthält die Messwerte der Prüfung. Die Vorschau selbst aktualisiert keine Sensoren. Beispiel für eine Template-Bedingung mit angepasster Entitäts-ID:
+
+```jinja
+{% set objects = state_attr('sensor.deine_kamera_personen_im_bild', 'local_objects') %}
+{{ objects is mapping and objects.get('dog', 0) > 0 }}
+```
+
 ## Welcher Sensor passt zur Aufgabe?
 
 | Frage | Entität | Datenquelle |

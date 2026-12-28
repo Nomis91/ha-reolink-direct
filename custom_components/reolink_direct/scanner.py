@@ -9,7 +9,8 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
 
 from . import DOMAIN
-from .vision import load_model, count_people
+from .recognition import OBJECTS, Performance, summarize
+from .vision import detect, load_model
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,6 +27,8 @@ class Scanner:
         self.busy = False
         self.closed = False
         self.room = None
+        self.performance = Performance()
+        self.objects = {}
 
     @callback
     def configure(self, seconds):
@@ -61,27 +64,33 @@ class Scanner:
                     self.hass.data[key] = await self.hass.async_add_executor_job(load_model, directory)
         return self.hass.data[key], lock
 
-    async def annotated_frame(self, classes):
+    async def annotated_frame(self, local=True):
         """Read a single frame without publishing sensor or floor plan events."""
         from .vision import preview_boxes
 
         if self.busy or self.closed:
             raise HomeAssistantError(translation_domain=DOMAIN, translation_key="scan_busy")
         self.busy = True
+        started = monotonic()
         try:
             async with asyncio.timeout(35):
                 jpeg = await self.host.get_snapshot(self.channel, stream="main")
             if not jpeg or self.closed:
                 raise ValueError("no_frame")
+            if not local:
+                return jpeg, None
+            received = begin = monotonic()
             try:
                 model, lock = await self._model()
                 async with lock:
+                    begin = monotonic()
                     boxes = await self.hass.async_add_executor_job(
-                        preview_boxes, model, jpeg, list(classes)
+                        preview_boxes, model, jpeg, range(len(OBJECTS))
                     )
+                self.performance.record(started, received, begin, monotonic())
             except Exception as exc:
+                self.performance.record(started, received, begin, monotonic(), failed=True)
                 _LOGGER.debug("Preview detection unavailable: %s", type(exc).__name__)
-                # A missing model must never be shown as zero detections.
                 boxes = None
             return jpeg, boxes
         finally:
@@ -100,26 +109,32 @@ class Scanner:
             self.cancel()
             self.cancel = None
         try:
-            model, lock = await self._model()
             async with asyncio.timeout(35):
                 jpeg = await self.host.get_snapshot(self.channel, stream="main")
             if not jpeg:
                 raise HomeAssistantError(
                     translation_domain=DOMAIN, translation_key="no_frame",
                 )
-            async with lock:
-                config = self.room.config if self.room else None
-                if config:
-                    from .vision import detect
+            received = begin = monotonic()
+            try:
+                model, lock = await self._model()
+                async with lock:
+                    begin = monotonic()
                     hits = await self.hass.async_add_executor_job(
-                        detect, model, jpeg, set(config["classes"]) | {0}
+                        detect, model, jpeg, range(len(OBJECTS))
                     )
-                    count = sum(kind == 0 for kind, *_ in hits)
-                    if self.room.config is config and not self.closed:
-                        await self.room.publish(hits)
-                else:
-                    count = await self.hass.async_add_executor_job(count_people, model, jpeg)
+            except Exception:
+                self.performance.record(started, received, begin, monotonic(), failed=True)
+                raise
+            self.performance.record(started, received, begin, monotonic())
+            self.objects = summarize(hits)
+            count = self.objects.get("person", 0)
+            config = self.room.config if self.room else None
+            if config and not self.closed:
+                selected = set(config["classes"]) | {0}
+                await self.room.publish([hit for hit in hits if hit[0] in selected])
         except Exception as exc:
+            self.objects = {}
             if self.room and self.room.config:
                 await self.room.publish()
             async_dispatcher_send(self.hass, self.signal, None)
