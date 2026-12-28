@@ -82,6 +82,24 @@ class EventsTest(unittest.TestCase):
 
 
 class NativeIndexTests(unittest.IsolatedAsyncioTestCase):
+    async def test_wake_retries_subscription_and_keeps_direct_clear(self):
+        from unittest.mock import AsyncMock
+
+        scope = {}
+        exec((ROOT / "events.py").read_text("utf8"), scope)
+        owner = SimpleNamespace(direct_events=True, last_alarm={}, host=Mock(), store_alarm=Mock())
+
+        async def subscribe():
+            owner.last_alarm[0] = (1, {"people": False})
+
+        owner.request_events = AsyncMock(side_effect=subscribe)
+        scope["read_index"] = AsyncMock(return_value=({"people": 2}, "files", 1))
+        index = scope["AlarmIndex"](owner)
+        await index.check(0)
+        await index.check(0)
+        owner.request_events.assert_awaited_once()
+        owner.store_alarm.assert_not_called()
+
     async def test_old_firmware_uses_native_recording_flags(self):
         import sys
         from datetime import datetime, timedelta

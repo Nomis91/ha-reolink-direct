@@ -27,8 +27,9 @@ async def read_index(host, channel, seconds, *, file_only=False):
     async with asyncio.timeout(22):
         if not file_only:
             try:
-                _, groups = await host.baichuan.search_vod_type(channel, start, now)
-            except (ReolinkError, NotImplementedError, AttributeError):
+                async with asyncio.timeout(7):
+                    _, groups = await host.baichuan.search_vod_type(channel, start, now)
+            except (ReolinkError, NotImplementedError, AttributeError, TimeoutError):
                 file_only = True
             else:
                 for flag, kind in TRIGGERS.items():
@@ -66,8 +67,10 @@ class AlarmIndex:
             return self.diagnostic.get(channel, {"status": "busy"})
         async with lock:
             self.last[channel] = monotonic()
-            began = monotonic()
             previous = owner.last_alarm.get(channel)
+            # A sleeping camera can miss the initial subscription at startup.
+            await owner.request_events()
+            began = monotonic()
             try:
                 recent, method, count = await read_index(
                     owner.host, channel, 3600 if diagnostic else 75,
