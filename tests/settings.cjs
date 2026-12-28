@@ -2,7 +2,7 @@
 const fs=require("node:fs"), vm=require("node:vm"), assert=require("node:assert/strict");
 const dir="custom_components/reolink_direct/";
 function field(){
-  return {before(...siblings){this.beforeNodes=siblings;},children:[],options:[],style:{},dataset:{},add(option){this.options.push(option);},
+  return {after(){},before(...siblings){this.beforeNodes=siblings;},children:[],options:[],style:{},dataset:{},add(option){this.options.push(option);},
     replaceChildren(...items){this.children=items;},append(...items){this.children.push(...items);},
     prepend(...items){this.children.unshift(...items);},setAttribute(key,v){this[key]=v;},
     checkValidity(){return this.reportValidity();},
@@ -48,6 +48,13 @@ const panel={
 };
 const host={attachShadow(){return {...field(),host:this};}};
 (async()=>{
+ const helpKeys=new Set();
+ panel.helpButton=(key,title)=>{
+   helpKeys.add(key);
+   const icon=field();
+   icon.title=title;
+   return icon;
+ };
  const page=new Settings(panel,host);
  assert.ok(!code.includes("callService("));
  assert.ok(!code.includes("this.ha.states["));
@@ -192,5 +199,8 @@ const host={attachShadow(){return {...field(),host:this};}};
  delayed[0]({...snapshot,audio:{...audio,words:"A"}});
  await first;
  assert.equal(page.audio.words,"B");
+ for(const key of ["setting_people_interval","setting_listen","saveAudio","revertAudio","retry","findSetting"]){
+   assert.ok(helpKeys.has(key),key);
+ }
  console.log("Settings: topic tabs, independent disclosure, hidden validation, direct per-camera settings, drafts, localization, audio save and camera race OK");
 })().catch(err=>{console.error(err);process.exitCode=1;});

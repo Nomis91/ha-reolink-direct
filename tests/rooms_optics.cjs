@@ -15,6 +15,42 @@ vm.runInNewContext(fs.readFileSync("custom_components/reolink_direct/rooms.js","
   if(data.action==="optical")return {width:2.5,depth:2.8,edges:[2.5,2.8,2.5,2.8],points,mismatch:0,tilt_effect:.1,hints:[]};
  }};
  await p.start();
+ // Context help must work without contacting Home Assistant or selecting a different camera.
+ const helpCalls=calls.length;
+ const previousCamera=p.camera;
+ const makeHelpNode=context.document.createElement;
+ context.document.createElement=()=>({...field(),dataset:{}});
+ fields.helpDialog.showModal=()=>{fields.helpDialog.open=true;};
+ const helpEvent={preventDefault(){},stopPropagation(){}};
+ const mark=p.helpButton("setting_people_interval");
+ assert.equal(mark.type,"button");
+ assert.equal(mark["aria-haspopup"],"dialog");
+ mark.onclick(helpEvent);
+ assert.equal(fields.helpDialog.open,true);
+ assert.match(fields.helpDescription.textContent,/0/);
+ assert.match(fields.helpDocs.href,/hilfe[.]md#setting_people_interval$/);
+
+ p.language="en";
+ p.helpButton("setting_privacy","Privacy").onclick(helpEvent);
+ assert.match(fields.helpDocs.href,/help[.]md#setting_privacy$/);
+ assert.equal(fields.helpTitle.textContent,"Privacy");
+ assert.equal(p.camera,previousCamera);
+ assert.equal(calls.length,helpCalls);
+ assert.equal(p.helpButton("unknown"),null);
+ p.language="de";
+ context.document.createElement=makeHelpNode;
+ delete fields.helpDialog.showModal;
+ const sources=fs.readFileSync("custom_components/reolink_direct/rooms.js","utf8");
+ const keys=vm.runInNewContext("Object.keys(HELP)",context);
+ for(const language of ["help","hilfe"]){
+   const guide=fs.readFileSync("docs/"+language+".md","utf8");
+   for(const key of keys)assert.ok(guide.includes('name="'+key.toLowerCase()+'"'),key);
+ }
+ for(const hit of sources.matchAll(/<(?:button|input|select|textarea)\b[^>]*? id="(\w+)"/g)){
+   assert.ok(hit[1]==="helpClose" || keys.includes(hit[1]),hit[1]);
+ }
+ console.log("Bilingual local dialogs and deep links OK",keys.length);
+
  fields.height.value='2';fields.height.oninput();
  fields.distance.value="2";fields.derive.onclick();
  assert.equal(+fields.tilt.value,45);

@@ -1,0 +1,1077 @@
+# Reolink Direct · Hilfe zu den Funktionen
+
+[Startseite](../README.md) · [Panel](panel.md) · [Fehlerhilfe](betrieb.md)
+
+Wähle die Kamera und den Kanal, bevor du Werte änderst. Das Fragezeichen öffnet die Hilfe lokal. Erst beim Aufruf der ausführlichen Anleitung wird GitHub kontaktiert.
+
+## Navigation und Einrichtung
+
+<a name="camera"></a>
+
+### Kamera auswählen
+
+Wähle den gewünschten Kanal. Speichere offene Änderungen vor dem Wechsel.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="topic"></a>
+
+### Thema auswählen
+
+Das gewählte Thema bleibt beim Kamerawechsel geöffnet.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="generaltab"></a>
+
+### Allgemein
+
+Hier legst du die Ansicht für dein Profil in diesem Browser fest.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="bytopic"></a>
+
+### Themen
+
+Die Tabs wechseln den Bereich für die gewählte Kamera.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="bycamera"></a>
+
+### Kameras
+
+Vergleiche dasselbe Thema über mehrere Kameras. Änderungen gelten nur für das gewählte Gerät.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="startcamera"></a>
+
+### Startkamera
+
+Beim nächsten Öffnen wird dieser Kanal gewählt. Fehlt er, öffnet sich die erste geladene Kamera.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="starttopic"></a>
+
+### Startthema
+
+Ein festes Startthema hat Vorrang vor dem gespeicherten Assistentenschritt.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="cameraorder"></a>
+
+### Reihenfolge
+
+Die Sortierung gilt für Liste und Tabs. Favoriten stehen in jeder Gruppe vorn.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="camerasearch"></a>
+
+### Kameras suchen
+
+Gib einen Teil des Namens, Modells oder gespeicherten Raums ein.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="camerafilter"></a>
+
+### Kamerafilter
+
+Der Filter wirkt zusammen mit dem Suchtext nur in der Übersicht.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="clearfilter"></a>
+
+### Filter löschen
+
+Zeigt wieder alle geladenen Kameras. Sterne bleiben erhalten.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="resetprefs"></a>
+
+### Ansicht zurücksetzen
+
+Entfernt Favoriten und Startvorgaben in diesem Browser. Die Kamera behält ihre Werte.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="returnpanel"></a>
+
+### Zurück zum Panel
+
+Öffnet das zuvor gewählte Thema mit deinen offenen Eingaben.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="guidetoggle"></a>
+
+### Einrichtungsassistent
+
+Blende die Anleitung ein oder aus. Du kannst sie pro Kanal erneut starten.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="guideback"></a>
+
+### Schritt wechseln
+
+Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="guidenext"></a>
+
+### Schritt wechseln
+
+Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="overviewtitle"></a>
+
+### Kameraübersicht
+
+Mit dem Stern setzt du Favoriten nach vorn. Öffnen wechselt zur Kamera.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="systeminfo"></a>
+
+### Systeminformationen
+
+Vergleiche vor einem Fehlerbericht die installierte Version mit der Veröffentlichung.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="devicetab"></a>
+
+### Kamera
+
+Hier findest du die von der Firmware angebotenen Gerätefunktionen.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="detectiontab"></a>
+
+### Erkennung
+
+Unterscheide Kameraereignisse von der lokalen Einzelbildprüfung.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="streamstab"></a>
+
+### Streams
+
+Der Hauptstream liefert Details, der Nebenstream spart Bandbreite.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="findsetting"></a>
+
+### Einstellung suchen
+
+Suche nach Gruppe oder Regler. Escape löscht die Suche und stellt die Rubriken wieder her.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+<a name="retry"></a>
+
+### Erneut laden
+
+Liest den aktuellen Stand. Sichere offene Änderungen vor dem Neuladen.
+
+Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
+
+## Audioanalyse
+
+<a name="audiotab"></a>
+
+### Audio
+
+Die Analyse benötigt eine Tonquelle. Speichern lädt den Geräteeintrag neu.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="saveaudio"></a>
+
+### Audio speichern
+
+Lädt den Eintrag mit allen Kanälen neu. Prüfe anschließend die Pegelanzeige.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="revertaudio"></a>
+
+### Audio verwerfen
+
+Lädt die zuletzt gespeicherten Audiowerte in den Entwurf.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_listen"></a>
+
+### Audioanalyse aktivieren
+
+Startet die laufende Analyse des gewählten Audiostreams. Prüfe danach den Pegel.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_audio_source"></a>
+
+### Andere Tonquelle (optional, Kamera mit RTSP-Ton)
+
+Wähle ein Mikrofon im überwachten Raum. Alle Audiomelder nutzen diese Quelle.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_noise"></a>
+
+### Geräusche erkennen
+
+Erkennt plötzliche Pegelanstiege gegenüber dem Hintergrund.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_noise_rise"></a>
+
+### Anstieg über Hintergrund (dB, 3–35)
+
+Mehr Dezibel erfordern einen größeren Unterschied zum Hintergrund.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_noise_duration"></a>
+
+### Geräuschdauer (100-ms-Schritte, 1–30)
+
+Bestimmt, wie lange ein Geräusch über der Schwelle bleiben muss.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_call"></a>
+
+### Laute Rufe nach Pegel erkennen
+
+Erkennt anhaltend laute Signale, auch ohne Worterkennung.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_voice_filter"></a>
+
+### Rufe auf stimmähnliche Klänge beschränken
+
+Sucht nach Obertönen einer Stimme. Auch Musik kann auslösen.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_threshold"></a>
+
+### Rufschwelle (dBFS)
+
+Ein Wert näher an 0 dBFS erfordert ein lauteres Signal.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_duration"></a>
+
+### Mindestdauer (100-ms-Schritte)
+
+Eine längere Mindestdauer blendet kurze Spitzen aus.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_siren"></a>
+
+### Sirenen mit wechselnder Tonhöhe erkennen
+
+Sucht nach wiederholten Tonhöhenwechseln. Gleichmäßige Töne können ausbleiben.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_siren_level"></a>
+
+### Mindestpegel der Sirene (dBFS, −70 bis −5)
+
+Leise Sirenen benötigen eine niedrigere Pegelschwelle.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_siren_cycles"></a>
+
+### Tonwechselzyklen in 8 Sekunden (1–5)
+
+Mehr Tonwechsel reduzieren kurze Fehlalarme und verlängern die Reaktionszeit.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_speech"></a>
+
+### Wörter und Sätze erkennen (Wyoming erforderlich)
+
+Sendet kurze Tonabschnitte zur Transkription an den gewählten Dienst. Prüfe den Datenschutz.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_words"></a>
+
+### Wörter oder Sätze, durch Kommas getrennt
+
+Begriffe durch Kommas trennen. Teste auch ähnlich klingende Wörter.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_language"></a>
+
+### Sprache der Spracherkennung
+
+Wähle die tatsächlich gesprochene Sprache unabhängig von der Panelsprache.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+<a name="setting_engine"></a>
+
+### Wyoming-Spracherkennung
+
+Wähle den Wyoming-Dienst, der Zugriff auf die Tonabschnitte erhalten soll.
+
+Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
+
+## Räume einmessen
+
+<a name="roomtab"></a>
+
+### Räume einmessen
+
+Ordne sichtbare Bodenpunkte einem Grundriss zu. Nach jeder Kamerabewegung prüfen.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="auto"></a>
+
+### Automatisch einmessen
+
+Prüfe alle vier vorgeschlagenen Bodenecken vor dem Speichern.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="load"></a>
+
+### Kamerabild laden
+
+Lädt ein aktuelles Einzelbild. Halte die Kamera danach in derselben Position.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="scan"></a>
+
+### Jetzt prüfen
+
+Wertet ein neues Bild mit dem gespeicherten Grundriss aus. Entwürfe zuerst speichern.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="profile"></a>
+
+### Objektivprofil
+
+Vergleiche Modellvariante und Zoom mit dem Vorschlag. Bei Abweichungen die Bildwinkel manuell setzen.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="height"></a>
+
+### Montagehöhe
+
+Miss senkrecht vom Boden bis zur Mitte des Objektivs in Metern.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="tilt"></a>
+
+### Neigung
+
+Waagerecht entspricht 0 Grad, senkrecht nach unten 90 Grad.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="distance"></a>
+
+### Bodenabstand
+
+Miss am Boden vom Lot unter der Kamera bis zum Punkt im Bildzentrum.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="derive"></a>
+
+### Neigung berechnen
+
+Berechnet aus Höhe und Bodenabstand den Blickwinkel. Das Fadenkreuz muss auf dem Boden liegen.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="hfov"></a>
+
+### Horizontaler Bildwinkel
+
+Trage den horizontalen Winkel des aktuellen Bildausschnitts ein. Ein Diagonalwert verfälscht die Breite.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="vfov"></a>
+
+### Vertikaler Bildwinkel
+
+Verwende den vertikalen Bildwinkel bei der gewählten Zoomstufe.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="roll"></a>
+
+### Drehung
+
+Korrigiert eine seitlich verdrehte Montage. Prüfe waagerechte Kanten.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="radial"></a>
+
+### Randkorrektur
+
+Beginne mit 0. Vergleiche bekannte Strecken in der Mitte und am Bildrand.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="estimate"></a>
+
+### Maße schätzen
+
+Markiere ein Rechteck am Boden. Vergleiche den Vorschlag mit einer gemessenen Strecke.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="checklens"></a>
+
+### Maße vergleichen
+
+Prüft die eingegebenen Seiten gegen die Projektion. Bei Abweichungen Winkel und Ecken prüfen.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="undo"></a>
+
+### Letzten Punkt entfernen
+
+Entfernt die zuletzt gesetzte Ecke des Entwurfs.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="reset"></a>
+
+### Neu markieren
+
+Leert die Markierungen im Entwurf. Die gespeicherte Messung bleibt bis zum Speichern erhalten.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="revert"></a>
+
+### Entwurf verwerfen
+
+Stellt die zuletzt gespeicherte Raumgeometrie wieder her.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="name"></a>
+
+### Raumname
+
+Nutze einen eindeutigen Namen. Danach findest du die Kamera auch über die Raumsuche.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="relative"></a>
+
+### Relative Positionen
+
+Beide Achsen reichen von 0 bis 100 Prozent. Beim Wechsel der Einheit die Zonen prüfen.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="width"></a>
+
+### Breite
+
+Miss die Strecke zwischen Bodenpunkt 1 und 2 in Metern.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="depth"></a>
+
+### Tiefe
+
+Miss die Strecke zwischen Bodenpunkt 2 und 3 in Metern.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="zone"></a>
+
+### Bereich
+
+Gib einen eindeutigen Namen ein und tippe im Plan auf den Mittelpunkt.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="radius"></a>
+
+### Radius
+
+Legt den Abstand vom Mittelpunkt zum Rand fest. Beachte Meter oder Prozent.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="save"></a>
+
+### Einmessung speichern
+
+Ersetzt die gespeicherte Geometrie dieses Kanals. Prüfe Eckpunkte und Zonen.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="remove"></a>
+
+### Einmessung löschen
+
+Entfernt den gespeicherten Raum und seine Zonen für diesen Kanal.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Dokumentiere benötigte Maße und Zonen vorher. Nach dem Löschen ist eine neue Einmessung erforderlich. [Neu einmessen](raum.md)
+
+<a name="recognition"></a>
+
+### Objektklassen
+
+Wähle die Klassen, deren Positionen im Plan erscheinen sollen.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="zonestitle"></a>
+
+### Zonen bearbeiten
+
+Prüfe die Kreisgrenzen mit einem Test am Rand. Erst Speichern übernimmt Änderungen.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+<a name="plan"></a>
+
+### Grundriss
+
+Die untere Mitte des Erkennungsrahmens liefert die geschätzte Position.
+
+Unter **Räume einmessen** den Kanal prüfen und ein Bild in der später verwendeten Blickrichtung laden. Kontrolliere die gespeicherte Messung mit einem bekannten Standort. Prüfe nach Zoom oder Schwenk die Zuordnung erneut. [Schritt für Schritt mit vier Bodenecken](raum.md)
+
+## Kamera
+
+<a name="setting_pir"></a>
+
+### PIR-Bewegungssensor
+
+Aktiviert den Infrarotsensor für bewegte Wärmequellen.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **PIR-Bewegungssensor**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_ir_lights"></a>
+
+### Infrarotlicht bei Nacht
+
+Beleuchtet die Szene bei Dunkelheit. Glas kann Infrarotlicht zurückwerfen.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Infrarotlicht bei Nacht**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_power_led"></a>
+
+### Status-LED
+
+Schaltet die sichtbare Betriebsanzeige der Kamera.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Status-LED**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_spotlight"></a>
+
+### Scheinwerfer
+
+Schaltet weißes Licht zur Ausleuchtung der Szene.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Scheinwerfer**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_brightness_light"></a>
+
+### Helligkeit des Scheinwerfers
+
+Regelt die Leistung des Scheinwerfers. Prüfe helle Flächen auf Überbelichtung.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Helligkeit des Scheinwerfers**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_mode"></a>
+
+### Tag-Nacht-Modus
+
+Legt fest, ob die Kamera automatisch zwischen Tag und Nacht wechselt.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Tag-Nacht-Modus**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_flicker"></a>
+
+### Anti-Flimmern
+
+Passt die Belichtung an künstliches Licht an. In Deutschland zuerst 50 Hz testen.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Anti-Flimmern**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_night_threshold"></a>
+
+### Schwelle für Tag-Nacht-Umschaltung
+
+Verschiebt den Helligkeitspunkt der Tag-Nacht-Umschaltung. In der Dämmerung prüfen.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Schwelle für Tag-Nacht-Umschaltung**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_image_brightness"></a>
+
+### Bildhelligkeit
+
+Verschiebt die Bildhelligkeit. Prüfe Schatten und helle Fenster gleichzeitig.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Bildhelligkeit**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_image_contrast"></a>
+
+### Bildkontrast
+
+Verändert den Abstand zwischen hellen und dunklen Bildteilen.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Bildkontrast**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_image_saturation"></a>
+
+### Farbsättigung
+
+Regelt die Farbintensität. Nutze einen bekannten Gegenstand als Referenz.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Farbsättigung**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_image_sharpness"></a>
+
+### Bildschärfe
+
+Betont Kanten. Zu hohe Werte verstärken Rauschen und helle Säume.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Bildschärfe**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_image_hue"></a>
+
+### Farbton
+
+Korrigiert den Farbton. Vergleiche bei gleichbleibendem Licht.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Farbton**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_autofocus"></a>
+
+### Autofokus
+
+Lässt die Kamera nach einer Änderung des Bildausschnitts selbst scharfstellen.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Autofokus**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_focus"></a>
+
+### Manueller Fokus
+
+Stelle bei festem Motiv nach. Autofokus kann den Wert überschreiben.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Manueller Fokus**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_zoom"></a>
+
+### Optischer Zoom
+
+Ändert den Bildausschnitt. Danach Raum und Zonen neu prüfen.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Optischer Zoom**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_tracking"></a>
+
+### Automatisches Tracking
+
+Die Kamera folgt erkannten Zielen. Bewegungen verändern die Zuordnung zum Grundriss.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Automatisches Tracking**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_tracking_disappear_time"></a>
+
+### Rückkehr nach Verschwinden
+
+Legt fest, wie lange die Kamera auf ein verschwundenes Ziel wartet.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Rückkehr nach Verschwinden**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_tracking_stop_time"></a>
+
+### Rückkehr bei Stillstand
+
+Bestimmt die Wartezeit bei einem stehenden Ziel.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Rückkehr bei Stillstand**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_guard"></a>
+
+### Automatisch zur Startposition
+
+Aktiviert die automatische Rückkehr zur gespeicherten Blickrichtung.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Automatisch zur Startposition**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_guard_time"></a>
+
+### Rückkehrzeit zur Startposition
+
+So lange wartet die Kamera vor der Rückkehr zur Startposition.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Rückkehrzeit zur Startposition**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_guard_here"></a>
+
+### Aktuelle Position als Startposition setzen
+
+Überschreibt die bisherige Startposition mit der aktuellen Ausrichtung.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Aktuelle Position als Startposition setzen**. Prüfe vor der Ausführung Kameraname und Kanal. Löse die Aktion einmal aus und bestätige die Rückfrage. Warte auf die Rückmeldung und prüfe das Ergebnis in der Liveansicht, bevor du den Befehl wiederholst.
+
+<a name="setting_calibrate"></a>
+
+### PTZ kalibrieren
+
+Bewegt die Kamera zur Kalibrierung der Motoren. Schwenkbereich vorher freihalten.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **PTZ kalibrieren**. Prüfe vor der Ausführung Kameraname und Kanal. Löse die Aktion einmal aus und bestätige die Rückfrage. Warte auf die Rückmeldung und prüfe das Ergebnis in der Liveansicht, bevor du den Befehl wiederholst.
+
+<a name="setting_privacy"></a>
+
+### Privatsphäre-Modus
+
+Kann Bild und Ereignisse unterbrechen. Prüfe anschließend die Verfügbarkeit.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Privatsphäre-Modus**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_recording"></a>
+
+### Aufzeichnung bei Ereignis
+
+Steuert die Aufzeichnung nach dem Zeitplan der Kamera. Prüfe Speicher und Zeitplan.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Aufzeichnung bei Ereignis**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_post_record"></a>
+
+### Nachaufzeichnungszeit
+
+Verlängert den gespeicherten Clip nach dem Ereignis. Mehr Zeit benötigt mehr Speicher.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Nachaufzeichnungszeit**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_record_audio"></a>
+
+### Audio aufnehmen
+
+Nimmt Mikrofonton in Kameraclips auf. Prüfe, wer diese Clips abrufen darf.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Audio aufnehmen**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_email"></a>
+
+### E-Mail bei Ereignis
+
+Nutzt Empfänger und E-Mail-Zeitplan der Kamera für Ereignisse.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **E-Mail bei Ereignis**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_ftp"></a>
+
+### FTP-Upload
+
+Überträgt Dateien an das konfigurierte FTP-Ziel. Prüfe Ziel und freien Speicher.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **FTP-Upload**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_push"></a>
+
+### Push-Benachrichtigungen
+
+Schaltet Ereignisbenachrichtigungen der Kamera-App gemäß Zeitplan.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Push-Benachrichtigungen**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_siren_event"></a>
+
+### Sirene bei Ereignis
+
+Kann bei Erkennung einen lauten Alarm auslösen. Vor dem Aktivieren Zeitplan prüfen.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Sirene bei Ereignis**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_volume"></a>
+
+### Lautstärke
+
+Regelt die Wiedergabelautstärke am Gerät. Beginne mit einem niedrigen Wert.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Lautstärke**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Wenn der Regler fehlt, prüfe Kanal, Firmware und Kamerarechte. [Kamerasteuerung](panel.md)
+
+<a name="setting_model"></a>
+
+### Modell
+
+Identifiziert die Gerätevariante für die Wahl des passenden Objektivprofils.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Modell**. Lies den Wert unter Wartung ab. Ist er unbekannt, prüfe die Geräteinformationen in der App. Für Supportanfragen reichen Modell und Versionsstand.
+
+<a name="setting_firmware"></a>
+
+### Installierte Firmware
+
+Vergleiche den installierten Stand mit der genauen Hardwarevariante.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Installierte Firmware**. Lies den Wert unter Wartung ab. Ist er unbekannt, prüfe die Geräteinformationen in der App. Für Supportanfragen reichen Modell und Versionsstand.
+
+<a name="setting_update_available"></a>
+
+### Verfügbare Firmware
+
+Zeigt einen bekannten Hinweis. Öffnen startet keine Aktualisierung.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Verfügbare Firmware**. Lies den Wert unter Wartung ab. Ist er unbekannt, prüfe die Geräteinformationen in der App. Für Supportanfragen reichen Modell und Versionsstand.
+
+<a name="setting_sync_time"></a>
+
+### Uhrzeit mit NTP synchronisieren
+
+Gleicht die Kamerazeit ab. Vergleiche anschließend den Zeitstempel im Bild.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Uhrzeit mit NTP synchronisieren**. Prüfe vor der Ausführung Kameraname und Kanal. Löse die Aktion einmal aus und bestätige die Rückfrage. Warte auf die Rückmeldung und prüfe das Ergebnis in der Liveansicht, bevor du den Befehl wiederholst.
+
+<a name="setting_reboot"></a>
+
+### Neu starten
+
+Unterbricht Bild und Ereignisse während des Neustarts. Plane eine freie Zeit ein.
+
+Öffne **Kamera** für den gewünschten Kanal und suche nach **Neu starten**. Prüfe vor der Ausführung Kameraname und Kanal. Löse die Aktion einmal aus und bestätige die Rückfrage. Warte auf die Rückmeldung und prüfe das Ergebnis in der Liveansicht, bevor du den Befehl wiederholst.
+
+## Erkennung
+
+<a name="setting_sensitivity"></a>
+
+### PIR-Empfindlichkeit
+
+Passt die Reaktion des PIR-Sensors an. Prüfe nahe und entfernte Bewegungen.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **PIR-Empfindlichkeit**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_motion"></a>
+
+### Bewegungsempfindlichkeit
+
+Reagiert auf Bildveränderungen. Bei Fehlalarmen durch Schatten die Empfindlichkeit senken.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Bewegungsempfindlichkeit**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_baby"></a>
+
+### Babyschrei-Empfindlichkeit
+
+Stellt die kamerainterne Erkennung von Babygeschrei ein. Prüfe sie getrennt von der lokalen Tonanalyse.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Babyschrei-Empfindlichkeit**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_people_interval"></a>
+
+### Intervall der lokalen Personenprüfung
+
+Prüft lokal Einzelbilder in Sekunden. 0 pausiert die Automatik. Kurze Besuche zwischen Prüfungen können fehlen.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Intervall der lokalen Personenprüfung**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_ai_people"></a>
+
+### KI-Empfindlichkeit · Person
+
+Regelt die kamerainterne Erkennung für Person. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **KI-Empfindlichkeit · Person**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_delay_people"></a>
+
+### Verzögerung · Person
+
+So lange muss die Kamera die Klasse Person erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Verzögerung · Person**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_ai_vehicle"></a>
+
+### KI-Empfindlichkeit · Fahrzeug
+
+Regelt die kamerainterne Erkennung für Fahrzeug. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **KI-Empfindlichkeit · Fahrzeug**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_delay_vehicle"></a>
+
+### Verzögerung · Fahrzeug
+
+So lange muss die Kamera die Klasse Fahrzeug erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Verzögerung · Fahrzeug**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_ai_dog_cat"></a>
+
+### KI-Empfindlichkeit · Haustier
+
+Regelt die kamerainterne Erkennung für Haustier. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **KI-Empfindlichkeit · Haustier**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_delay_dog_cat"></a>
+
+### Verzögerung · Haustier
+
+So lange muss die Kamera die Klasse Haustier erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Verzögerung · Haustier**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_ai_animal"></a>
+
+### KI-Empfindlichkeit · Tier
+
+Regelt die kamerainterne Erkennung für Tier. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **KI-Empfindlichkeit · Tier**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_delay_animal"></a>
+
+### Verzögerung · Tier
+
+So lange muss die Kamera die Klasse Tier erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Verzögerung · Tier**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_ai_non_motor"></a>
+
+### KI-Empfindlichkeit · Zweirad
+
+Regelt die kamerainterne Erkennung für Zweirad. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **KI-Empfindlichkeit · Zweirad**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_delay_non_motor"></a>
+
+### Verzögerung · Zweirad
+
+So lange muss die Kamera die Klasse Zweirad erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Verzögerung · Zweirad**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_ai_face"></a>
+
+### KI-Empfindlichkeit · Gesicht
+
+Regelt die kamerainterne Erkennung für Gesicht. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **KI-Empfindlichkeit · Gesicht**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_delay_face"></a>
+
+### Verzögerung · Gesicht
+
+So lange muss die Kamera die Klasse Gesicht erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Verzögerung · Gesicht**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_ai_package"></a>
+
+### KI-Empfindlichkeit · Paket
+
+Regelt die kamerainterne Erkennung für Paket. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **KI-Empfindlichkeit · Paket**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+<a name="setting_delay_package"></a>
+
+### Verzögerung · Paket
+
+So lange muss die Kamera die Klasse Paket erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.
+
+Öffne **Erkennung** für den gewünschten Kanal und suche nach **Verzögerung · Paket**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Teste die gewünschte Erkennung einmal mit und einmal ohne Ziel. [Erkennung prüfen](erkennung.md)
+
+## Streams
+
+<a name="setting_main_bit_rate"></a>
+
+### Bitrate Hauptstream
+
+Mehr Daten für Details im Hauptstream erhöhen die Netzlast.
+
+Öffne **Streams** für den gewünschten Kanal und suche nach **Bitrate Hauptstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
+
+<a name="setting_sub_bit_rate"></a>
+
+### Bitrate Nebenstream
+
+Senke die Bitrate für eine flüssigere Vorschau bei schwachem WLAN.
+
+Öffne **Streams** für den gewünschten Kanal und suche nach **Bitrate Nebenstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
+
+<a name="setting_main_frame_rate"></a>
+
+### Bildrate Hauptstream
+
+Mehr Bilder pro Sekunde zeigen schnelle Bewegungen flüssiger.
+
+Öffne **Streams** für den gewünschten Kanal und suche nach **Bildrate Hauptstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
+
+<a name="setting_sub_frame_rate"></a>
+
+### Bildrate Nebenstream
+
+Regelt die Bildrate der Vorschau. Prüfe sie mit einer Bewegung vor der Kamera.
+
+Öffne **Streams** für den gewünschten Kanal und suche nach **Bildrate Nebenstream**. Notiere den Ausgangswert. Ändere nur diesen Regler, drücke **Übernehmen** und kontrolliere nach dem erneuten Laden, ob der Wert übernommen wurde. Vergleiche dasselbe bewegte Motiv vor und nach der Änderung. Ein laufender Stream kann kurz aussetzen.
+
+## Weitere Aktionen
+
+<a name="zonedelete"></a>
+
+### Zone entfernen
+
+Entfernt diesen Kreis aus dem Entwurf. Speichern übernimmt die neue Liste. Vergleiche vor dem Speichern die übrigen Namen und Radien. Bei einem Versehen lade den gespeicherten Entwurf erneut, bevor du speicherst.
+
+<a name="corners"></a>
+
+### Bodenecken
+
+Wähle die Nummer der Ecke und tippe dann auf den Boden im Foto. Markiere alle vier Punkte im Uhrzeigersinn. Wähle die nähere Bodenkante für besser sichtbare Punkte. Die Strecke 1–2 entspricht der Breite und 2–3 der Tiefe. Prüfe nach dem Speichern mit einer Person in der Mitte.
+
+<a name="applyvalue"></a>
+
+### Übernehmen
+
+Schreibt nur den zugehörigen Wert auf die Kamera. Kontrolliere danach die Rückmeldung. Notiere den Ausgangswert. Wähle eine vom Gerät angebotene Option und bestätige sie. Bei einer Konfliktmeldung den aktuellen Wert erneut laden und vergleichen.

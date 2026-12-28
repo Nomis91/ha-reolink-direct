@@ -194,7 +194,7 @@ function toggle(value) {
 const style = `
   :host{display:block;color:var(--primary-text-color)}
   *{box-sizing:border-box}
-  .filterSettings{display:block;width:100%;max-width:460px;margin:0 0 14px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color)}
+  .filterSettings{display:inline-block;width:calc(100% - 40px);max-width:460px;margin:0 0 14px;box-sizing:border-box;padding:8px 12px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color)}
   [hidden]{display:none!important}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px;align-items:start}
   details,footer{background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:var(--ha-card-border-radius,14px);padding:16px;min-width:0}
@@ -207,6 +207,12 @@ const style = `
   p,small{color:var(--secondary-text-color);line-height:1.55;overflow-wrap:anywhere}
   p{margin:6px 0 14px}
   .control,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .contextHelp{display:inline-grid;place-items:center;min-height:36px;min-width:34px;background:transparent;color:var(--primary-color);border:0;padding:4px;cursor:help;vertical-align:middle}
+  .contextHelp span{display:grid;place-items:center;width:18px;height:18px;font:600 14px system-ui;border:1px solid currentColor;border-radius:50%}
+  .control{position:relative}
+  .control>.contextHelp{position:absolute;inset-inline-end:0;top:3px;z-index:1}
+  .control:has(.contextHelp){padding-inline-end:36px;box-sizing:border-box}
+  .control:has(.contextHelp){min-height:38px}
   .control{padding-block:11px;border-top:1px solid var(--divider-color)}
   label{display:block;flex:1;min-width:min(185px,100%);line-height:1.45;overflow-wrap:anywhere}
   label:has(input[type=checkbox]){display:flex;align-items:center;gap:12px;cursor:pointer}
@@ -266,6 +272,7 @@ export class CameraSettings {
 
   failed(){
     this.root.replaceChildren(node("style",style),node("p",this.t("loadFailed")),button(this.t("retry"),()=>this.load()));
+    if(this.panel.helpButton)this.root.append(this.panel.helpButton("retry"));
   }
 
   async localize(){
@@ -273,7 +280,7 @@ export class CameraSettings {
     if(!this.data)return;
     try{
       if(!this.ui[lang]){
-        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=0122",{cache:"no-cache"});
+        const response=await fetch("/reolink_direct_static/locale/"+lang+".json?v=0130",{cache:"no-cache"});
         if(!response.ok)throw Error();
         this.ui[lang]=await response.json();
       }
@@ -320,12 +327,16 @@ export class CameraSettings {
         this.audioDirty=false;
         this.render();
       });
-      footer.append(this.save,this.revert);
+      footer.append(this.save);
+      if(this.panel.helpButton)footer.append(this.panel.helpButton("saveAudio"));
+      footer.append(this.revert);
+      if(this.panel.helpButton)footer.append(this.panel.helpButton("revertAudio"));
     }
     footer.append(this.message,button(this.t("retry"),()=>{
       if(this.saving)return;
       if(!this.dirty||confirm(this.t("unsaved")))this.load();
     }));
+    if(this.panel.helpButton)footer.append(this.panel.helpButton("retry"));
     this.sync();
     this.feedback(this.notice);
   }
@@ -345,11 +356,13 @@ export class CameraSettings {
     return card;
   }
 
-  row(card,title,input){
+  row(card,title,input,key){
     const row=node("div",undefined,"control"), label=node("label");
     if(input.type==="checkbox")label.append(input,node("span",title));
     else label.append(node("span",title),input);
     row.append(label);
+    const help=this.panel.helpButton?.("setting_"+key,title);
+    if(help)row.append(help);
     card.append(row);
     if(this.view!=="audio"){
       const group=card.children[0].textContent;
@@ -381,6 +394,7 @@ export class CameraSettings {
     const empty=node("p",this.t("noMatch"));
     empty.setAttribute("role","status");
     this.grid.before(input,empty);
+    if(this.panel.helpButton)input.after(this.panel.helpButton("findSetting"));
     input.oninput=()=>{
       this.query=input.value;
       const terms=this.query.trim().toLocaleLowerCase(this.language).split(/\s+/).filter(Boolean);
@@ -418,7 +432,7 @@ export class CameraSettings {
       const card=this.cards.get(group) ?? this.section(group);
       const title=this.title(item.key)+(item.unit?" ("+item.unit+")":"");
       if(item.type==="info"){
-        this.row(card,title,node("output",String(item.value)));
+        this.row(card,title,node("output",String(item.value)),item.key);
         this.controls.set(item.key,{item});
         continue;
       }
@@ -427,13 +441,13 @@ export class CameraSettings {
       let input,apply;
       if(item.type==="button"){
         input=button(this.t("perform"),()=>this.apply(item.key));
-        this.row(card,title,input);
+        this.row(card,title,input,item.key);
       }else{
         if(item.type==="switch")input=toggle(value);
         else if(item.type==="select"){
           input=choices(Object.fromEntries(item.options.map(k=>[k,nativeLabels[k]?this.t(k):k])),value);
         }else input=numeric(value,item.min,item.max,item.step);
-        const row=this.row(card,title,input);
+        const row=this.row(card,title,input,item.key);
         apply=button(this.t("save_action"),()=>this.apply(item.key));
         row.append(apply);
         if(item.key.endsWith("_interval"))row.append(node("small",this.t("interval")+(this.data.battery===true?" "+this.t("batteryHint"):"")));
@@ -537,7 +551,7 @@ export class CameraSettings {
           this.feedback(this.audioDirty?"pending":null);
           this.sync();
         };
-        this.row(card,config.data[key],input);
+        this.row(card,config.data[key],input,key);
         this.fields.set(key,input);
       }
       if(section==="sound"){

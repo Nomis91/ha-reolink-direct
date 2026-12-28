@@ -1,5 +1,141 @@
 // Values sent by the camera service stay stable across language changes.
 const VIEWS = ["device","detection","streams","audio","room"];
+const HELP_URL="https://github.com/Nomis91/ha-reolink-direct/blob/main/docs/";
+const HELP={
+  zoneDelete: ["Zone entfernen","Remove zone","Entfernt diesen Kreis aus dem Entwurf. Speichern übernimmt die neue Liste.","Remove this circle from the draft. Save to persist the new list."],
+  corners: ["Bodenecken","Floor corners","Wähle die Nummer der Ecke und tippe dann auf den Boden im Foto. Markiere alle vier Punkte im Uhrzeigersinn.","Select the corner number, then tap the floor in the photo. Mark all four clockwise."],
+  applyValue: ["Übernehmen","Apply","Schreibt nur den zugehörigen Wert auf die Kamera. Kontrolliere danach die Rückmeldung.","Write the adjacent value only. Check the response afterwards."],
+  camera: ["Kamera auswählen", "Select camera", "Wähle den gewünschten Kanal. Speichere offene Änderungen vor dem Wechsel.", "Choose a channel. Save drafts before switching."],
+  topic: ["Thema auswählen", "Select topic", "Das gewählte Thema bleibt beim Kamerawechsel geöffnet.", "The selected topic stays open when you change cameras."],
+  generalTab: ["Allgemein", "General", "Hier legst du die Ansicht für dein Profil in diesem Browser fest.", "Choose how the panel looks for your profile in this browser."],
+  byTopic: ["Themen", "Topics", "Die Tabs wechseln den Bereich für die gewählte Kamera.", "Tabs switch topics for the selected camera."],
+  byCamera: ["Kameras", "Cameras", "Vergleiche dasselbe Thema über mehrere Kameras. Änderungen gelten nur für das gewählte Gerät.", "Compare a topic across cameras. Changes apply to the selected device."],
+  startCamera: ["Startkamera", "Startup camera", "Beim nächsten Öffnen wird dieser Kanal gewählt. Fehlt er, öffnet sich die erste geladene Kamera.", "This channel opens on the next visit. The first loaded camera is the fallback."],
+  startTopic: ["Startthema", "Startup topic", "Ein festes Startthema hat Vorrang vor dem gespeicherten Assistentenschritt.", "A fixed startup topic takes priority over the saved wizard step."],
+  cameraOrder: ["Reihenfolge", "Camera order", "Die Sortierung gilt für Liste und Tabs. Favoriten stehen in jeder Gruppe vorn.", "Sort the picker and tabs. Favorites come first."],
+  cameraSearch: ["Kameras suchen", "Find cameras", "Gib einen Teil des Namens, Modells oder gespeicherten Raums ein.", "Type part of a name, model or saved room."],
+  cameraFilter: ["Kamerafilter", "Camera filters", "Der Filter wirkt zusammen mit dem Suchtext nur in der Übersicht.", "Combine a filter with the search text to narrow the overview only."],
+  clearFilter: ["Filter löschen", "Clear filters", "Zeigt wieder alle geladenen Kameras. Sterne bleiben erhalten.", "Show all loaded channels and keep favorites."],
+  resetPrefs: ["Ansicht zurücksetzen", "Reset view", "Entfernt Favoriten und Startvorgaben in diesem Browser. Die Kamera behält ihre Werte.", "Clear local favorites and startup preferences. Camera values are retained."],
+  returnPanel: ["Zurück zum Panel", "Back to panel", "Öffnet das zuvor gewählte Thema mit deinen offenen Eingaben.", "Return to the previous topic and its drafts."],
+  guideToggle: ["Einrichtungsassistent", "Setup wizard", "Blende die Anleitung ein oder aus. Du kannst sie pro Kanal erneut starten.", "Show or hide the guide. You can restart it per channel."],
+  guideBack: ["Schritt wechseln", "Change step", "Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.", "Records your setup step. Apply changed controls separately."],
+  guideNext: ["Schritt wechseln", "Change step", "Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.", "Records your setup step. Apply changed controls separately."],
+  overviewTitle: ["Kameraübersicht", "Camera overview", "Mit dem Stern setzt du Favoriten nach vorn. Öffnen wechselt zur Kamera.", "Star favorites to keep them first. Open switches to that camera."],
+  systemInfo: ["Systeminformationen", "System information", "Vergleiche vor einem Fehlerbericht die installierte Version mit der Veröffentlichung.", "Compare the installed version with the release before filing a report."],
+  deviceTab: ["Kamera", "Camera", "Hier findest du die von der Firmware angebotenen Gerätefunktionen.", "This tab lists the device controls reported by the firmware."],
+  detectionTab: ["Erkennung", "Detection", "Unterscheide Kameraereignisse von der lokalen Einzelbildprüfung.", "Camera events and local snapshot checks have different timing."],
+  streamsTab: ["Streams", "Streams", "Der Hauptstream liefert Details, der Nebenstream spart Bandbreite.", "Use the main stream for detail and the substream to conserve bandwidth."],
+  audioTab: ["Audio", "Audio", "Die Analyse benötigt eine Tonquelle. Speichern lädt den Geräteeintrag neu.", "Analysis needs an audio source. Saving reloads the device entry."],
+  roomTab: ["Räume einmessen", "Room calibration", "Ordne sichtbare Bodenpunkte einem Grundriss zu. Nach jeder Kamerabewegung prüfen.", "Map visible floor points to a plan. Recheck after moving the camera."],
+  auto: ["Automatisch einmessen", "Auto calibration", "Prüfe alle vier vorgeschlagenen Bodenecken vor dem Speichern.", "Verify all four proposed floor corners before saving."],
+  load: ["Kamerabild laden", "Load frame", "Lädt ein aktuelles Einzelbild. Halte die Kamera danach in derselben Position.", "Loads a still image. Keep the camera in the same position afterwards."],
+  scan: ["Jetzt prüfen", "Scan now", "Wertet ein neues Bild mit dem gespeicherten Grundriss aus. Entwürfe zuerst speichern.", "Analyze a new frame using the saved floor plan. Save drafts first."],
+  profile: ["Objektivprofil", "Lens profile", "Vergleiche Modellvariante und Zoom mit dem Vorschlag. Bei Abweichungen die Bildwinkel manuell setzen.", "Match hardware and zoom to the proposed profile. Enter angles manually if needed."],
+  height: ["Montagehöhe", "Lens height", "Miss senkrecht vom Boden bis zur Mitte des Objektivs in Metern.", "Measure vertically from the floor to the lens centre in metres."],
+  tilt: ["Neigung", "Tilt", "Waagerecht entspricht 0 Grad, senkrecht nach unten 90 Grad.", "Horizontal is 0 degrees. Straight down is 90 degrees."],
+  distance: ["Bodenabstand", "Floor distance", "Miss am Boden vom Lot unter der Kamera bis zum Punkt im Bildzentrum.", "Measure along the floor from directly below the lens to the centre target."],
+  derive: ["Neigung berechnen", "Calculate tilt", "Berechnet aus Höhe und Bodenabstand den Blickwinkel. Das Fadenkreuz muss auf dem Boden liegen.", "Use height and distance to calculate tilt. The crosshair must point at the floor."],
+  hfov: ["Horizontaler Bildwinkel", "Horizontal field of view", "Trage den horizontalen Winkel des aktuellen Bildausschnitts ein. Ein Diagonalwert verfälscht die Breite.", "Use the current horizontal angle. A diagonal angle distorts width."],
+  vfov: ["Vertikaler Bildwinkel", "Vertical field of view", "Verwende den vertikalen Bildwinkel bei der gewählten Zoomstufe.", "Use the vertical angle for the current zoom level."],
+  roll: ["Drehung", "Roll", "Korrigiert eine seitlich verdrehte Montage. Prüfe waagerechte Kanten.", "Compensate for a tilted horizon. Check horizontal edges."],
+  radial: ["Randkorrektur", "Lens correction", "Beginne mit 0. Vergleiche bekannte Strecken in der Mitte und am Bildrand.", "Start at zero. Compare measured lengths in the centre and near the edge."],
+  estimate: ["Maße schätzen", "Estimate dimensions", "Markiere ein Rechteck am Boden. Vergleiche den Vorschlag mit einer gemessenen Strecke.", "Mark a rectangle on the floor. Compare the estimate with a measured distance."],
+  checkLens: ["Maße vergleichen", "Check dimensions", "Prüft die eingegebenen Seiten gegen die Projektion. Bei Abweichungen Winkel und Ecken prüfen.", "Compare measured sides with the projection. Check tilt and corners if they disagree."],
+  undo: ["Letzten Punkt entfernen", "Undo point", "Entfernt die zuletzt gesetzte Ecke des Entwurfs.", "Remove the last draft corner."],
+  reset: ["Neu markieren", "Start over", "Leert die Markierungen im Entwurf. Die gespeicherte Messung bleibt bis zum Speichern erhalten.", "Clear draft points. The saved calibration remains until you save."],
+  revert: ["Entwurf verwerfen", "Discard draft", "Stellt die zuletzt gespeicherte Raumgeometrie wieder her.", "Restore the last saved room geometry."],
+  name: ["Raumname", "Room name", "Nutze einen eindeutigen Namen. Danach findest du die Kamera auch über die Raumsuche.", "Use a distinctive room name so you can search by room."],
+  relative: ["Relative Positionen", "Relative positions", "Beide Achsen reichen von 0 bis 100 Prozent. Beim Wechsel der Einheit die Zonen prüfen.", "Both axes range from 0 to 100 percent. Recheck zones when changing units."],
+  width: ["Breite", "Width", "Miss die Strecke zwischen Bodenpunkt 1 und 2 in Metern.", "Measure the floor distance from corner 1 to 2 in metres."],
+  depth: ["Tiefe", "Depth", "Miss die Strecke zwischen Bodenpunkt 2 und 3 in Metern.", "Measure the floor distance from corner 2 to 3 in metres."],
+  zone: ["Bereich", "Zone", "Gib einen eindeutigen Namen ein und tippe im Plan auf den Mittelpunkt.", "Enter a unique name and tap the centre on the plan."],
+  radius: ["Radius", "Radius", "Legt den Abstand vom Mittelpunkt zum Rand fest. Beachte Meter oder Prozent.", "Sets the distance from centre to edge. Check the unit first."],
+  save: ["Einmessung speichern", "Save calibration", "Ersetzt die gespeicherte Geometrie dieses Kanals. Prüfe Eckpunkte und Zonen.", "Replace the saved geometry for this channel. Review corners and zones first."],
+  remove: ["Einmessung löschen", "Delete calibration", "Entfernt den gespeicherten Raum und seine Zonen für diesen Kanal.", "Remove the saved room and its zones for this channel."],
+  recognition: ["Objektklassen", "Object classes", "Wähle die Klassen, deren Positionen im Plan erscheinen sollen.", "Choose which types of objects appear on the map."],
+  zonesTitle: ["Zonen bearbeiten", "Edit zones", "Prüfe die Kreisgrenzen mit einem Test am Rand. Erst Speichern übernimmt Änderungen.", "Check the edges of each circle with a test. Save to persist changes."],
+  plan: ["Grundriss", "Floor plan", "Die untere Mitte des Erkennungsrahmens liefert die geschätzte Position.", "The bottom centre of the detection box estimates floor position."],
+  findSetting: ["Einstellung suchen", "Find a setting", "Suche nach Gruppe oder Regler. Escape löscht die Suche und stellt die Rubriken wieder her.", "Search groups or controls. Escape clears the filter and restores expanded sections."],
+  saveAudio: ["Audio speichern", "Save audio", "Lädt den Eintrag mit allen Kanälen neu. Prüfe anschließend die Pegelanzeige.", "Reloads the entry with all channels. Check the level afterwards."],
+  revertAudio: ["Audio verwerfen", "Discard audio edits", "Lädt die zuletzt gespeicherten Audiowerte in den Entwurf.", "Restore saved audio settings in the editor."],
+  retry: ["Erneut laden", "Reload", "Liest den aktuellen Stand. Sichere offene Änderungen vor dem Neuladen.", "Read the current state. Save pending changes before reloading."],
+  setting_listen: ["Audioanalyse aktivieren", "Enable audio analysis", "Startet die laufende Analyse des gewählten Audiostreams. Prüfe danach den Pegel.", "Starts continuous analysis of the selected audio stream. Check the level afterwards."],
+  setting_audio_source: ["Andere Tonquelle (optional, Kamera mit RTSP-Ton)", "Alternative audio source (optional camera with RTSP audio)", "Wähle ein Mikrofon im überwachten Raum. Alle Audiomelder nutzen diese Quelle.", "Choose a microphone in the monitored room. All sound detectors use it."],
+  setting_noise: ["Geräusche erkennen", "Detect sounds", "Erkennt plötzliche Pegelanstiege gegenüber dem Hintergrund.", "Detects sudden rises above the background level."],
+  setting_noise_rise: ["Anstieg über Hintergrund (dB, 3–35)", "Rise above background (dB, 3–35)", "Mehr Dezibel erfordern einen größeren Unterschied zum Hintergrund.", "More decibels require a larger change above background."],
+  setting_noise_duration: ["Geräuschdauer (100-ms-Schritte, 1–30)", "Sound duration (100 ms steps, 1–30)", "Bestimmt, wie lange ein Geräusch über der Schwelle bleiben muss.", "Sets how long noise must remain above the threshold."],
+  setting_call: ["Laute Rufe nach Pegel erkennen", "Detect loud calls by level", "Erkennt anhaltend laute Signale, auch ohne Worterkennung.", "Detect sustained loud sounds even without transcription."],
+  setting_voice_filter: ["Rufe auf stimmähnliche Klänge beschränken", "Restrict calls to voice-like sounds", "Sucht nach Obertönen einer Stimme. Auch Musik kann auslösen.", "Look for voice harmonics. Music can also trigger detection."],
+  setting_threshold: ["Rufschwelle (dBFS)", "Call threshold (dBFS)", "Ein Wert näher an 0 dBFS erfordert ein lauteres Signal.", "A value closer to 0 dBFS requires a louder signal."],
+  setting_duration: ["Mindestdauer (100-ms-Schritte)", "Minimum duration (100 ms steps)", "Eine längere Mindestdauer blendet kurze Spitzen aus.", "A longer minimum duration ignores brief peaks."],
+  setting_siren: ["Sirenen mit wechselnder Tonhöhe erkennen", "Detect sirens with changing pitch", "Sucht nach wiederholten Tonhöhenwechseln. Gleichmäßige Töne können ausbleiben.", "Looks for repeated pitch changes. Steady tones may be missed."],
+  setting_siren_level: ["Mindestpegel der Sirene (dBFS, −70 bis −5)", "Minimum siren level (dBFS, −70 to −5)", "Leise Sirenen benötigen eine niedrigere Pegelschwelle.", "Lower the level threshold for quiet sirens."],
+  setting_siren_cycles: ["Tonwechselzyklen in 8 Sekunden (1–5)", "Pitch cycles in 8 seconds (1–5)", "Mehr Tonwechsel reduzieren kurze Fehlalarme und verlängern die Reaktionszeit.", "More pitch cycles reject short sounds and increase response time."],
+  setting_speech: ["Wörter und Sätze erkennen (Wyoming erforderlich)", "Detect words and phrases (requires Wyoming)", "Sendet kurze Tonabschnitte zur Transkription an den gewählten Dienst. Prüfe den Datenschutz.", "Sends short audio clips to the selected transcription service. Review its privacy settings."],
+  setting_words: ["Wörter oder Sätze, durch Kommas getrennt", "Words or phrases separated by commas", "Begriffe durch Kommas trennen. Teste auch ähnlich klingende Wörter.", "Separate phrases with commas. Test similar sounding words too."],
+  setting_language: ["Sprache der Spracherkennung", "Speech recognition language", "Wähle die tatsächlich gesprochene Sprache unabhängig von der Panelsprache.", "Match the language being spoken, independently of the panel language."],
+  setting_engine: ["Wyoming-Spracherkennung", "Wyoming speech recognition", "Wähle den Wyoming-Dienst, der Zugriff auf die Tonabschnitte erhalten soll.", "Select the Wyoming service that should receive the audio clips."],
+  setting_pir: ["PIR-Bewegungssensor", "PIR motion sensor", "Aktiviert den Infrarotsensor für bewegte Wärmequellen.", "Enable passive infrared detection of moving heat sources."],
+  setting_sensitivity: ["PIR-Empfindlichkeit", "PIR sensitivity", "Passt die Reaktion des PIR-Sensors an. Prüfe nahe und entfernte Bewegungen.", "Adjust PIR response. Test motion at short and long distances."],
+  setting_motion: ["Bewegungsempfindlichkeit", "Motion sensitivity", "Reagiert auf Bildveränderungen. Bei Fehlalarmen durch Schatten die Empfindlichkeit senken.", "Responds to image changes. Reduce sensitivity if shadows trigger alerts."],
+  setting_baby: ["Babyschrei-Empfindlichkeit", "Baby crying sensitivity", "Stellt die kamerainterne Erkennung von Babygeschrei ein. Prüfe sie getrennt von der lokalen Tonanalyse.", "Adjust the built-in baby crying detector. Test separately from local audio analysis."],
+  setting_ir_lights: ["Infrarotlicht bei Nacht", "Infrared lights at night", "Beleuchtet die Szene bei Dunkelheit. Glas kann Infrarotlicht zurückwerfen.", "Illuminate a dark scene. Glass may reflect infrared light."],
+  setting_power_led: ["Status-LED", "Status LED", "Schaltet die sichtbare Betriebsanzeige der Kamera.", "Toggle the visible device status light."],
+  setting_spotlight: ["Scheinwerfer", "Spotlight", "Schaltet weißes Licht zur Ausleuchtung der Szene.", "Switch on white light to illuminate the scene."],
+  setting_brightness_light: ["Helligkeit des Scheinwerfers", "Spotlight brightness", "Regelt die Leistung des Scheinwerfers. Prüfe helle Flächen auf Überbelichtung.", "Adjust spotlight output. Check bright surfaces for clipping."],
+  setting_mode: ["Tag-Nacht-Modus", "Day/night mode", "Legt fest, ob die Kamera automatisch zwischen Tag und Nacht wechselt.", "Choose whether to switch between day and night automatically."],
+  setting_flicker: ["Anti-Flimmern", "Anti-flicker", "Passt die Belichtung an künstliches Licht an. In Deutschland zuerst 50 Hz testen.", "Match exposure to artificial lighting. Try 50 Hz first in Germany."],
+  setting_night_threshold: ["Schwelle für Tag-Nacht-Umschaltung", "Day/night switching threshold", "Verschiebt den Helligkeitspunkt der Tag-Nacht-Umschaltung. In der Dämmerung prüfen.", "Adjust the light level for day and night switching. Test at dusk."],
+  setting_image_brightness: ["Bildhelligkeit", "Brightness", "Verschiebt die Bildhelligkeit. Prüfe Schatten und helle Fenster gleichzeitig.", "Adjust image brightness. Check shadows and bright windows together."],
+  setting_image_contrast: ["Bildkontrast", "Contrast", "Verändert den Abstand zwischen hellen und dunklen Bildteilen.", "Adjust the separation between light and dark areas."],
+  setting_image_saturation: ["Farbsättigung", "Saturation", "Regelt die Farbintensität. Nutze einen bekannten Gegenstand als Referenz.", "Adjust color intensity using a familiar object as reference."],
+  setting_image_sharpness: ["Bildschärfe", "Sharpness", "Betont Kanten. Zu hohe Werte verstärken Rauschen und helle Säume.", "Enhance edges. High values can amplify noise and halos."],
+  setting_image_hue: ["Farbton", "Hue", "Korrigiert den Farbton. Vergleiche bei gleichbleibendem Licht.", "Adjust hue under consistent lighting."],
+  setting_autofocus: ["Autofokus", "Autofocus", "Lässt die Kamera nach einer Änderung des Bildausschnitts selbst scharfstellen.", "Let the camera refocus automatically after reframing."],
+  setting_focus: ["Manueller Fokus", "Manual focus", "Stelle bei festem Motiv nach. Autofokus kann den Wert überschreiben.", "Fine-tune a stationary subject. Autofocus may override the value."],
+  setting_zoom: ["Optischer Zoom", "Optical zoom", "Ändert den Bildausschnitt. Danach Raum und Zonen neu prüfen.", "Change the framing. Recheck room calibration and zones afterwards."],
+  setting_tracking: ["Automatisches Tracking", "Automatic tracking", "Die Kamera folgt erkannten Zielen. Bewegungen verändern die Zuordnung zum Grundriss.", "Follow detected targets. Movement changes the floor projection."],
+  setting_tracking_disappear_time: ["Rückkehr nach Verschwinden", "Return after target disappears", "Legt fest, wie lange die Kamera auf ein verschwundenes Ziel wartet.", "Set how long to wait for a lost target."],
+  setting_tracking_stop_time: ["Rückkehr bei Stillstand", "Return when target stops", "Bestimmt die Wartezeit bei einem stehenden Ziel.", "Set how long to wait when a target stops."],
+  setting_guard: ["Automatisch zur Startposition", "Return to home position automatically", "Aktiviert die automatische Rückkehr zur gespeicherten Blickrichtung.", "Enable automatic return to the saved direction."],
+  setting_guard_time: ["Rückkehrzeit zur Startposition", "Home position return time", "So lange wartet die Kamera vor der Rückkehr zur Startposition.", "Set the wait before returning to the guard position."],
+  setting_guard_here: ["Aktuelle Position als Startposition setzen", "Set current position as home", "Überschreibt die bisherige Startposition mit der aktuellen Ausrichtung.", "Replace the saved guard position with the current direction."],
+  setting_calibrate: ["PTZ kalibrieren", "Calibrate PTZ", "Bewegt die Kamera zur Kalibrierung der Motoren. Schwenkbereich vorher freihalten.", "Moves the motors for calibration. Clear the motion path first."],
+  setting_privacy: ["Privatsphäre-Modus", "Privacy mode", "Kann Bild und Ereignisse unterbrechen. Prüfe anschließend die Verfügbarkeit.", "May interrupt video and events. Check availability afterwards."],
+  setting_recording: ["Aufzeichnung bei Ereignis", "Event recording", "Steuert die Aufzeichnung nach dem Zeitplan der Kamera. Prüfe Speicher und Zeitplan.", "Control recording under the camera schedule. Check storage and schedule."],
+  setting_post_record: ["Nachaufzeichnungszeit", "Post-recording duration", "Verlängert den gespeicherten Clip nach dem Ereignis. Mehr Zeit benötigt mehr Speicher.", "Extend clips after events. Longer clips use more storage."],
+  setting_record_audio: ["Audio aufnehmen", "Record audio", "Nimmt Mikrofonton in Kameraclips auf. Prüfe, wer diese Clips abrufen darf.", "Include microphone audio in recordings. Review who can access them."],
+  setting_email: ["E-Mail bei Ereignis", "Email on event", "Nutzt Empfänger und E-Mail-Zeitplan der Kamera für Ereignisse.", "Use the camera’s configured email recipients and schedule for alerts."],
+  setting_ftp: ["FTP-Upload", "FTP upload", "Überträgt Dateien an das konfigurierte FTP-Ziel. Prüfe Ziel und freien Speicher.", "Send files to the configured FTP destination. Check access and free space."],
+  setting_push: ["Push-Benachrichtigungen", "Push notifications", "Schaltet Ereignisbenachrichtigungen der Kamera-App gemäß Zeitplan.", "Toggle scheduled event notifications in the camera app."],
+  setting_siren_event: ["Sirene bei Ereignis", "Siren on event", "Kann bei Erkennung einen lauten Alarm auslösen. Vor dem Aktivieren Zeitplan prüfen.", "May sound a loud alarm on detection. Review the schedule first."],
+  setting_volume: ["Lautstärke", "Volume", "Regelt die Wiedergabelautstärke am Gerät. Beginne mit einem niedrigen Wert.", "Adjust device playback volume. Start low."],
+  setting_model: ["Modell", "Model", "Identifiziert die Gerätevariante für die Wahl des passenden Objektivprofils.", "Identify the camera variant for lens profile selection."],
+  setting_firmware: ["Installierte Firmware", "Installed firmware", "Vergleiche den installierten Stand mit der genauen Hardwarevariante.", "Compare the installed build with the exact hardware revision."],
+  setting_update_available: ["Verfügbare Firmware", "Available firmware", "Zeigt einen bekannten Hinweis. Öffnen startet keine Aktualisierung.", "Shows known update information. Viewing it does not install firmware."],
+  setting_sync_time: ["Uhrzeit mit NTP synchronisieren", "Sync time with NTP", "Gleicht die Kamerazeit ab. Vergleiche anschließend den Zeitstempel im Bild.", "Synchronize the clock and check the timestamp on the image."],
+  setting_reboot: ["Neu starten", "Restart camera", "Unterbricht Bild und Ereignisse während des Neustarts. Plane eine freie Zeit ein.", "Video and events pause during restart. Choose a quiet time."],
+  setting_people_interval: ["Intervall der lokalen Personenprüfung", "Local person scan interval", "Prüft lokal Einzelbilder in Sekunden. 0 pausiert die Automatik. Kurze Besuche zwischen Prüfungen können fehlen.", "Check snapshots locally at this interval in seconds. Zero pauses automatic checks. Brief visits can be missed."],
+  setting_main_bit_rate: ["Bitrate Hauptstream", "Main stream bit rate", "Mehr Daten für Details im Hauptstream erhöhen die Netzlast.", "More detail in the main stream increases bandwidth use."],
+  setting_sub_bit_rate: ["Bitrate Nebenstream", "Substream bit rate", "Senke die Bitrate für eine flüssigere Vorschau bei schwachem WLAN.", "Lower the bit rate for a smoother preview on weak Wi-Fi."],
+  setting_main_frame_rate: ["Bildrate Hauptstream", "Main stream frame rate", "Mehr Bilder pro Sekunde zeigen schnelle Bewegungen flüssiger.", "Higher frame rates make fast movement smoother."],
+  setting_sub_frame_rate: ["Bildrate Nebenstream", "Substream frame rate", "Regelt die Bildrate der Vorschau. Prüfe sie mit einer Bewegung vor der Kamera.", "Adjust preview frame rate. Test motion in front of the camera."],
+  setting_ai_people: ["KI-Empfindlichkeit · Person", "AI sensitivity · Person", "Regelt die kamerainterne Erkennung für Person. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.", "Adjust camera detection for Person. Reduce sensitivity gradually for false alarms."],
+  setting_delay_people: ["Verzögerung · Person", "Delay · Person", "So lange muss die Kamera die Klasse Person erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Person before reporting. Brief events may be missed."],
+  setting_ai_vehicle: ["KI-Empfindlichkeit · Fahrzeug", "AI sensitivity · Vehicle", "Regelt die kamerainterne Erkennung für Fahrzeug. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.", "Adjust camera detection for Vehicle. Reduce sensitivity gradually for false alarms."],
+  setting_delay_vehicle: ["Verzögerung · Fahrzeug", "Delay · Vehicle", "So lange muss die Kamera die Klasse Fahrzeug erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Vehicle before reporting. Brief events may be missed."],
+  setting_ai_dog_cat: ["KI-Empfindlichkeit · Haustier", "AI sensitivity · Pet", "Regelt die kamerainterne Erkennung für Haustier. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.", "Adjust camera detection for Pet. Reduce sensitivity gradually for false alarms."],
+  setting_delay_dog_cat: ["Verzögerung · Haustier", "Delay · Pet", "So lange muss die Kamera die Klasse Haustier erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Pet before reporting. Brief events may be missed."],
+  setting_ai_animal: ["KI-Empfindlichkeit · Tier", "AI sensitivity · Animal", "Regelt die kamerainterne Erkennung für Tier. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.", "Adjust camera detection for Animal. Reduce sensitivity gradually for false alarms."],
+  setting_delay_animal: ["Verzögerung · Tier", "Delay · Animal", "So lange muss die Kamera die Klasse Tier erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Animal before reporting. Brief events may be missed."],
+  setting_ai_non_motor: ["KI-Empfindlichkeit · Zweirad", "AI sensitivity · Non-motor vehicle", "Regelt die kamerainterne Erkennung für Zweirad. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.", "Adjust camera detection for Non-motor vehicle. Reduce sensitivity gradually for false alarms."],
+  setting_delay_non_motor: ["Verzögerung · Zweirad", "Delay · Non-motor vehicle", "So lange muss die Kamera die Klasse Zweirad erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Non-motor vehicle before reporting. Brief events may be missed."],
+  setting_ai_face: ["KI-Empfindlichkeit · Gesicht", "AI sensitivity · Face", "Regelt die kamerainterne Erkennung für Gesicht. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.", "Adjust camera detection for Face. Reduce sensitivity gradually for false alarms."],
+  setting_delay_face: ["Verzögerung · Gesicht", "Delay · Face", "So lange muss die Kamera die Klasse Gesicht erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Face before reporting. Brief events may be missed."],
+  setting_ai_package: ["KI-Empfindlichkeit · Paket", "AI sensitivity · Package", "Regelt die kamerainterne Erkennung für Paket. Bei Fehlalarmen die Empfindlichkeit schrittweise senken.", "Adjust camera detection for Package. Reduce sensitivity gradually for false alarms."],
+  setting_delay_package: ["Verzögerung · Paket", "Delay · Package", "So lange muss die Kamera die Klasse Paket erkennen, bevor sie meldet. Kurze Ereignisse können entfallen.", "How long the camera must detect Package before reporting. Brief events may be missed."],
+};
 const PANEL_TEXT = {
   pinCam: {"de": "Als Favorit markieren", "en": "Add to favorites"},
   unpinCam: {"de": "Aus Favoriten entfernen", "en": "Remove from favorites"},
@@ -286,6 +422,70 @@ class ReolinkRooms extends HTMLElement {
     }
   }
 
+  helpButton(key,title){
+    if(!Object.hasOwn(HELP,key))return null;
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="contextHelp";
+    const mark=document.createElement("span");
+    mark.textContent="?";
+    button.append(mark);
+    button.setAttribute("aria-haspopup","dialog");
+    button.dataset.helpKey=key;
+    button.title=(this.language==="de"?"Hilfe zu ":"Help for ")+(title || HELP[key][this.language==="de"?0:1]);
+    button.setAttribute("aria-label",button.title);
+    button.onclick=event=>{
+      event.preventDefault();
+      event.stopPropagation();
+      const de=this.language==="de";
+      const entry=HELP[key];
+      const dialog=this.el("helpDialog");
+      this.el("helpTitle").textContent=title || entry[de?0:1];
+      this.el("helpDescription").textContent=entry[de?2:3];
+      const link=this.el("helpDocs");
+      link.textContent=de?"Ausführliche Anleitung öffnen ↗":"Open detailed instructions ↗";
+      link.href=HELP_URL+(de?"hilfe":"help")+".md#"+key.toLowerCase();
+      this.el("helpClose").textContent=de?"Schließen":"Close";
+      dialog.showModal();
+    };
+    return button;
+  }
+
+  refreshHelp(){
+    const de=this.language==="de";
+    for(const button of this.shadowRoot.querySelectorAll("button[data-help-key]")){
+      button.title=(de?"Hilfe zu ":"Help for ")+HELP[button.dataset.helpKey][de?0:1];
+      button.setAttribute("aria-label",button.title);
+    }
+  }
+
+  installHelp(){
+    const root=this.shadowRoot;
+    const dialog=this.el("helpDialog");
+    this.el("helpClose").onclick=()=>dialog.close();
+    dialog.onclose=()=>this.el("helpDocs").removeAttribute("href");
+    const tip=this.helpButton("deviceTab");
+    tip.id="topicHelpButton";
+    this.el("contextRow").append(tip);
+    this.el("general").querySelector("legend").append(this.helpButton("generalTab"));
+    this.el("corners").before(this.helpButton("corners"));
+    for(const input of root.querySelectorAll("input[id],select[id],textarea[id],button[id]")){
+      if(!Object.hasOwn(HELP,input.id) || input.getAttribute("role")==="tab")continue;
+      const label=input.closest("label");
+      const anchor=label || input;
+      const help=this.helpButton(input.id);
+      const pair=document.createElement("div");
+      pair.className="helpPair";
+      anchor.before(pair);
+      pair.append(anchor,help);
+      if(anchor.id==="guideToggle")pair.hidden=anchor.hidden;
+    }
+    for(const heading of root.querySelectorAll("summary [data-label],legend[data-label]")){
+      const help=this.helpButton(heading.dataset.label);
+      if(help)heading.after(help);
+    }
+  }
+
   async start() {
     const root = this.attachShadow({mode:"open"});
     root.innerHTML = `
@@ -388,7 +588,40 @@ class ReolinkRooms extends HTMLElement {
         #guide p{margin:6px 0 12px;max-width:76ch}
         #guideFeedback{color:var(--error-color)}
         #guideNext{margin-inline-start:auto;background:var(--primary-color);color:var(--text-primary-color,#fff)}
+        #contextRow .helpPair:has(>label){flex-basis:185px}
+        #filterBar .helpPair{flex:1 1 152px;min-width:0}
+        #filterBar .helpPair:has(#cameraSearch){flex:2 1 216px}
+        #general #startup .helpPair{display:grid;grid-template-columns:minmax(0,1fr) auto}
+        #general #startup .helpPair>label{padding:0}
+        #general .choices>.helpPair:has(input[type=radio]){align-items:center}
+        #general .helpPair>button:not(.contextHelp){margin:0}
+        .helpPair>input[type=search],.helpPair>select{min-width:0;flex:1;width:auto}
+        .contextHelp{display:inline-grid;place-items:center;vertical-align:middle;border:0;background:transparent;color:var(--primary-color);cursor:help;min-width:32px;min-height:34px;padding:3px;flex:none;font:600 14px system-ui}
+        .contextHelp::before{content:"";grid-area:1/1;width:18px;height:18px;border:1px solid currentColor;border-radius:50%}
+        .contextHelp:focus-visible{outline:2px solid currentColor;outline-offset:1px}
+        .contextHelp span{grid-area:1/1}
+        #helpDialog{box-sizing:border-box;width:min(420px,92vw);border:1px solid var(--divider-color);border-radius:16px;background:var(--card-background-color);color:var(--primary-text-color);padding:22px}
+        #helpDialog::backdrop{background:rgba(0,0,0,.52)}
+        #helpDialog p{line-height:1.55;margin:12px 0 20px}
+        #helpDialog a{color:var(--primary-color);font-weight:500;overflow-wrap:anywhere}
+        #helpDialog button{margin-inline-start:auto}
+        #helpDialog .helpActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+        .helpPair{display:inline-flex;align-items:center;min-width:0;gap:2px}
+        .helpPair:has(>[hidden]){display:none!important}
+        .helpPair:has(>label){display:flex;flex:1;align-items:center}
+        .helpPair>label{flex:1;min-width:0}
+        #general .choices>.helpPair{display:grid;grid-template-columns:minmax(0,1fr) auto}
+        #general .choices>.helpPair>label{height:100%;box-sizing:border-box}
+        #contextRow .helpPair:has(>label){max-width:460px}
+        .roomCard summary .contextHelp{margin-inline-start:4px}
       </style>
+      <dialog id="helpDialog" aria-labelledby="helpTitle" aria-describedby="helpDescription">
+        <h2 id="helpTitle"></h2>
+        <p id="helpDescription"></p>
+        <div class="helpActions"><a id="helpDocs" target="_blank" rel="noopener noreferrer"></a>
+          <button type="button" id="helpClose" autofocus></button>
+        </div>
+      </dialog>
       <header><ha-menu-button></ha-menu-button><span data-label="title"></span><img id="wordmark" width="154" height="54"></header>
       <main>
         <section id="cameraBar" class="wide">
@@ -416,7 +649,7 @@ class ReolinkRooms extends HTMLElement {
         </section>
         <section id="general" class="wide" role="tabpanel" aria-labelledby="generalTab" hidden>
           <fieldset>
-            <legend data-label="tabLayout"></legend>
+            <legend><span data-label="tabLayout"></span></legend>
             <div class="choices">
               <label><input id="byTopic" name="layout" value="topics" type="radio"><span><strong data-label="byTopic"></strong><span data-label="topicHelp"></span></span></label>
               <label><input id="byCamera" name="layout" value="cameras" type="radio"><span><strong data-label="byCamera"></strong><span data-label="camHelp"></span></span></label>
@@ -521,6 +754,7 @@ class ReolinkRooms extends HTMLElement {
     this.el = id => root.getElementById(id);
     root.querySelector("ha-menu-button").hass = this.ha;
     this.language ??= panelLanguage(this.ha);
+    if(typeof this.el("helpDialog").showModal==="function")this.installHelp();
     this.localize();
     this.updateBrand();
     const el = this.el;
@@ -718,7 +952,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0122");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=0130");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -774,6 +1008,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   localize(){
+    this.refreshHelp();
     this.lang=this.language;
     if(this.camera){
       for(const option of this.el("topic").options)option.text=this.t(option.value+"Tab");
@@ -1052,6 +1287,12 @@ class ReolinkRooms extends HTMLElement {
     const cameras=!!this.cameraTabs;
     const general=!!this.generalOpen;
     el("general").hidden=!general;
+    if(el("topicHelpButton")?.replaceWith && !general){
+      const view=this.currentView || "device";
+      const tip=this.helpButton(view+"Tab");
+      tip.id="topicHelpButton";
+      el("topicHelpButton").replaceWith(tip);
+    }
     if(general)this.renderGeneral();
     el("contextRow").hidden=general;
     el("cameraChoice").hidden=cameras;
@@ -1192,6 +1433,7 @@ class ReolinkRooms extends HTMLElement {
     }
     if(this.settings && previousKey!==this.camera.key){
       el("guideToggle").hidden=false;
+      if(el("guideToggle").parentElement?.classList.contains("helpPair"))el("guideToggle").parentElement.hidden=false;
       this.guiding=VIEWS.includes(this.camera.guide);
     }
     const room=structuredClone(this.camera.room);
@@ -1226,6 +1468,7 @@ class ReolinkRooms extends HTMLElement {
       const label=document.createElement("label"), box=document.createElement("input");
       box.type="checkbox";box.value=id;box.checked=(room?.classes || [0]).includes(+id);
       label.append(box,document.createTextNode(this.translate(title)));el("types").append(label);
+      if(this.el("helpDialog").showModal)el("types").append(this.helpButton("recognition",this.translate(title)));
     }
     this.status(()=>room?this.t("restored"):this.t("fresh"));
     this.paint();
@@ -1419,6 +1662,7 @@ class ReolinkRooms extends HTMLElement {
       const row=document.createElement("div"),del=document.createElement("button");
       del.textContent=this.t("deleteZone");del.onclick=()=>{this.zones.splice(i,1);this.dirty();};
       row.append(document.createTextNode(zone.name+" · "+this.format(zone.radius)+" "+el("unit").textContent),del);el("zones").append(row);
+      if(this.el("helpDialog").showModal)row.append(this.helpButton("zoneDelete"));
     });
     const ctx=el("plan").getContext("2d");
     ctx.fillStyle="#eff5f8";ctx.fillRect(0,0,700,480);

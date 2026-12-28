@@ -1,0 +1,1077 @@
+# Reolink Direct · Control reference
+
+[Home](../README.md) · [English guide](english.md)
+
+Choose a channel before editing. The question mark shows help locally. GitHub is contacted when you open the full guide.
+
+## Navigation and setup
+
+<a name="camera"></a>
+
+### Select camera
+
+Choose a channel. Save drafts before switching.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="topic"></a>
+
+### Select topic
+
+The selected topic stays open when you change cameras.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="generaltab"></a>
+
+### General
+
+Choose how the panel looks for your profile in this browser.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="bytopic"></a>
+
+### Topics
+
+Tabs switch topics for the selected camera.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="bycamera"></a>
+
+### Cameras
+
+Compare a topic across cameras. Changes apply to the selected device.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="startcamera"></a>
+
+### Startup camera
+
+This channel opens on the next visit. The first loaded camera is the fallback.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="starttopic"></a>
+
+### Startup topic
+
+A fixed startup topic takes priority over the saved wizard step.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="cameraorder"></a>
+
+### Camera order
+
+Sort the picker and tabs. Favorites come first.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="camerasearch"></a>
+
+### Find cameras
+
+Type part of a name, model or saved room.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="camerafilter"></a>
+
+### Camera filters
+
+Combine a filter with the search text to narrow the overview only.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="clearfilter"></a>
+
+### Clear filters
+
+Show all loaded channels and keep favorites.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="resetprefs"></a>
+
+### Reset view
+
+Clear local favorites and startup preferences. Camera values are retained.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="returnpanel"></a>
+
+### Back to panel
+
+Return to the previous topic and its drafts.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="guidetoggle"></a>
+
+### Setup wizard
+
+Show or hide the guide. You can restart it per channel.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="guideback"></a>
+
+### Change step
+
+Records your setup step. Apply changed controls separately.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="guidenext"></a>
+
+### Change step
+
+Records your setup step. Apply changed controls separately.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="overviewtitle"></a>
+
+### Camera overview
+
+Star favorites to keep them first. Open switches to that camera.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="systeminfo"></a>
+
+### System information
+
+Compare the installed version with the release before filing a report.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="devicetab"></a>
+
+### Camera
+
+This tab lists the device controls reported by the firmware.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="detectiontab"></a>
+
+### Detection
+
+Camera events and local snapshot checks have different timing.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="streamstab"></a>
+
+### Streams
+
+Use the main stream for detail and the substream to conserve bandwidth.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="findsetting"></a>
+
+### Find a setting
+
+Search groups or controls. Escape clears the filter and restores expanded sections.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+<a name="retry"></a>
+
+### Reload
+
+Read the current state. Save pending changes before reloading.
+
+Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
+
+## Audio analysis
+
+<a name="audiotab"></a>
+
+### Audio
+
+Analysis needs an audio source. Saving reloads the device entry.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="saveaudio"></a>
+
+### Save audio
+
+Reloads the entry with all channels. Check the level afterwards.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="revertaudio"></a>
+
+### Discard audio edits
+
+Restore saved audio settings in the editor.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_listen"></a>
+
+### Enable audio analysis
+
+Starts continuous analysis of the selected audio stream. Check the level afterwards.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_audio_source"></a>
+
+### Alternative audio source (optional camera with RTSP audio)
+
+Choose a microphone in the monitored room. All sound detectors use it.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_noise"></a>
+
+### Detect sounds
+
+Detects sudden rises above the background level.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_noise_rise"></a>
+
+### Rise above background (dB, 3–35)
+
+More decibels require a larger change above background.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_noise_duration"></a>
+
+### Sound duration (100 ms steps, 1–30)
+
+Sets how long noise must remain above the threshold.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_call"></a>
+
+### Detect loud calls by level
+
+Detect sustained loud sounds even without transcription.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_voice_filter"></a>
+
+### Restrict calls to voice-like sounds
+
+Look for voice harmonics. Music can also trigger detection.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_threshold"></a>
+
+### Call threshold (dBFS)
+
+A value closer to 0 dBFS requires a louder signal.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_duration"></a>
+
+### Minimum duration (100 ms steps)
+
+A longer minimum duration ignores brief peaks.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_siren"></a>
+
+### Detect sirens with changing pitch
+
+Looks for repeated pitch changes. Steady tones may be missed.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_siren_level"></a>
+
+### Minimum siren level (dBFS, −70 to −5)
+
+Lower the level threshold for quiet sirens.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_siren_cycles"></a>
+
+### Pitch cycles in 8 seconds (1–5)
+
+More pitch cycles reject short sounds and increase response time.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_speech"></a>
+
+### Detect words and phrases (requires Wyoming)
+
+Sends short audio clips to the selected transcription service. Review its privacy settings.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_words"></a>
+
+### Words or phrases separated by commas
+
+Separate phrases with commas. Test similar sounding words too.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_language"></a>
+
+### Speech recognition language
+
+Match the language being spoken, independently of the panel language.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+<a name="setting_engine"></a>
+
+### Wyoming speech recognition
+
+Select the Wyoming service that should receive the audio clips.
+
+Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
+
+## Room calibration
+
+<a name="roomtab"></a>
+
+### Room calibration
+
+Map visible floor points to a plan. Recheck after moving the camera.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="auto"></a>
+
+### Auto calibration
+
+Verify all four proposed floor corners before saving.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="load"></a>
+
+### Load frame
+
+Loads a still image. Keep the camera in the same position afterwards.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="scan"></a>
+
+### Scan now
+
+Analyze a new frame using the saved floor plan. Save drafts first.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="profile"></a>
+
+### Lens profile
+
+Match hardware and zoom to the proposed profile. Enter angles manually if needed.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="height"></a>
+
+### Lens height
+
+Measure vertically from the floor to the lens centre in metres.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="tilt"></a>
+
+### Tilt
+
+Horizontal is 0 degrees. Straight down is 90 degrees.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="distance"></a>
+
+### Floor distance
+
+Measure along the floor from directly below the lens to the centre target.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="derive"></a>
+
+### Calculate tilt
+
+Use height and distance to calculate tilt. The crosshair must point at the floor.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="hfov"></a>
+
+### Horizontal field of view
+
+Use the current horizontal angle. A diagonal angle distorts width.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="vfov"></a>
+
+### Vertical field of view
+
+Use the vertical angle for the current zoom level.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="roll"></a>
+
+### Roll
+
+Compensate for a tilted horizon. Check horizontal edges.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="radial"></a>
+
+### Lens correction
+
+Start at zero. Compare measured lengths in the centre and near the edge.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="estimate"></a>
+
+### Estimate dimensions
+
+Mark a rectangle on the floor. Compare the estimate with a measured distance.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="checklens"></a>
+
+### Check dimensions
+
+Compare measured sides with the projection. Check tilt and corners if they disagree.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="undo"></a>
+
+### Undo point
+
+Remove the last draft corner.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="reset"></a>
+
+### Start over
+
+Clear draft points. The saved calibration remains until you save.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="revert"></a>
+
+### Discard draft
+
+Restore the last saved room geometry.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="name"></a>
+
+### Room name
+
+Use a distinctive room name so you can search by room.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="relative"></a>
+
+### Relative positions
+
+Both axes range from 0 to 100 percent. Recheck zones when changing units.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="width"></a>
+
+### Width
+
+Measure the floor distance from corner 1 to 2 in metres.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="depth"></a>
+
+### Depth
+
+Measure the floor distance from corner 2 to 3 in metres.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="zone"></a>
+
+### Zone
+
+Enter a unique name and tap the centre on the plan.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="radius"></a>
+
+### Radius
+
+Sets the distance from centre to edge. Check the unit first.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="save"></a>
+
+### Save calibration
+
+Replace the saved geometry for this channel. Review corners and zones first.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="remove"></a>
+
+### Delete calibration
+
+Remove the saved room and its zones for this channel.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Record any dimensions and zones you need before deleting. Calibrate again to restore mapping. [Calibration steps](english.md)
+
+<a name="recognition"></a>
+
+### Object classes
+
+Choose which types of objects appear on the map.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="zonestitle"></a>
+
+### Edit zones
+
+Check the edges of each circle with a test. Save to persist changes.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+<a name="plan"></a>
+
+### Floor plan
+
+The bottom centre of the detection box estimates floor position.
+
+Open **Room calibration**, check the channel and load a frame using the final camera angle. Check the result at a known floor position. Verify it again after zooming or panning. [Calibration steps](english.md)
+
+## Camera
+
+<a name="setting_pir"></a>
+
+### PIR motion sensor
+
+Enable passive infrared detection of moving heat sources.
+
+Open **Camera** on the desired channel and locate **PIR motion sensor**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_ir_lights"></a>
+
+### Infrared lights at night
+
+Illuminate a dark scene. Glass may reflect infrared light.
+
+Open **Camera** on the desired channel and locate **Infrared lights at night**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_power_led"></a>
+
+### Status LED
+
+Toggle the visible device status light.
+
+Open **Camera** on the desired channel and locate **Status LED**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_spotlight"></a>
+
+### Spotlight
+
+Switch on white light to illuminate the scene.
+
+Open **Camera** on the desired channel and locate **Spotlight**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_brightness_light"></a>
+
+### Spotlight brightness
+
+Adjust spotlight output. Check bright surfaces for clipping.
+
+Open **Camera** on the desired channel and locate **Spotlight brightness**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_mode"></a>
+
+### Day/night mode
+
+Choose whether to switch between day and night automatically.
+
+Open **Camera** on the desired channel and locate **Day/night mode**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_flicker"></a>
+
+### Anti-flicker
+
+Match exposure to artificial lighting. Try 50 Hz first in Germany.
+
+Open **Camera** on the desired channel and locate **Anti-flicker**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_night_threshold"></a>
+
+### Day/night switching threshold
+
+Adjust the light level for day and night switching. Test at dusk.
+
+Open **Camera** on the desired channel and locate **Day/night switching threshold**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_image_brightness"></a>
+
+### Brightness
+
+Adjust image brightness. Check shadows and bright windows together.
+
+Open **Camera** on the desired channel and locate **Brightness**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_image_contrast"></a>
+
+### Contrast
+
+Adjust the separation between light and dark areas.
+
+Open **Camera** on the desired channel and locate **Contrast**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_image_saturation"></a>
+
+### Saturation
+
+Adjust color intensity using a familiar object as reference.
+
+Open **Camera** on the desired channel and locate **Saturation**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_image_sharpness"></a>
+
+### Sharpness
+
+Enhance edges. High values can amplify noise and halos.
+
+Open **Camera** on the desired channel and locate **Sharpness**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_image_hue"></a>
+
+### Hue
+
+Adjust hue under consistent lighting.
+
+Open **Camera** on the desired channel and locate **Hue**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_autofocus"></a>
+
+### Autofocus
+
+Let the camera refocus automatically after reframing.
+
+Open **Camera** on the desired channel and locate **Autofocus**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_focus"></a>
+
+### Manual focus
+
+Fine-tune a stationary subject. Autofocus may override the value.
+
+Open **Camera** on the desired channel and locate **Manual focus**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_zoom"></a>
+
+### Optical zoom
+
+Change the framing. Recheck room calibration and zones afterwards.
+
+Open **Camera** on the desired channel and locate **Optical zoom**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_tracking"></a>
+
+### Automatic tracking
+
+Follow detected targets. Movement changes the floor projection.
+
+Open **Camera** on the desired channel and locate **Automatic tracking**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_tracking_disappear_time"></a>
+
+### Return after target disappears
+
+Set how long to wait for a lost target.
+
+Open **Camera** on the desired channel and locate **Return after target disappears**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_tracking_stop_time"></a>
+
+### Return when target stops
+
+Set how long to wait when a target stops.
+
+Open **Camera** on the desired channel and locate **Return when target stops**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_guard"></a>
+
+### Return to home position automatically
+
+Enable automatic return to the saved direction.
+
+Open **Camera** on the desired channel and locate **Return to home position automatically**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_guard_time"></a>
+
+### Home position return time
+
+Set the wait before returning to the guard position.
+
+Open **Camera** on the desired channel and locate **Home position return time**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_guard_here"></a>
+
+### Set current position as home
+
+Replace the saved guard position with the current direction.
+
+Open **Camera** on the desired channel and locate **Set current position as home**. Check camera and channel, perform the action once and confirm it. Wait for the response and verify the live view before repeating.
+
+<a name="setting_calibrate"></a>
+
+### Calibrate PTZ
+
+Moves the motors for calibration. Clear the motion path first.
+
+Open **Camera** on the desired channel and locate **Calibrate PTZ**. Check camera and channel, perform the action once and confirm it. Wait for the response and verify the live view before repeating.
+
+<a name="setting_privacy"></a>
+
+### Privacy mode
+
+May interrupt video and events. Check availability afterwards.
+
+Open **Camera** on the desired channel and locate **Privacy mode**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_recording"></a>
+
+### Event recording
+
+Control recording under the camera schedule. Check storage and schedule.
+
+Open **Camera** on the desired channel and locate **Event recording**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_post_record"></a>
+
+### Post-recording duration
+
+Extend clips after events. Longer clips use more storage.
+
+Open **Camera** on the desired channel and locate **Post-recording duration**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_record_audio"></a>
+
+### Record audio
+
+Include microphone audio in recordings. Review who can access them.
+
+Open **Camera** on the desired channel and locate **Record audio**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_email"></a>
+
+### Email on event
+
+Use the camera’s configured email recipients and schedule for alerts.
+
+Open **Camera** on the desired channel and locate **Email on event**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_ftp"></a>
+
+### FTP upload
+
+Send files to the configured FTP destination. Check access and free space.
+
+Open **Camera** on the desired channel and locate **FTP upload**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_push"></a>
+
+### Push notifications
+
+Toggle scheduled event notifications in the camera app.
+
+Open **Camera** on the desired channel and locate **Push notifications**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_siren_event"></a>
+
+### Siren on event
+
+May sound a loud alarm on detection. Review the schedule first.
+
+Open **Camera** on the desired channel and locate **Siren on event**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_volume"></a>
+
+### Volume
+
+Adjust device playback volume. Start low.
+
+Open **Camera** on the desired channel and locate **Volume**. Note the original value. Change just this control, select **Apply** and reload to verify the result. If the control is missing, check channel, firmware and account permissions. [Camera settings](english.md)
+
+<a name="setting_model"></a>
+
+### Model
+
+Identify the camera variant for lens profile selection.
+
+Open **Camera** on the desired channel and locate **Model**. Read the value in Maintenance. Check Device Information in the app if missing. Report only model and version for support.
+
+<a name="setting_firmware"></a>
+
+### Installed firmware
+
+Compare the installed build with the exact hardware revision.
+
+Open **Camera** on the desired channel and locate **Installed firmware**. Read the value in Maintenance. Check Device Information in the app if missing. Report only model and version for support.
+
+<a name="setting_update_available"></a>
+
+### Available firmware
+
+Shows known update information. Viewing it does not install firmware.
+
+Open **Camera** on the desired channel and locate **Available firmware**. Read the value in Maintenance. Check Device Information in the app if missing. Report only model and version for support.
+
+<a name="setting_sync_time"></a>
+
+### Sync time with NTP
+
+Synchronize the clock and check the timestamp on the image.
+
+Open **Camera** on the desired channel and locate **Sync time with NTP**. Check camera and channel, perform the action once and confirm it. Wait for the response and verify the live view before repeating.
+
+<a name="setting_reboot"></a>
+
+### Restart camera
+
+Video and events pause during restart. Choose a quiet time.
+
+Open **Camera** on the desired channel and locate **Restart camera**. Check camera and channel, perform the action once and confirm it. Wait for the response and verify the live view before repeating.
+
+## Detection
+
+<a name="setting_sensitivity"></a>
+
+### PIR sensitivity
+
+Adjust PIR response. Test motion at short and long distances.
+
+Open **Detection** on the desired channel and locate **PIR sensitivity**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_motion"></a>
+
+### Motion sensitivity
+
+Responds to image changes. Reduce sensitivity if shadows trigger alerts.
+
+Open **Detection** on the desired channel and locate **Motion sensitivity**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_baby"></a>
+
+### Baby crying sensitivity
+
+Adjust the built-in baby crying detector. Test separately from local audio analysis.
+
+Open **Detection** on the desired channel and locate **Baby crying sensitivity**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_people_interval"></a>
+
+### Local person scan interval
+
+Check snapshots locally at this interval in seconds. Zero pauses automatic checks. Brief visits can be missed.
+
+Open **Detection** on the desired channel and locate **Local person scan interval**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_ai_people"></a>
+
+### AI sensitivity · Person
+
+Adjust camera detection for Person. Reduce sensitivity gradually for false alarms.
+
+Open **Detection** on the desired channel and locate **AI sensitivity · Person**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_delay_people"></a>
+
+### Delay · Person
+
+How long the camera must detect Person before reporting. Brief events may be missed.
+
+Open **Detection** on the desired channel and locate **Delay · Person**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_ai_vehicle"></a>
+
+### AI sensitivity · Vehicle
+
+Adjust camera detection for Vehicle. Reduce sensitivity gradually for false alarms.
+
+Open **Detection** on the desired channel and locate **AI sensitivity · Vehicle**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_delay_vehicle"></a>
+
+### Delay · Vehicle
+
+How long the camera must detect Vehicle before reporting. Brief events may be missed.
+
+Open **Detection** on the desired channel and locate **Delay · Vehicle**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_ai_dog_cat"></a>
+
+### AI sensitivity · Pet
+
+Adjust camera detection for Pet. Reduce sensitivity gradually for false alarms.
+
+Open **Detection** on the desired channel and locate **AI sensitivity · Pet**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_delay_dog_cat"></a>
+
+### Delay · Pet
+
+How long the camera must detect Pet before reporting. Brief events may be missed.
+
+Open **Detection** on the desired channel and locate **Delay · Pet**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_ai_animal"></a>
+
+### AI sensitivity · Animal
+
+Adjust camera detection for Animal. Reduce sensitivity gradually for false alarms.
+
+Open **Detection** on the desired channel and locate **AI sensitivity · Animal**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_delay_animal"></a>
+
+### Delay · Animal
+
+How long the camera must detect Animal before reporting. Brief events may be missed.
+
+Open **Detection** on the desired channel and locate **Delay · Animal**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_ai_non_motor"></a>
+
+### AI sensitivity · Non-motor vehicle
+
+Adjust camera detection for Non-motor vehicle. Reduce sensitivity gradually for false alarms.
+
+Open **Detection** on the desired channel and locate **AI sensitivity · Non-motor vehicle**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_delay_non_motor"></a>
+
+### Delay · Non-motor vehicle
+
+How long the camera must detect Non-motor vehicle before reporting. Brief events may be missed.
+
+Open **Detection** on the desired channel and locate **Delay · Non-motor vehicle**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_ai_face"></a>
+
+### AI sensitivity · Face
+
+Adjust camera detection for Face. Reduce sensitivity gradually for false alarms.
+
+Open **Detection** on the desired channel and locate **AI sensitivity · Face**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_delay_face"></a>
+
+### Delay · Face
+
+How long the camera must detect Face before reporting. Brief events may be missed.
+
+Open **Detection** on the desired channel and locate **Delay · Face**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_ai_package"></a>
+
+### AI sensitivity · Package
+
+Adjust camera detection for Package. Reduce sensitivity gradually for false alarms.
+
+Open **Detection** on the desired channel and locate **AI sensitivity · Package**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+<a name="setting_delay_package"></a>
+
+### Delay · Package
+
+How long the camera must detect Package before reporting. Brief events may be missed.
+
+Open **Detection** on the desired channel and locate **Delay · Package**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Test both with and without a target. [Detection tests](english.md)
+
+## Streams
+
+<a name="setting_main_bit_rate"></a>
+
+### Main stream bit rate
+
+More detail in the main stream increases bandwidth use.
+
+Open **Streams** on the desired channel and locate **Main stream bit rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
+
+<a name="setting_sub_bit_rate"></a>
+
+### Substream bit rate
+
+Lower the bit rate for a smoother preview on weak Wi-Fi.
+
+Open **Streams** on the desired channel and locate **Substream bit rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
+
+<a name="setting_main_frame_rate"></a>
+
+### Main stream frame rate
+
+Higher frame rates make fast movement smoother.
+
+Open **Streams** on the desired channel and locate **Main stream frame rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
+
+<a name="setting_sub_frame_rate"></a>
+
+### Substream frame rate
+
+Adjust preview frame rate. Test motion in front of the camera.
+
+Open **Streams** on the desired channel and locate **Substream frame rate**. Note the original value. Change just this control, select **Apply** and reload to verify the result. Compare the same moving subject before and after the change. Playback can pause briefly.
+
+## More actions
+
+<a name="zonedelete"></a>
+
+### Remove zone
+
+Remove this circle from the draft. Save to persist the new list. Check remaining names and radii before saving. To undo, reload the saved room before saving.
+
+<a name="corners"></a>
+
+### Floor corners
+
+Select the corner number, then tap the floor in the photo. Mark all four clockwise. Use visible floor marks. Measure width from 1 to 2 and depth from 2 to 3. Test with a person standing in the centre.
+
+<a name="applyvalue"></a>
+
+### Apply
+
+Write the adjacent value only. Check the response afterwards. Note the initial value and select an available option. If a conflict occurs, refresh and compare the current value before reapplying.

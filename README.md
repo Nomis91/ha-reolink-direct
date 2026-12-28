@@ -32,7 +32,11 @@ Reolink Direct verbindet Reolink-Kameras über das lokale Netzwerk mit Home Assi
 | Eine Bodenfläche einmessen und Zonen im Grundriss anzeigen | [Raum, Objektiv und Kalibrierung](docs/raum.md) |
 | Verbindungsprobleme lösen, aktualisieren oder entfernen | [Betrieb und Fehlerhilfe](docs/betrieb.md) |
 
-## Neu in 0.12.0
+## Hilfe direkt im Panel
+
+Tippe auf **?** neben einer Funktion. Der Kurztext öffnet sich lokal. Über **Ausführliche Anleitung öffnen** gelangst du zum passenden Abschnitt auf GitHub. [Alle Funktionen](docs/hilfe.md) · [Control reference](docs/help.md)
+
+## Favoriten und Suche
 
 - Markiere Kameras in **Allgemein → Kameraübersicht** mit dem Stern. Sie stehen dann in Auswahlfeld und Kamera-Tabs vorn.
 - Suche in der Übersicht nach Name, Modell oder Raum. Filter zeigen Favoriten, offene Einrichtungen und Kameras ohne Einmessung.

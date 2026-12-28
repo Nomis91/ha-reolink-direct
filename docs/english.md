@@ -4,6 +4,10 @@
 
 Reolink Direct is a community integration for Home Assistant. It connects to cameras over your local network using Baichuan. Controls depend on the features and values reported by the camera, its firmware, the channel and your account permissions.
 
+## Context help
+
+Choose **?** next to a setting to read its explanation locally. Follow the link for the matching section in the [control reference](help.md). Close with Escape to return to the control.
+
 ## Install and connect
 
 1. Open HACS, choose **Custom repositories**, paste the repository URL below and choose **Integration**. Download Reolink Direct and restart Home Assistant. For manual installation, copy the complete `custom_components/reolink_direct` directory into `/config/custom_components/` and restart.

@@ -2,6 +2,10 @@
 
 [Startseite](../README.md) · [Installation](installation.md) · [Erkennung](erkennung.md) · [Audio](audio.md) · [Räume](raum.md) · [Fehlerhilfe](betrieb.md)
 
+## Hilfe am Regler
+
+Tippe oder klicke auf **?** für eine kurze Erklärung. **Schließen** oder **Esc** führt zum Regler zurück. Der Link öffnet die [ausführliche Hilfe](hilfe.md) für die jeweilige Funktion in einem neuen Tab.
+
 ## Schnell zur richtigen Kamera
 
 1. **Reolink Direct → Allgemein → Kameraübersicht** öffnen. Bei mehreren Kanälen kannst du einen Teil des Kameranamens, Modells oder gespeicherten Raumnamens eingeben. Groß- und Kleinschreibung spielen keine Rolle.
