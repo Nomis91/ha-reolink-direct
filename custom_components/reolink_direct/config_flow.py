@@ -125,7 +125,7 @@ class DirectFlow(config_entries.ConfigFlow, domain=DOMAIN):
         host = connect(data)
         try:
             await host.get_host_data()
-            if not host.channels or host.uid.upper() != data["uid"]:
+            if not host.channels or not host.uid or host.uid.upper() != data["uid"].upper():
                 return "cannot_connect", None
             return None, host.camera_name(host.channels[0]) or data["host"]
         except CredentialsInvalidError:
@@ -134,6 +134,40 @@ class DirectFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return "cannot_connect", None
         finally:
             await host.logout()
+
+    async def async_step_reauth(self, entry_data):
+        """Start the credential repair requested by Home Assistant."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(self, user_input=None):
+        """Validate credentials against the original camera before saving."""
+        entry = self._get_reauth_entry()
+        errors = {}
+        if user_input is not None:
+            credentials = {
+                "username": user_input["username"].strip(),
+                "password": user_input["password"],
+            }
+            if not all(credentials.values()):
+                errors["base"] = "invalid_auth"
+            else:
+                error, _ = await self._validate_connection({**entry.data, **credentials})
+                if not error:
+                    return self.async_update_reload_and_abort(
+                        entry, data_updates=credentials, reason="reauth_successful",
+                        reload_even_if_entry_is_unchanged=True,
+                    )
+                errors["base"] = error
+
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=vol.Schema({
+                vol.Required("username", default=entry.data["username"]): str,
+                vol.Required("password"): TextSelector(TextSelectorConfig(type=TextSelectorType.PASSWORD)),
+            }),
+            description_placeholders={"name": entry.title},
+            errors=errors,
+        )
 
     async def async_step_reconfigure(self, user_input=None):
         """Keep the original camera identity, options and webhook on connection changes."""

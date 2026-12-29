@@ -41,6 +41,10 @@ These preferences are saved per Home Assistant profile in the current browser. *
 
 In **Camera** and **Detection**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
 
+## Sign in again
+
+After changing a camera password, open the Home Assistant reauthentication notification. Enter the local camera username and current password. Reolink Direct verifies the login and camera UID, then updates and reloads the same entry with its settings and entities intact.
+
 ## Dashboard cards
 
 Add **Reolink Direct · Camera** or **Reolink Direct · Floor plan** to a dashboard. See the [video, PTZ and floor plan guide](dashboard-en.md) for the setup, YAML examples and supported NextFloor and NeonPlan versions.

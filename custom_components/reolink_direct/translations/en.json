@@ -11,6 +11,14 @@
           "uid": "Camera UID"
         }
       },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Enter the current local camera credentials for **{name}**. The integration checks the login and camera UID before saving.",
+        "data": {
+          "username": "Username",
+          "password": "Password"
+        }
+      },
       "reconfigure": {
         "title": "Change connection",
         "description": "Change the local address and login for this camera. Leave the password blank to keep it. Open Reolink Direct in the sidebar for all other settings.",
@@ -38,6 +46,7 @@
       "invalid_host": "Provide a private IPv4 address and UID."
     },
     "abort": {
+      "reauth_successful": "Login verified. Reloading the camera.",
       "already_configured": "Camera already configured",
       "reconfigure_successful": "Connection updated."
     }

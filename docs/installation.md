@@ -51,4 +51,6 @@ Die Suche sendet eine lokale IPv4-Broadcast-Anfrage an UDP 2015 und wartet drei 
 
 Wenn du eine Akkukamera verwendest, beginne mit manuellen Bildprüfungen. Danach kannst du ein passendes [Prüfintervall](erkennung.md) wählen.
 
+**Passwort geändert?** Öffne die Home-Assistant-Meldung zur erneuten Anmeldung. Gib unter **Erneut anmelden** den Benutzernamen und das aktuelle Passwort der Kamera ein. Reolink Direct prüft die Anmeldung und die UID, aktualisiert den bestehenden Eintrag und lädt ihn neu. Entitäten, Einmessung und Einstellungen bleiben erhalten.
+
 **IP-Adresse oder Passwort ändern:** Öffne den Eintrag unter **Einstellungen → Geräte & Dienste → Reolink Direct → Neu konfigurieren**. Für dieselbe Kamera die lokale Adresse, Verbindung und Anmeldung anpassen. Ein leeres Passwortfeld behält das bisherige Kennwort.
