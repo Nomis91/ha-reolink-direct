@@ -9,6 +9,9 @@ function helpAnchor(heading){
 }
 
 const HELP={
+  planLink: ["In anderen Grundrissen anzeigen","Display on other floor plans","Wähle einen Zielplan und eine Etage für die eingemessene Kamera. Der Plan nutzt ausschließlich bestehende Bildprüfungen.","Choose a target plan and floor for the calibrated camera. The plan uses existing scans only."],
+  planAnchors: ["Bezugspunkte im Zielplan","Target plan anchors","Markiere A und B an denselben Stellen wie im Kameragrundriss. Zwei weit auseinanderliegende Punkte erhöhen die Genauigkeit.","Place A and B at corresponding floor positions. Widely spaced points improve accuracy."],
+  planMarkers: ["Anzeigedauer der Marker","Marker lifetime","Nach einem Bildausfall bleiben letzte Treffer bis zum Zeitlimit als veraltet sichtbar. Ein leeres Bild löscht sie sofort.","A failed scan marks previous detections as stale until expiry. An empty successful scan clears them immediately."],
   viewCheck: ["Kameraperspektive","Camera perspective","Prüft die Einmessung anhand fester Bildmerkmale und verfügbarer Kamerawerte. Drei übereinstimmende Abweichungen lösen eine Warnung aus.","Checks calibration against stable features and available camera readings. Three consistent changes trigger a warning."],
   crossingLine: ["Virtuelle Linie","Virtual line","Lege eine Linie im Bild fest und aktiviere die Meldungen. Bei einer Überquerung löst Home Assistant das Ereignis reolink_direct_line_crossed aus.","Draw a line and enable reporting. Each confirmed crossing fires reolink_direct_line_crossed in Home Assistant."],
   crossingPoints: ["Endpunkte der Linie","Line endpoints","Wähle Punkt 1 oder 2. Tippe auf das Bild oder gib X und Y in Prozent ab links oben ein. Die Pfeile markieren A und B.","Select point 1 or 2. Tap the image or enter X and Y as percentages from the top left. The arrows mark sides A and B."],
@@ -1787,6 +1790,7 @@ class ReolinkRooms extends HTMLElement {
       this.camera.perspective=await this.api("save",{room,...options});
       this.spatial?.resetView();
       this.camera.room = structuredClone(room);
+      this.planLink?.sync();
       this.edited = false;
       this.paint();
       this.status(()=>this.t("saved"));
@@ -1801,6 +1805,7 @@ class ReolinkRooms extends HTMLElement {
       this.camera.perspective=await this.api("clear",{confirmed:true,room_revision:this.camera.perspective?.revision});
       this.spatial?.resetView();
       this.camera.room = null;
+      this.planLink?.sync();
       this.choose();
     });
     await this.action(async ()=>{
@@ -1815,7 +1820,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01900");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=02000");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1830,10 +1835,12 @@ class ReolinkRooms extends HTMLElement {
         }
         if(this.settings){
           try{
-            const {ChannelAnalysis}=await import("/reolink_direct_static/analysis.js?v=01900");
+            const {ChannelAnalysis}=await import("/reolink_direct_static/analysis.js?v=02000");
             this.analysis=new ChannelAnalysis(this,NATIVE_AI);
-            const {SpatialTools}=await import("/reolink_direct_static/spatial.js?v=01900");
+            const {SpatialTools}=await import("/reolink_direct_static/spatial.js?v=02000");
             this.spatial=new SpatialTools(this);
+            const {PlanLink}=await import("/reolink_direct_static/plan_editor.js?v=02000");
+            this.planLink=new PlanLink(this);
           }catch(error){
             console.error("Reolink Direct analysis tools failed",error);
             const warning=document.createElement("p");
@@ -1894,6 +1901,7 @@ class ReolinkRooms extends HTMLElement {
     this.refreshHelp();
     this.analysis?.localize();
     this.spatial?.localize();
+    this.planLink?.localize();
     this.lang=this.language;
     if(this.loadReport)this.renderLoad(this.loadReport);
     if(this.frameImage){this.previewMode();this.drawPreview();}
@@ -2316,6 +2324,7 @@ class ReolinkRooms extends HTMLElement {
     el("topic").value=view;
     const rooms=view==="room";
     el("calibration").hidden=general || !rooms;
+    this.planLink?.sync();
     el("configHost").hidden=general || rooms;
     if(general || rooms || view!=="audio"){
       this.settings?.stopMicrophone?.();
@@ -2399,7 +2408,7 @@ class ReolinkRooms extends HTMLElement {
     const i=VIEWS.indexOf(this.currentView);
     const step=VIEWS[i+delta] || "done";
     if(delta<0 && i===0)return;
-    if(step==="done" && (this.settings.dirty || this.edited || this.analysis?.dirty || this.spatial?.dirty)){
+    if(step==="done" && (this.settings.dirty || this.edited || this.analysis?.dirty || this.spatial?.dirty || this.planLink?.dirty)){
       this.el("guideFeedback").textContent=this.t("guidePending");
       return;
     }
@@ -2439,8 +2448,8 @@ class ReolinkRooms extends HTMLElement {
   choose(starting=false){
     const el=this.el;
     if(this.camera && this.camera.key!==el("camera").value){
-      if(this.guideBusy || this.busy || this.settings?.saving || this.analysis?.saving || this.spatial?.saving ||
-         ((this.edited || this.settings?.dirty || this.analysis?.dirty || this.spatial?.dirty) && !confirm(this.t("discardConfirm")))){
+      if(this.guideBusy || this.busy || this.settings?.saving || this.analysis?.saving || this.spatial?.saving || this.planLink?.saving ||
+         ((this.edited || this.settings?.dirty || this.analysis?.dirty || this.spatial?.dirty || this.planLink?.dirty) && !confirm(this.t("discardConfirm")))){
         el("camera").value=this.camera.key;
         return;
       }
@@ -2453,6 +2462,7 @@ class ReolinkRooms extends HTMLElement {
       this.previewMode();
     }
     this.camera=this.cameras.find(c=>c.key===el("camera").value);
+    this.planLink?.sync();
     if(this.camera && previousKey!==this.camera.key && el("visionPanel").open)this.readRecognition();
     if(this.settings && this.settings.key!==this.camera.key){
       this.settings.key=this.camera.key;

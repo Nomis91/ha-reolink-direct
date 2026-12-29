@@ -79,6 +79,8 @@ Stelle dich nacheinander in die Mitte und nahe an die Kanten eines Bereichs. Dr�
 
 ## Objektpositionen in anderen Dashboards
 
+Für einen vorhandenen Etagenplan öffne **Räume → In anderen Grundrissen anzeigen**. Die [Anleitung zur Grundrisskarte](dashboard.md#grundriss) erklärt die Ausrichtung, die beiden unterstützten Projektformate und den Sensor mit den umgerechneten Koordinaten.
+
 Jeder Kamerakanal hat den Sensor **Objektpositionen**. Sein Zustand zählt alle Treffer der letzten lokalen Bildprüfung. Das Attribut `positions` liefert eine Liste, auch wenn mehrere Objekte denselben Typ haben. Eine leere Liste bedeutet null Treffer. Bei Fehlern oder abgelaufenen Ergebnissen wird der Sensor nicht verfügbar. Die Positionen sind aktuelle Daten und werden vom Recorder ausgenommen.
 
 - `type` ist der sprachunabhängige Schlüssel wie `person`, `chair` oder `cat`. Die Reihenfolge gilt nur für das aktuelle Bild.

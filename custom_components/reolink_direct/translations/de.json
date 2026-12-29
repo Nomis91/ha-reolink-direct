@@ -180,6 +180,9 @@
           "unknown": "Unbekannt"
         }
       },
+      "plan_markers": {
+        "name": "Grundrissmarker"
+      },
       "object_positions": {
         "name": "Objektpositionen"
       },

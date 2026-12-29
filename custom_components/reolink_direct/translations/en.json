@@ -180,6 +180,9 @@
           "unknown": "Unknown"
         }
       },
+      "plan_markers": {
+        "name": "Floor plan markers"
+      },
       "object_positions": {
         "name": "Object positions"
       },

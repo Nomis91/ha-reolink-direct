@@ -1,0 +1,142 @@
+// Run from the repository root with node tests/dashboard.cjs /path/to/chrome [screenshots-directory].
+// The browser loads self-contained modules and simulated HA responses. No cameras or network required.
+const fs=require("node:fs"),os=require("node:os"),path=require("node:path"),{spawn}=require("node:child_process");
+const exe=process.argv[2]||process.env.CHROME_BIN;
+if(!exe)throw Error("Supply a local Chrome/Chromium executable");
+const base=process.argv[3],root="custom_components/reolink_direct/";
+const read=f=>fs.readFileSync(root+f,"utf8");
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),"reolink-ui-"));
+const chrome=spawn(exe,["--headless","--remote-debugging-pipe","--disable-background-networking","--disable-gpu","--no-first-run","--user-data-dir="+profile],{stdio:["ignore","ignore","pipe","pipe","pipe"],windowsHide:true});
+
+chrome.on('exit',(c)=>{if(pending.size)console.log('Exit',c)});let id=0,buf='',sessionId;const pending=new Map();
+chrome.stderr.on('data',data=>{if(/FATAL/.test(data))console.error(data.toString().slice(-300))});
+chrome.stdio[4].setEncoding('utf8');chrome.stdio[4].on('data',data=>{
+ buf+=data;while(buf.includes('\0')){let pos=buf.indexOf('\0');let m=JSON.parse(buf.slice(0,pos));buf=buf.slice(pos+1);if(m.id)pending.get(m.id)?.(m);if(m.method==='Runtime.exceptionThrown')console.log(m.params.exceptionDetails.exception?.description?.slice(0,200));}
+});
+function cmd(method,params={}){return new Promise((ok,no)=>{const n=++id; pending.set(n,m=>{pending.delete(n);m.error?no(m.error):ok(m.result)});chrome.stdio[3].write(JSON.stringify({id:n,method,params,sessionId})+'\0')})}
+async function run(expression){let r=await cmd('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description);return r.result.value;}
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+
+const url=s=>"data:text/javascript;base64,"+Buffer.from(s).toString("base64");
+const plan=url(read("plan_view.js"));
+const mod=f=>url(read(f).replace(/\.\/plan_view\.js\?v=\d+/,plan));
+async function exercise(){
+  const $=s=>document.createElement(s);
+  function assert(v,label){if(!v)throw Error(label);}
+  const wait=(ms=75)=>new Promise(resolve=>setTimeout(resolve,ms));
+  const calls=[];
+  const image=$("canvas");image.width=640;image.height=360;
+  const ctx=image.getContext("2d");ctx.fillStyle="#233447";ctx.fillRect(0,0,640,360);
+  const picture=image.toDataURL("image/jpeg").split(",")[1];
+  customElements.define("ha-camera-stream",class extends HTMLElement {
+    connectedCallback(){this.textContent="LIVE";this.dispatchEvent(new Event("load"));}
+  });
+  customElements.define("ha-icon",class extends HTMLElement{
+    set icon(v){this.textContent={"mdi:arrow-left":"←","mdi:arrow-right":"→","mdi:arrow-down":"↓","mdi:arrow-up":"↑",
+      "mdi:refresh":"⟳","mdi:pan":"✥","mdi:close":"×","mdi:fullscreen":"⛶","mdi:stop":"■","mdi:home-outline":"⌂",
+      "mdi:image-outline":"▧","mdi:play-circle-outline":"▷","mdi:magnify-plus-outline":"+","mdi:magnify-minus-outline":"−"}[v]||v;}
+  });
+  document.body.style.cssText="margin:0;font:16px/1.45 Arial;--primary-color:#036ea3;--secondary-text-color:#556575;--primary-text-color:#172c3c";
+  const floor={id:"eg",name:"Ground",rooms:[
+    {name:"Kitchen",id:"k",points:[[0,0],[6,0],[6,5],[0,5]]},
+    {name:"Hall",id:"h",points:[[6,0],[10,0],[10,5],[6,5]]}]};
+  const items=["camera.one","camera.two"].map((entity,i)=>({entity,stream:"sub",channel:i,name:"Camera "+(i+1),
+    live:entity,battery:false,revision:[0,{}],controls:i?{}:{moves:["Left","Right","Up","Down","ZoomInc","ZoomDec"],home:true,presets:["Table"]}}));
+  const attributes={plan:"neonplan3d:main",floor:"eg",room_id:"k",width:10,height:5,bounds:[0,0],camera:"Camera 1",channel:0,
+    floor_position_reliable:true,ttl:120,timestamp:new Date().toISOString(),status:"current",
+    markers:["person","person","dog"].map((type,i)=>({type,x_pct:10+i*18,y_pct:65,confidence:.85})),marker_labels:{person:["Person","Person"],dog:["Hund","Dog"]}};
+  const h={language:"de",connected:true,states:{"camera.one":{state:"idle",attributes:{}},"camera.two":{state:"idle",attributes:{}},
+    "sensor.markers":{entity_id:"sensor.markers",attributes}},callWS:async m=>{
+      calls.push(m);
+      if(m.type.endsWith("/building/get"))return {building:{floors:[floor]}};
+      if(m.type.endsWith("/plans/list"))return {plans:[{id:"main",name:"House"}]};
+      if(m.action==="list")return items;
+      if(m.action==="status")return structuredClone(items.find(x=>x.entity===m.entity));
+      if(m.action==="frame")return {age:0,picture,labels:[["Person","Person"]],revision:[0,{}],
+        boxes:[[0,91,.2,.3,.43,.75]],native:{people:true},native_boxes:[]};
+      if(m.action==="start"||m.action==="stop")return true;
+      throw Error(m.action);
+    }};
+  const set=(el,config)=>{el.setConfig(config);el.hass=h;document.body.append(el);return el;};
+  const config={entity:"camera.one",marks:true,scores:true};
+  const first=set($("reolink-direct-video"),config);
+  const second=set($("reolink-direct-video"),{entity:"camera.two"});
+  const editor=set($("reolink-direct-video-editor"),config);
+  await wait(240);
+  assert(editor.shadowRoot.querySelector("#entity").options.length===3,"channel options");
+  assert(first.media.querySelector("canvas")&&first.foot.textContent.includes("Person"),"matching snapshot");
+  assert(!second.info?.controls.moves && second.info?.channel===1,"independent fixed camera");
+  const rect=first.stage.getBoundingClientRect();
+  const target=first.shadowRoot.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2);
+  assert(target===first.expand,"tap target covers the whole image");
+  target.click();assert(first.dlg.matches(":modal"),"tap opens modal");first.expand.click();
+  first.bar.lastChild.click();
+  const left=first.ptz.querySelector('button[aria-label="Links"]');
+  left.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter"}));
+  left.dispatchEvent(new KeyboardEvent("keyup",{key:"Enter"}));
+  assert(!first.media.firstChild && calls.some(m=>m.action==="stop"),"motion clears frame, key release stops");
+  await first.open("live");first.toggle();await wait();
+  assert(first.dlg.matches(":modal")&&first.player,"full screen player");
+  first.toggle();await wait();
+  assert(!first.player&&first.mode==="still"&&first.media.firstChild,"exit player");
+  first.move("Up");first.stop();first.move("Down");first.ptz.querySelector("button").dispatchEvent(new Event("pointercancel"));
+  assert(!first.held,"pointer cancellation");
+  first.hass={...h,connected:false};assert(!first.player&&first.foot.querySelector("button"),"offline");
+  first.hass=h;await wait();assert(first.media.querySelector("canvas"),"reconnected");
+  first.setConfig({entity:"camera.two",start:"live"});await wait();
+  assert(first.player&&first.ptz.hidden&&!first.payload,"channel change");
+  first.remove();second.remove();editor.remove();
+  assert(!first.poll||!first.active,"hidden card");
+  const count=calls.filter(c=>c.action==="frame").length;
+  const plan=set($("reolink-direct-plan"),{entities:["sensor.markers"]});await wait();
+  const pins=el=>el.shadowRoot.querySelectorAll(".dot");
+  assert(pins(plan).length===3,"two people and an animal");
+  plan.setConfig({entities:["sensor.markers"],classes:["person"]});
+  assert(pins(plan).length===2,"class filter");
+  plan.setConfig({entities:["sensor.markers"]});
+  const update=a=>{plan.hass={...h,states:{...h.states,"sensor.markers":{entity_id:"sensor.markers",attributes:a}}};};
+  update({...attributes,markers:[]});assert(!pins(plan).length,"successful empty image");
+  update({...attributes,status:"stale",ttl:1,timestamp:new Date(Date.now()-850).toISOString()});
+  assert(plan.shadowRoot.querySelectorAll(".old").length===3,"stale marker styling");
+  await wait(255);assert(!pins(plan).length,"expiry");
+  update(attributes);
+  const nf={...h,states:{"sensor.markers":{entity_id:"sensor.markers",attributes:{...attributes,plan:"nextfloor"}}}};
+  const plugin=window.__nextfloorPlugins[0];
+  const nfCard=plugin.roomSections[0].render({hass:nf,room:floor.rooms[0]});
+  document.body.append(nfCard);await wait();
+  assert(pins(nfCard).length===3 && !plugin.roomSections[0].render({hass:nf,room:floor.rooms[1]}),"NextFloor room placement");
+  assert(calls.filter(c=>c.action==="frame").length===count,"no snapshot on plan load");
+  nfCard.remove();
+  const host=$("div");
+  const panel={ha:h,el:()=>host,helpButton:()=>$("button"),language:"de",objectNames:[["Person","Person"],["Hund","Dog"]],
+    format:n=>n.toFixed(2),camera:{plan_entity:"sensor.markers",plan:{config:null,revision:""},room:{name:"Kitchen",width:5,depth:4}},
+    api:async(action,args)=>({revision:"test",config:structuredClone(args.plan)})};
+  document.body.append(host);
+  const link=new window.PlanLink(panel);link.sync();link.root.open=true;await wait();
+  link.changeProvider("neonplan3d:main");await wait();link.floor("eg",true);link.u.room.value="k";link.u.room.onchange();
+  link.cfg.target=[[50,20],[50,60]];link.write();link.changed();await link.save();await wait();
+  assert(panel.camera.plan.config.room_id==="k"&&link.u.yaml.textContent.includes("neonplan3d-card"),"plan save + example");
+  assert(window.project(link.cfg,[2.5,2]).map(Math.round).join(",")==="42,40","rotated test point");
+  host.remove();
+  first.setConfig(config);first.hass=h;document.body.prepend(first);await wait(250);
+  if(first.ptz.hidden)first.bar.lastChild.click();
+  window.test={first,plan,h,config,wait};
+  return "two cameras, editor, keyboard, stop, modal, reconnect, filtering, expiry, NextFloor, NeonPlan, projection OK";
+}
+(async()=>{
+  const {targetId}=await cmd("Target.createTarget",{url:"about:blank"});
+  sessionId=(await cmd("Target.attachToTarget",{targetId,flatten:true})).sessionId;
+  await cmd("Runtime.enable");
+  const size=(width,height)=>cmd("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+  await size(375,812);
+  await run("(async()=>{await import('"+mod("cards.js")+"');await import('"+mod("nextfloor.js")+"');window.PlanLink=(await import('"+mod("plan_editor.js")+"')).PlanLink;window.project=(await import('"+plan+"')).project;return true})()");
+  console.log(await run("("+exercise.toString()+")()"));
+  for(const [w,h,language,full] of [[375,812,"de",false],[812,375,"en",true],[320,700,"en",false],[1120,830,"de",false]]){
+    await size(w,h);
+    await run("document.documentElement.style.cssText="+JSON.stringify(w===320||w===812?"background:#252728;--card-background-color:#202325;--secondary-background-color:#333639;--divider-color:#586067":"background:white"));
+    await run("document.body.style.setProperty('--primary-text-color','"+(w===320||w===812?"#fff":"#172c3c")+"');document.body.style.setProperty('--secondary-text-color','"+(w===320||w===812?"#b8c2c9":"#556575")+"')");
+    const ok=await run("(async()=>{const {first,plan,h,wait}=test;const h2={...h,language:'"+language+"'};first.hass=h2;plan.hass=h2;await wait(180);if(!!first.full!=="+full+")first.toggle();await wait();return [document.documentElement.scrollWidth,first.dlg.scrollWidth,first.dlg.clientWidth,first.dlg.matches(':modal'),first.stage.clientHeight]})()");
+    console.log(w,h,ok);if(ok[0]>w+1||ok[1]>ok[2]+2||ok[3]!==full||!ok[4])throw Error("layout");
+    if(base){const shot=await cmd("Page.captureScreenshot",{format:"png"});fs.writeFileSync(path.join(base,"card-"+w+".png"),Buffer.from(shot.data,"base64"));}
+  }
+})().catch(err=>{console.error(String(err).slice(0,480));process.exitCode=1;}).finally(()=>chrome.kill());

@@ -49,6 +49,8 @@ class Scanner:
         self.alarm_index = None
         self.performance = Performance()
         self.objects = {}
+        self.plan_frame = None
+        self.plan_failed = False
         self.positions = []
         self.position_config = None
         self.position_verified = False
@@ -242,7 +244,7 @@ class Scanner:
             "analysis": round(end - begin, 3), "total": round(end - started, 3),
         }
 
-    async def annotated_frame(self, local=True, read_events=None):
+    async def annotated_frame(self, local=True, read_events=None, stream="main"):
         """Read a single frame without publishing sensor or floor plan events."""
         if self.busy and not self.closed:
             async with asyncio.timeout(55):
@@ -253,7 +255,7 @@ class Scanner:
         self.idle.clear()
         started = monotonic()
         try:
-            jpeg = await self.snapshot()
+            jpeg = await self.snapshot(stream)
             if not jpeg or self.closed:
                 raise ValueError("no_frame")
             # Capture the event state before waiting for model loading or other channels.
@@ -331,6 +333,9 @@ class Scanner:
                 if not jpeg and automatic and self.timeline and not self.closed:
                     self.timeline.gap(self.channel, "local_image", automatic=automatic)
             if not jpeg and automatic:
+                if self.plan_frame and not self.closed:
+                    self.plan_failed = True
+                    async_dispatcher_send(self.hass, self.signal + "_plan")
                 self.crossings.reset()
                 # Leave the original expiry timers running. A failed read is not an empty image.
                 if not self.closed:
@@ -376,7 +381,12 @@ class Scanner:
             self.positions = object_positions(hits, points)
             self.position_config = config
             self.position_verified = verified
+            self.plan_frame = (config, captured_at, self.positions, verified) if config else None
+            self.plan_failed = False
         except Exception as exc:
+            self.plan_failed = True
+            if self.plan_frame and not self.closed:
+                async_dispatcher_send(self.hass, self.signal + "_plan")
             self.crossings.reset()
             if self.timeline and not self.closed:
                 self.timeline.gap(self.channel, "local_image", exc, automatic)
@@ -412,6 +422,8 @@ class Scanner:
     async def stop(self):
         self.closed = True
         self.group.discard(self)
+        if hasattr(self, "card_motion"):
+            await self.card_motion.close()
         self.idle.set()
         self.configure(0)
         if self.task:

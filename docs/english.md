@@ -41,6 +41,10 @@ These preferences are saved per Home Assistant profile in the current browser. *
 
 In **Camera** and **Detection**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
 
+## Dashboard cards
+
+Add **Reolink Direct · Camera** or **Reolink Direct · Floor plan** to a dashboard. See the [video, PTZ and floor plan guide](dashboard-en.md) for the setup, YAML examples and supported NextFloor and NeonPlan versions.
+
 ## Camera perspective
 
 Under **Rooms**, load a well-lit image with fixed edges across the frame. Check the four floor corners, enable **Camera perspective → Check perspective locally** and save. Confirm replacement of any existing calibration. The check reuses main-stream snapshots and stores only sparse visual features and available zoom, pan, tilt and aspect readings. Selecting a new reference is valid for 30 minutes. This adds no camera wake-ups.

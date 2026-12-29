@@ -27,6 +27,8 @@ Reolink Direct verbindet Reolink-Kameras über das lokale Netzwerk mit Home Assi
 | Aufgabe | Anleitung |
 | --- | --- |
 | Kamera anheften, Einstellung finden, Ansicht wechseln | [Panel und Favoriten](docs/panel.md) |
+| Livestream, PTZ und Markierungen ins Dashboard einfügen | [Videokarte](docs/dashboard.md#videokarte) |
+| Treffer in NeonPlan 3D, NextFloor oder einem eigenen Plan anzeigen | [Grundrisskarte und Beispiele](docs/dashboard.md#grundriss) |
 | Bewegung als Auslöser nutzen oder Personen im Bild zählen | [Erkennung und Automationen](docs/erkennung.md) |
 | Eintritt und Austritt getrennt melden | [Virtuelle Linie und zwei Automationen](docs/erkennung.md#virtuelle-linie) |
 | Verstellte Kamera erkennen und Bodenecken kontrollieren | [Kameraperspektive](docs/raum.md#kameraperspektive) |

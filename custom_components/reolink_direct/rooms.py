@@ -16,6 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
 from .load_test import LoadTest
+from .plan import channel_plan, update_plan
 from .tripwire import channel_line, update_line
 from .view_check import ViewCheck
 from . import camera_controls, settings
@@ -152,7 +153,8 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status"]),
+    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status", "save_plan"]),
+    vol.Optional("plan"): vol.Any(None, dict),
     vol.Optional("line"): vol.Any(None, dict),
     vol.Optional("check_view"): bool,
     vol.Optional("room_revision"): vol.All(str, vol.Length(max=32)),
@@ -226,6 +228,8 @@ async def room_command(hass, connection, msg):
             "classes": CLASSES, "profiles": profiles(),
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
                          "live_entity": live_entity(e, ch, sc),
+                         "plan": channel_plan(e, ch),
+                         "plan_entity": registry.async_get_entity_id("sensor", DOMAIN, f"{e.unique_id}_{ch}_plan_markers"),
                          "enabled_scan": bool(sc.interval), "battery_scan": ch in e.runtime_data.battery_live,
                          "perspective": sc.room.check.status(), "crossing": channel_line(e, ch),
                          "effective_interval": sc.effective_interval,
@@ -237,6 +241,17 @@ async def room_command(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Kamera nicht geladen.")
         return
     entry, channel, scanner = cameras[msg["key"]]
+    if action == "save_plan":
+        if "plan" not in msg or msg.get("room_revision") != scanner.room.check.revision:
+            connection.send_error(msg["id"], "plan_conflict", "plan_conflict")
+            return
+        try:
+            result = update_plan(hass, entry, channel, msg.get("revision"), msg["plan"], scanner)
+        except ValueError as exc:
+            connection.send_error(msg["id"], str(exc), str(exc))
+            return
+        connection.send_result(msg["id"], result)
+        return
     if action == "room_status":
         connection.send_result(msg["id"], {
             "perspective": scanner.room.check.status(), "effective_interval": scanner.effective_interval,
@@ -423,6 +438,9 @@ async def room_command(hass, connection, msg):
 
 
 async def setup_panel(hass):
+    from homeassistant.components import frontend
+    from .dashboard import card_command
+
     url = "/reolink_direct_static/rooms.js"
     directory = Path(__file__).parent
     await hass.http.async_register_static_paths([
@@ -430,12 +448,16 @@ async def setup_panel(hass):
         StaticPathConfig("/reolink_direct_static/settings.js", str(directory / "settings.js"), False),
         StaticPathConfig("/reolink_direct_static/analysis.js", str(directory / "analysis.js"), False),
         StaticPathConfig("/reolink_direct_static/spatial.js", str(directory / "spatial.js"), False),
+        *[StaticPathConfig(f"/reolink_direct_static/{name}.js", str(directory / f"{name}.js"), False)
+          for name in ("cards", "plan_view", "plan_editor", "nextfloor")],
         StaticPathConfig("/reolink_direct_static/locale", str(directory / "translations"), False),
         StaticPathConfig("/reolink_direct_static/brand", str(directory / "panel_brand"), False),
     ])
     websocket_api.async_register_command(hass, room_command)
+    websocket_api.async_register_command(hass, card_command)
+    frontend.add_extra_js_url(hass, "/reolink_direct_static/cards.js?v=02000")
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=01900", require_admin=True,
+        module_url=url + "?v=02000", require_admin=True,
     )

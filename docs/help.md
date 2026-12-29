@@ -158,6 +158,30 @@ This tab includes device controls and main stream and substream settings support
 
 Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
 
+<a name="planlink"></a>
+
+### Display on other floor plans
+
+Choose a target plan and floor for the calibrated camera. The plan uses existing scans only.
+
+[Set up the plan, verify a point and add the dashboard card](dashboard-en.md#floor-plan)
+
+<a name="plananchors"></a>
+
+### Target plan anchors
+
+Place A and B at corresponding floor positions. Widely spaced points improve accuracy.
+
+[Set up the plan, verify a point and add the dashboard card](dashboard-en.md#floor-plan)
+
+<a name="planmarkers"></a>
+
+### Marker lifetime
+
+A failed scan marks previous detections as stale until expiry. An empty successful scan clears them immediately.
+
+[Set up the plan, verify a point and add the dashboard card](dashboard-en.md#floor-plan)
+
 <a name="viewcheck"></a>
 
 ### Camera perspective

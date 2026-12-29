@@ -158,6 +158,30 @@ Hier findest du die Gerätefunktionen und die Einstellungen für Haupt- und Nebe
 
 Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
 
+<a name="planlink"></a>
+
+### In anderen Grundrissen anzeigen
+
+Wähle einen Zielplan und eine Etage für die eingemessene Kamera. Der Plan nutzt ausschließlich bestehende Bildprüfungen.
+
+[Grundriss zuordnen, Testpunkt prüfen und Dashboard-Karte einfügen](dashboard.md#grundriss)
+
+<a name="plananchors"></a>
+
+### Bezugspunkte im Zielplan
+
+Markiere A und B an denselben Stellen wie im Kameragrundriss. Zwei weit auseinanderliegende Punkte erhöhen die Genauigkeit.
+
+[Grundriss zuordnen, Testpunkt prüfen und Dashboard-Karte einfügen](dashboard.md#grundriss)
+
+<a name="planmarkers"></a>
+
+### Anzeigedauer der Marker
+
+Nach einem Bildausfall bleiben letzte Treffer bis zum Zeitlimit als veraltet sichtbar. Ein leeres Bild löscht sie sofort.
+
+[Grundriss zuordnen, Testpunkt prüfen und Dashboard-Karte einfügen](dashboard.md#grundriss)
+
 <a name="viewcheck"></a>
 
 ### Kameraperspektive

@@ -1,5 +1,9 @@
 """Camera battery, audio and local vision sensors."""
+from datetime import datetime, timezone
+
 from homeassistant.core import callback
+from homeassistant.helpers.event import async_call_later
+from .plan import attributes
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
 from homeassistant.const import EntityCategory, PERCENTAGE
@@ -36,6 +40,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
     )
     async_add_entities(
         ObjectPositions(coordinator, channel, "object_positions", None)
+        for channel in coordinator.scanners
+    )
+    async_add_entities(
+        PlanMarkers(coordinator, channel, "plan_markers", None)
         for channel in coordinator.scanners
     )
     async_add_entities(
@@ -171,6 +179,43 @@ class ObjectPositions(VisionResult, SensorEntity):
             attributes["room"] = config["name"]
             attributes["coordinate_unit"] = "%" if config.get("relative") else "m"
         return attributes
+
+
+class PlanMarkers(CameraEntity, SensorEntity):
+    """Expire on the original capture deadline even if the camera goes offline."""
+
+    _unrecorded_attributes = frozenset({"markers"})
+    cancel = None
+
+    @property
+    def available(self):
+        return True
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.scanner = self.coordinator.scanners[self.channel]
+        for signal in (self.scanner.signal, self.scanner.signal + "_plan",
+                       self.scanner.room.signal, self.scanner.room.check_signal):
+            self.async_on_remove(async_dispatcher_connect(self.hass, signal, self.refresh))
+        self.refresh()
+
+    @callback
+    def _handle_coordinator_update(self):
+        self.refresh()
+
+    @callback
+    def refresh(self, *args):
+        if self.cancel:
+            self.cancel()
+        self._attr_extra_state_attributes, delay = attributes(self.scanner, datetime.now(timezone.utc))
+        self._attr_native_value = len(self._attr_extra_state_attributes["markers"])
+        self.cancel = async_call_later(self.hass, delay, self.refresh) if delay else None
+        self.async_write_ha_state()
+
+    async def async_will_remove_from_hass(self):
+        if self.cancel:
+            self.cancel()
+        await super().async_will_remove_from_hass()
 
 
 class PowerReading(CameraEntity, SensorEntity):
