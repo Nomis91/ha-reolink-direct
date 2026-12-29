@@ -60,6 +60,12 @@ Tippe auf **?** neben einer Funktion. Der Kurztext öffnet sich lokal. Über **A
 - Suche in der Übersicht nach Name, Modell oder Raum. Filter zeigen Favoriten, offene Einrichtungen und Kameras ohne Einmessung.
 - Suche in längeren Listen unter **Kamera** und **Erkennung** direkt nach einer Einstellung. Unter **Kamera → Hauptstream** und **Kamera → Nebenstream** stellst du Bildrate und Bitrate ein.
 
+## Prüfung vor dem Commit
+
+Im Repository mit `git config --local core.hooksPath .githooks` den lokalen Git-Hook aktivieren. Er prüft eine temporäre Kopie des vorgemerkten Standes. Python 3.12 oder neuer mit NumPy und Pillow, Node.js 24 und Chromium werden benötigt. Bei Bedarf mit `git config --local reolink.python "Pfad/zur/python.exe"` den Interpreter und mit `git config --local reolink.chrome "Pfad/zur/chrome.exe"` den Browser festlegen. Alternativ wird für den Browser `CHROME_BIN` ausgewertet.
+
+`git hook run pre-commit` prüft den Index manuell. Ein Fehler stoppt den Commit. Die Tests verwenden simulierte Kameras und Home-Assistant-Antworten. Die optionalen Modelltests benötigen `YOLOX_TEST_MODEL` und ONNX Runtime. Für eigene Testbilder dient `REOLINK_TEST_SCENES`. Übersprungene Fälle erscheinen im Testbericht.
+
 ## Projekt
 
 Dies ist eine inoffizielle Community-Integration. Reolink ist eine Marke des jeweiligen Rechteinhabers. Die Integration ist als Vorabversion verfügbar. Eine allgemeine Modellfreigabe und eine bestätigte Mindestversion von Home Assistant stehen aus.

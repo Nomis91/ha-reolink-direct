@@ -8,7 +8,14 @@ const read=f=>fs.readFileSync(root+f,"utf8");
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),"reolink-ui-"));
 const chrome=spawn(exe,["--headless","--remote-debugging-pipe","--disable-background-networking","--disable-gpu","--no-first-run","--user-data-dir="+profile],{stdio:["ignore","ignore","pipe","pipe","pipe"],windowsHide:true});
 
-chrome.on('exit',(c)=>{if(pending.size)console.log('Exit',c)});let id=0,buf='',sessionId;const pending=new Map();
+let completed=false;
+chrome.on('exit',code=>{
+  if(!completed){
+    console.error("Chromium exited before the dashboard checks completed",code);
+    process.exitCode=1;
+  }
+});
+let id=0,buf='',sessionId;const pending=new Map();
 chrome.stderr.on('data',data=>{if(/FATAL/.test(data))console.error(data.toString().slice(-300))});
 chrome.stdio[4].setEncoding('utf8');chrome.stdio[4].on('data',data=>{
  buf+=data;while(buf.includes('\0')){let pos=buf.indexOf('\0');let m=JSON.parse(buf.slice(0,pos));buf=buf.slice(pos+1);if(m.id)pending.get(m.id)?.(m);if(m.method==='Runtime.exceptionThrown')console.log(m.params.exceptionDetails.exception?.description?.slice(0,200));}
@@ -139,4 +146,5 @@ async function exercise(){
     console.log(w,h,ok);if(ok[0]>w+1||ok[1]>ok[2]+2||ok[3]!==full||!ok[4])throw Error("layout");
     if(base){const shot=await cmd("Page.captureScreenshot",{format:"png"});fs.writeFileSync(path.join(base,"card-"+w+".png"),Buffer.from(shot.data,"base64"));}
   }
+  completed=true;
 })().catch(err=>{console.error(String(err).slice(0,480));process.exitCode=1;}).finally(()=>chrome.kill());
