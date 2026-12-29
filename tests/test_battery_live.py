@@ -124,6 +124,33 @@ class BatteryTest(unittest.IsolatedAsyncioTestCase):
         self.host.baichuan.get_battery_info.side_effect=None
         self.assertEqual(await self.live.refresh(), ("solar","charging",72))
 
+    async def test_audio_listener_does_not_interrupt_running_video(self):
+        from microphone import VideoAudio
+        tap = VideoAudio()
+        mic = SimpleNamespace(video_audio=tap, task=asyncio.create_task(asyncio.sleep(60)))
+        self.co.direct_audio[2] = mic
+        self.live.mode = "until_limit"
+        self.live.last_frame = power.monotonic()
+        self.live.status = "running"
+        self.live.frame = b"jpeg"
+        self.live.video = asyncio.create_task(asyncio.sleep(60))
+
+        async def tick(seconds):
+            self.assertTrue(self.live.active)
+            self.assertIs(mic.video_audio, tap)
+            self.live.closed = True
+
+        try:
+            with patch.object(self.live, "refresh", AsyncMock(return_value=self.live.power)), patch(
+                "asyncio.sleep", tick
+            ):
+                await self.live._watch()
+            self.assertTrue(tap.closed)
+            self.assertIsNone(mic.video_audio)
+        finally:
+            mic.task.cancel()
+            await asyncio.gather(mic.task, return_exceptions=True)
+
     async def test_live_session_stops_and_clears_last_frame_at_limit(self):
         started, stopped = asyncio.Event(), asyncio.Event()
         async def frames(*args):

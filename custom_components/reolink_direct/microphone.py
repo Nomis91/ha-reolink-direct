@@ -56,7 +56,43 @@ async def audio_packets(host, channel):
                     await bc.send(cmd_id=4, channel=channel, body=request(channel, False))
 
 
-async def decode(host, channel, binary):
+class VideoAudio:
+    """Tap AAC only while somebody is listening to this channel's live video."""
+
+    def __init__(self):
+        self.queue = None
+        self.closed = False
+
+    def feed(self, media):
+        if self.queue is None or not media.audio_frames:
+            return
+        if media.audio_codec != "aac":
+            self.close()
+            return
+        if self.queue.full():
+            self.queue.get_nowait()
+        self.queue.put_nowait(b"".join(media.audio_frames))
+
+    def close(self):
+        self.closed = True
+        if self.queue is not None:
+            while not self.queue.empty():
+                self.queue.get_nowait()
+            self.queue.put_nowait(None)
+
+    async def packets(self):
+        if self.closed or self.queue is not None:
+            raise ConnectionError
+        self.queue = asyncio.Queue(maxsize=8)
+        try:
+            while (chunk := await self.queue.get()) is not None:
+                yield chunk
+            raise ConnectionError
+        finally:
+            self.queue = None
+
+
+async def decode(host, channel, binary, source=None):
     """Decode AAC in a subprocess. Never pass camera credentials to the player."""
     proc = await asyncio.create_subprocess_exec(
         binary, "-nostdin", "-loglevel", "error", "-f", "aac",
@@ -68,7 +104,8 @@ async def decode(host, channel, binary):
 
     async def pump():
         try:
-            async with aclosing(audio_packets(host, channel)) as packets:
+            stream = source.packets() if source else audio_packets(host, channel)
+            async with aclosing(stream) as packets:
                 async for data in packets:
                     proc.stdin.write(data)
                     await proc.stdin.drain()
@@ -101,13 +138,15 @@ class Microphone:
         self.channel = channel
         self.binary = binary
         self.clients = set()
+        self.video_audio = None
         self.task = None
         self.closed = False
         self.failure = None
 
     async def _run(self):
         try:
-            async with aclosing(decode(self.host, self.channel, self.binary)) as frames:
+            source = self.video_audio
+            async with aclosing(decode(self.host, self.channel, self.binary, source)) as frames:
                 async for frame in frames:
                     for q in self.clients:
                         if q.full():

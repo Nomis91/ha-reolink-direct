@@ -37,6 +37,25 @@ class MicTest(unittest.IsolatedAsyncioTestCase):
             self.assertTrue(stopped.is_set())
             self.assertEqual(len(hub.clients), 0)
 
+    async def test_video_tap_reuses_preview_and_releases_listener(self):
+        from types import SimpleNamespace
+        tap = mic.VideoAudio()
+        media = SimpleNamespace(audio_frames=[b"a", b"b"], audio_codec="aac")
+        tap.feed(media)
+        self.assertIsNone(tap.queue)
+        async with aclosing(tap.packets()) as packets:
+            pending = asyncio.create_task(anext(packets))
+            await asyncio.sleep(0)
+            tap.feed(media)
+            self.assertEqual(await asyncio.wait_for(pending, 1), b"ab")
+            for _ in range(20):
+                tap.feed(media)
+            self.assertEqual(tap.queue.qsize(), 8)
+            tap.close()
+            with self.assertRaises(ConnectionError):
+                await anext(packets)
+        self.assertIsNone(tap.queue)
+
     async def test_disconnect(self):
         async def broken(*args):
             raise TimeoutError

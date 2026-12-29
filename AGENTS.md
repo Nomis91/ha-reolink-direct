@@ -17,6 +17,9 @@ Bei jeder zukünftigen Änderung den Skill `$ui-ux-pro-max` einbeziehen. Vor all
 
 ## Erkenntnisse
 
+- **Home-Assistant-Entwicklung** · Für jede Analyse und Entwicklung den [Home Assistant Integration Skill](https://github.com/denysdovhan/home-assistant-developer/blob/main/skills/home-assistant-integration/SKILL.md) samt relevanter Referenzen verwenden. Nutzerwunsch 2026-12-29.
+- **Argus-Ton** · Bei aktivem Dauerbild AAC aus demselben Baichuan-Stream beziehen. Direktes Mithören und Daueranalyse getrennt prüfen. Beleg 2026-12-29 – power.py und tests/test_microphone.py.
+
 - **Vor jedem Commit** · Mit dem Skill `review` den vorgemerkten Diff und die betroffenen Funktionsabläufe prüfen. Mit `verification-loop` die Tests und deren tatsächliche Ergebnisse kontrollieren. Den automatischen Pre-Commit-Hook aktiv lassen, Fehler beheben und übersprungene Tests nennen. Beleg 2026-12-29 – Nutzerauftrag und scripts/verify.py.
 
 - **Anmeldung** · Bei ConfigEntryAuthFailed beide Reauth-Schritte bereitstellen. Vor dem Aktualisieren des betroffenen Eintrags die Kamera-UID prüfen und nur die Zugangsdaten ersetzen. Beleg 2026-12-29 – HACS-Review #17335 und tests/test_reauth.py.

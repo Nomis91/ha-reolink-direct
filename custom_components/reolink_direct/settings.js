@@ -701,6 +701,7 @@ export class CameraSettings {
     clearTimeout(state.timeout);
     if(state.unsubscribe)Promise.resolve(state.unsubscribe()).catch(()=>{});
     state.context.close().catch(()=>{});
+    if(this.meter && !this.data?.audio.listen)this.drawLevel();
     state.toggle.textContent=this.t("micPlay");
     state.message.textContent=this.t(reason);
   }
@@ -712,7 +713,7 @@ export class CameraSettings {
     }
     const key=this.panel.camera.key;
     const context=new AudioContext({latencyHint:"interactive"});
-    const state={context,toggle,message,at:0};
+    const state={context,toggle,message,at:0,peaks:[]};
     this.liveMic=state;
     toggle.textContent=this.t("micStop");
     message.textContent=this.t("micWaiting");
@@ -738,6 +739,20 @@ export class CameraSettings {
         for(let i=0;i<samples.length;i++){
           const sample=raw.charCodeAt(2*i) | (raw.charCodeAt(2*i+1)<<8);
           samples[i]=((sample<<16)>>16)/32768;
+        }
+        if(!this.data.audio.listen && this.meter){
+          let energy=0;
+          for(const sample of samples)energy+=sample*sample;
+          state.current=Math.max(-96,10*Math.log10(energy/samples.length));
+          const second=Math.floor(context.currentTime);
+          if(state.second!==second){
+            state.second=second;
+            state.peaks.push(state.current);
+            if(state.peaks.length>60)state.peaks.shift();
+          }else{
+            state.peaks[state.peaks.length-1]=Math.max(state.peaks.at(-1),state.current);
+          }
+          this.drawLevel();
         }
         const player=context.createBufferSource();
         player.buffer=pcm;
@@ -821,8 +836,9 @@ export class CameraSettings {
   drawLevel(issue=null){
     if(!this.meter)return;
     const {canvas,note,output}=this.meter;
-    const enabled=this.data.audio.listen;
-    const samples=this.samples;
+    const live=!this.data.audio.listen && Number.isFinite(this.liveMic?.current);
+    const enabled=this.data.audio.listen || live;
+    const samples=live?this.liveMic:this.samples;
     const peaks=samples?.peaks || [];
     const peak=Math.max(...peaks.filter(Number.isFinite));
     const threshold=this.audio.threshold===""?NaN:Number(this.audio.threshold);
@@ -834,7 +850,7 @@ export class CameraSettings {
       metric.append(this.t(key),node("strong",fmt(value)));
       output.append(metric);
     }
-    const message=!enabled?"chartDisabled":issue || (!Number.isFinite(current)?"chartOffline":"chartLegend");
+    const message=live?"micPlaying":!enabled?"chartDisabled":issue || (!Number.isFinite(current)?"chartOffline":"chartLegend");
     note.textContent=this.t(message);
     canvas.setAttribute("aria-label",[this.t("chartTitle"),this.t("levelValue"),fmt(current),this.t("chartMax"),fmt(peak),note.textContent].join(" · "));
     canvas.hidden=!enabled || !Number.isFinite(peak);
@@ -884,7 +900,7 @@ export class CameraSettings {
     this.renderLevel();
     const config=this.strings.options.step.init;
     this.deviceControls();
-    this.root.prepend(node("p",config.description));
+    this.root.prepend(node("p",this.data.direct_mic?this.t("micNote"):config.description));
     this.fields=new Map();
     for(const [section,keys] of Object.entries(groups)){
       const card=this.section(section,section==="sound" || Boolean(this.audio.listen && this.audio[keys[0]]));
@@ -921,8 +937,7 @@ export class CameraSettings {
         this.fields.set(key,input);
       }
       if(section==="sound"){
-        if(this.data.direct_mic)card.append(node("p",this.t("micNote")));
-        else if(!this.data.rtsp && !this.data.shared)card.append(node("p",this.t("noSource")));
+        if(!this.data.direct_mic && !this.data.rtsp && !this.data.shared)card.append(node("p",this.t("noSource")));
       }
       if(section==="speech"){
         if(!Object.keys(this.data.engines).length)card.append(node("p",this.t("noEngine")));

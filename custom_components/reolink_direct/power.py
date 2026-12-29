@@ -226,7 +226,7 @@ class BatteryLive:
                 if allowed == "low_battery":
                     self.depleted = True
                 mic = self.coordinator.direct_audio.get(self.channel)
-                if allowed == "running" and mic and mic.task and not mic.task.done():
+                if allowed == "running" and not continuing and mic and mic.task and not mic.task.done():
                     allowed = "audio_busy"
                 if allowed != "running":
                     await self._stop_video()
@@ -237,14 +237,26 @@ class BatteryLive:
                 elif not self.video or self.video.done():
                     self.depleted = False
                     self.publish("starting")
+                    if mic:
+                        from .microphone import VideoAudio
+                        mic.video_audio = VideoAudio()
                     self.video = asyncio.create_task(self._play())
                 await asyncio.sleep(POLL if self.video or self.failures < 3 else 120)
         finally:
             await self._stop_video()
 
+    def _detach_audio(self):
+        mic = self.coordinator.direct_audio.get(self.channel)
+        if mic and mic.video_audio:
+            mic.video_audio.close()
+            mic.video_audio = None
+
     async def _play(self):
+        mic = self.coordinator.direct_audio.get(self.channel)
         try:
-            async with aclosing(video_frames(self.host, self.channel, self.coordinator.hass)) as frames:
+            async with aclosing(video_frames(
+                self.host, self.channel, self.coordinator.hass, mic.video_audio if mic else None
+            )) as frames:
                 while True:
                     async with asyncio.timeout(15):
                         frame = await anext(frames)
@@ -260,6 +272,7 @@ class BatteryLive:
             _LOGGER.debug("Battery video ended on channel %s (%s)", self.channel, type(exc).__name__)
             self.publish("video_error")
         finally:
+            self._detach_audio()
             self.frame = None
 
     async def _stop_video(self):
@@ -268,6 +281,7 @@ class BatteryLive:
             with suppress(asyncio.CancelledError):
                 await self.video
             self.video = None
+        self._detach_audio()
         self.frame = None
 
     async def stop(self):
@@ -308,8 +322,8 @@ def _decoder(codec):
     return decoder
 
 
-async def video_frames(host, channel, hass):
-    """Consume native live video locally, discarding audio and old packets."""
+async def video_frames(host, channel, hass, audio=None):
+    """Pass AAC to active listeners before releasing decoded packets."""
     from reolink_aio.baichuan.media_decoder import MediaStream
     from .microphone import request
 
@@ -327,6 +341,8 @@ async def video_frames(host, channel, hass):
                 del media.video_frames[:-1]
                 del media.frame_us[:-1]
                 media.i_frame_indices.clear()
+                if audio:
+                    audio.feed(media)
                 media.audio_frames.clear()
                 media.audio_us.clear()
                 if len(getattr(media, "_keyframe_times", ())) > 32:
