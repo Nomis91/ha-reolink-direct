@@ -134,6 +134,12 @@ Records your setup step. Apply changed controls separately.
 
 Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
 
+<a name="reportbug"></a>
+
+### Report bug
+
+Open **General → Camera overview → Report bug**. Enter a title and description. Expand diagnostic details to remove individual fields. Check your text and screenshot for private information. Save the preview PNG and attach it manually in GitHub using the paperclip. GitHub uploads attachments immediately. Opening GitHub sends the title and report in the URL, which may appear in browser history. Review your public profile and draft before publishing.
+
 <a name="overviewtitle"></a>
 
 ### Camera overview

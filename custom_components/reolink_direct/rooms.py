@@ -233,6 +233,7 @@ async def room_command(hass, connection, msg):
                          "enabled_scan": bool(sc.interval), "battery_scan": ch in e.runtime_data.battery_live,
                          "perspective": sc.room.check.status(), "crossing": channel_line(e, ch),
                          "effective_interval": sc.effective_interval,
+                         "diagnostics": {k: v for k, v in sc.performance.statistics().items() if k != "latest"},
                          "guide": e.data.get("setup_steps", {}).get(str(ch), "device"),
                          "room": sc.room.config, "camera": camera_info(sc.host, ch)} for k, (e, ch, sc) in cameras.items()],
         })
@@ -459,5 +460,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=02000", require_admin=True,
+        module_url=url + "?v=02001", require_admin=True,
     )

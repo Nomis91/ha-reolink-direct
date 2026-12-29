@@ -134,6 +134,12 @@ Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.
 
 Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
 
+<a name="reportbug"></a>
+
+### Fehler melden
+
+Öffne **Allgemein → Kameraübersicht → Fehler melden**. Gib Überschrift und Beschreibung ein. Unter **Technische Angaben auswählen** kannst du einzelne Daten entfernen. Prüfe Text und Screenshot auf private Informationen. Speichere das Vorschaubild als PNG und hänge es auf GitHub mit der Büroklammer an. GitHub lädt Anhänge sofort hoch. Beim Öffnen von GitHub stehen Titel und Bericht in der URL und damit möglicherweise im Browserverlauf. Prüfe vor dem Veröffentlichen dein öffentliches Profil und den Entwurf.
+
 <a name="overviewtitle"></a>
 
 ### Kameraübersicht

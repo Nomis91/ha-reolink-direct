@@ -2,6 +2,10 @@
 
 [Startseite](../README.md) · [Installation](installation.md) · [Bedienung](panel.md) · [Erkennung](erkennung.md) · [Audio](audio.md) · [Räume](raum.md)
 
+## Fehler melden
+
+Unter **Allgemein → Kameraübersicht → Fehler melden** öffnest du den Entwurf. Die technischen Angaben stammen aus dem geladenen Panel und dem zuletzt ausgewählten Kanal. Du kannst jede Zeile abwählen. Die Vorschau zeigt den vollständigen Text für GitHub. [Screenshot anhängen und Bericht veröffentlichen](hilfe.md#fehler-melden)
+
 ## Netzwerk, Datenschutz und Betrieb
 
 Baichuan verwendet standardmäßig TCP 9000 beziehungsweise UDP 2015 für den Verbindungsaufbau. RTSP nutzt den konfigurierten Kameraport. Für lokale Webhooks muss die Kamera die interne Home-Assistant-URL erreichen können. Bei getrennten VLANs die IP manuell angeben und die Erreichbarkeit in beiden Richtungen prüfen. Die Integration registriert den Webhook nur lokal. Der Aktualisierungszyklus von fünf Minuten mit deaktiviertem Aufwecken kann kurze Ereignisse zwischen zwei Abfragen verpassen. Bildabrufe können Akkukameras wecken.

@@ -65,6 +65,7 @@ const HELP={
   guideToggle: ["Einrichtungsassistent", "Setup wizard", "Blende die Anleitung ein oder aus. Du kannst sie pro Kanal erneut starten.", "Show or hide the guide. You can restart it per channel."],
   guideBack: ["Vorheriger Schritt", "Previous step", "Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.", "Records your setup step. Apply changed controls separately."],
   guideNext: ["Nächster Schritt", "Next step", "Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.", "Records your setup step. Apply changed controls separately."],
+  reportBug: ["Fehler melden","Report bug","Prüfe die ausgewählten Diagnosedaten und den optionalen Screenshot, bevor du den Bericht auf GitHub veröffentlichst.","Review the selected diagnostics and optional screenshot before publishing on GitHub."],
   overviewTitle: ["Kameraübersicht", "Camera overview", "Mit dem Stern setzt du Favoriten nach vorn. Öffnen wechselt zur Kamera.", "Star favorites to keep them first. Open switches to that camera."],
   systemInfo: ["Systeminformationen", "System information", "Vergleiche vor einem Fehlerbericht die installierte Version mit der Veröffentlichung.", "Compare the installed version with the release before filing a report."],
   deviceTab: ["Kamera", "Camera", "Hier findest du die Gerätefunktionen und die Einstellungen für Haupt- und Nebenstream, sofern die Kamera sie unterstützt.", "This tab includes device controls and main stream and substream settings supported by the camera."],
@@ -560,6 +561,7 @@ const ICONS = {
   roomNav:"M3 3h18v18H3z M3 12h6m4 0h8M12 3v5m1 4v4",
   previewTitle:"M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
   benchTitle:"M4 18a10 10 0 1 1 16 0z M12 14l5-6 M8 9l-1-1",
+  bug:"M8 7a4 4 0 0 1 8 0M6 9h12v6a6 6 0 0 1-12 0zM12 13v8M3 6l3 4m-4 4h4m-3 6 4-3M21 6l-3 4m4 4h-4m3 6-4-3",
   systemInfo:"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M12 11v6m0-10v.2",
   batteryGroup:"M4 6h14q2 0 2 2v8q0 2-2 2H4q-2 0-2-2V8q0-2 2-2Z M23 10v4 M12 9l-3 3h4l-3 3",
   lights:"M8 16c0-3-3-3-3-7a7 7 0 0 1 14 0c0 4-3 4-3 7z M9 19h6m-5 3h4",
@@ -1215,7 +1217,25 @@ class ReolinkRooms extends HTMLElement {
           min-height:44px;flex:none;padding:0 8px;color:var(--muted);border:0;background:transparent}
         .contextHelp span{display:grid;place-items:center;border:1.5px solid currentColor;width:18px;height:18px;border-radius:50%;font:600 13px/1 system-ui}
         #helpDialog{width:min(440px,92vw);border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:22px}
-        #helpDialog::backdrop{background:rgb(8 20 34/.6)}
+        #helpDialog::backdrop,#bugDialog::backdrop{background:rgb(8 20 34/.6)}
+        #bugDialog{width:min(610px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;
+          background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:clamp(12px,4vw,24px)}
+        #bugDialog form,#bugDialog label{display:grid;gap:8px;min-width:0}
+        #bugDialog form{gap:16px;grid-template-columns:minmax(0,1fr)}
+        #bugDialog :is(h2,h3,p,pre){margin:0;line-height:1.45;overflow-wrap:anywhere}
+        #bugDialog p{color:var(--muted);font-size:.92rem}
+        #bugDialog summary{cursor:pointer;line-height:44px}
+        #bugDialog label:has(input[type=checkbox]){display:flex;overflow-wrap:anywhere}
+        #bugDialog input,#bugDialog textarea{box-sizing:border-box;width:100%;min-width:0;font:inherit;
+          background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+        #bugDialog input[type=checkbox]{width:20px;height:20px;flex:none}
+        #bugDialog section{background:var(--wash);padding:14px;border-radius:10px;overflow-wrap:anywhere}
+        #bugDialog pre{white-space:pre-wrap;font:inherit;margin-block:8px;user-select:text}
+        #bugDialog img{width:100%;height:auto;display:block}
+        #bugDialog a{color:var(--accent);text-decoration:underline}
+        #bugDialog [data-bug=close]{margin-inline-start:auto;font-size:1.35rem}
+        #bugDialog [data-bug=notice]:empty{display:none}
+        #reportBug{display:inline-flex;align-items:center;gap:8px}
         #helpDialog p{margin:12px 0 20px}
         #helpDialog a{font-weight:550;overflow-wrap:anywhere}
         #helpDialog .helpActions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1379,6 +1399,7 @@ class ReolinkRooms extends HTMLElement {
           #navigation[data-mode=topics] button{font-size:.85rem}
         }
       </style>
+      <dialog id="bugDialog" aria-labelledby="bugHeading"></dialog>
       <dialog id="helpDialog" aria-labelledby="helpTitle" aria-describedby="helpDescription">
         <h2 id="helpTitle"></h2>
         <p id="helpDescription"></p>
@@ -1424,6 +1445,7 @@ class ReolinkRooms extends HTMLElement {
           <details class="roomCard" open>
             <summary><span data-label="overviewTitle"></span></summary>
             <div class="overviewStats" id="overviewStats"></div>
+            <div class="row"><button id="reportBug" type="button" aria-haspopup="dialog"><span id="bugCaption"></span></button></div>
             <div class="filterBar" id="filterBar">
               <input type="search" id="cameraSearch" data-placeholder="searchCams" data-aria-label="searchCams">
               <select id="cameraFilter" data-aria-label="filterCams"></select>
@@ -1595,6 +1617,8 @@ class ReolinkRooms extends HTMLElement {
     this.localize();
     this.updateBrand();
     const el = this.el;
+    el("reportBug").onclick=()=>openReport(this);
+    if(el("reportBug").prepend)el("reportBug").prepend(this.icon("bug"));
     el("guideToggle").onclick=()=>{
       if(this.guideBusy || this.busy || this.settings?.saving)return;
       this.guiding=!this.guiding;
@@ -1898,6 +1922,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   localize(){
+    this.el("bugCaption").textContent=this.language==="de"?"Fehler melden":"Report bug";
     this.refreshHelp();
     this.analysis?.localize();
     this.spatial?.localize();
@@ -2723,5 +2748,164 @@ class ReolinkRooms extends HTMLElement {
       ctx.fillStyle=h.type==="Person"?"#0068c4":"#008473";ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fill();ctx.fillText(this.translate(h.type),x,y+34);
     }
   }
+}
+// Only explicitly selected fields enter the public draft.
+function reportDetails(panel){
+  const cam=panel.camera;
+  const details=[
+    ["Reolink Direct",panel.version],
+    ["Home Assistant",panel.ha?.config?.version],
+    ["Panel",panel.currentView],
+    ["Language",panel.language],
+    ["Browser",navigator.userAgent.match(/(?:Firefox|Edg|Chrome|Version)\/\d+/)?.[0]],
+    ["Viewport",window.innerWidth+" × "+window.innerHeight]
+  ];
+  if(cam){
+    const controls=panel.settings?.key===cam.key?panel.settings?.data?.controls:[];
+    const firmware=controls?.find(item=>item.key==="firmware")?.value;
+    details.push(["Model",cam.camera?.model],["Hardware",cam.camera?.hardware],["Firmware",firmware],
+      ["Power",cam.battery_scan?"Battery camera":"Wired camera"],
+      ["Live entity configured",Boolean(cam.live_entity)],
+      ["Scan interval (s)",cam.effective_interval],["Room calibrated",Boolean(cam.room)],
+      ["Perspective",cam.perspective?.state],["Virtual line enabled",!!cam.crossing?.line?.enabled]);
+    const stats=cam.diagnostics;
+    if(stats){
+      for(const field of ["requests","retries","failures"])details.push(["Snapshots · "+field,stats[field]]);
+      for(const field of ["image","analysis","total"])details.push([field+" (ms, mean)",stats[field]?.mean]);
+    }
+  }
+  return details.filter(([,v])=>["string","boolean","number"].includes(typeof v)&&v!=="");
+}
+
+function openReport(panel){
+  const de=panel.language==="de",t=(a,b)=>de?a:b;
+  const dialog=panel.el("bugDialog");
+  const field=k=>dialog.querySelector("[data-bug="+k+"]");
+  const heading=t("Fehler melden","Report bug");
+  dialog.innerHTML=`
+    <form>
+      <div class="row"><h2 id="bugHeading"></h2><button type="button" data-bug="close">×</button></div>
+      <p>${t("Deine Meldung wird auf GitHub öffentlich mit deinem Profilnamen angezeigt. Du kannst den Entwurf dort vor der Veröffentlichung bearbeiten.","Your issue will be public on GitHub under your profile name. You can edit the draft there before publishing.")}</p>
+      <label>${t("Überschrift","Title")}<input data-bug="title" maxlength="160" required autofocus></label>
+      <label>${t("Beschreibung","Description")}<textarea data-bug="description" rows="5" required placeholder="${t("Was hast du gemacht? Was hast du erwartet und was ist passiert?","What did you do? What did you expect and what happened?")}"></textarea></label>
+      <details><summary>${t("Technische Angaben auswählen","Choose diagnostic details")}</summary>
+        <div data-bug="options"></div>
+      </details>
+      <label>${t("Screenshot hinzufügen (optional, PNG, JPEG oder WebP bis 10 MB)","Add screenshot (optional, PNG, JPEG or WebP up to 10 MB)")}
+        <input type="file" data-bug="file" accept="image/png,image/jpeg,image/webp"></label>
+      <p>${t("Prüfe Text und Bild auf Gesichter, Adressen und Zugangsdaten. Das Bild wird lokal als PNG ohne Originaldateinamen und Metadaten vorbereitet.","Check text and image for faces, addresses and credentials. The image is converted locally to PNG without the original name or metadata.")}</p>
+      <h3>${t("Vorschau für GitHub","GitHub preview")}</h3>
+      <section>
+        <strong data-bug="subject"></strong>
+        <pre data-bug="body"></pre>
+        <div data-bug="attachment" hidden>
+          <img data-bug="image" alt="${t("Gewählter Screenshot","Selected screenshot")}">
+          <div class="row"><a data-bug="download" download="screenshot.png">${t("PNG speichern","Save PNG")}</a>
+            <button type="button" data-bug="remove">${t("Bild entfernen","Remove image")}</button></div>
+          <p>${t("Hänge screenshot.png im GitHub-Editor über die Büroklammer an. GitHub speichert das Bild bereits beim Anhängen.","Attach screenshot.png with the paperclip in GitHub. GitHub uploads the image as soon as you attach it.")}</p>
+        </div>
+      </section>
+      <p data-bug="notice" role="status"></p>
+      <p>${t("„GitHub öffnen“ übergibt den sichtbaren Titel und Bericht per URL. Die Adresse kann im Browserverlauf stehen. Für lange Texte den Bericht kopieren und auf GitHub einfügen.","Open GitHub passes the visible title and report via URL. This URL may appear in browser history. For long reports, copy and paste the text on GitHub.")}</p>
+      <div class="row"><button type="button" data-bug="copy">${t("Bericht kopieren","Copy report")}</button>
+      <button class="primary" data-bug="open" type="submit">${t("GitHub öffnen","Open GitHub")}</button></div>
+    </form>`;
+  field("close").setAttribute("aria-label",t("Schließen","Close"));
+  field("close").onclick=()=>dialog.close();
+  dialog.onclose=()=>{
+    if(dialog.open)return;
+    URL.revokeObjectURL(field("image").src);
+    dialog.replaceChildren();
+  };
+  const form=dialog.querySelector("form");
+  const options=field("options");
+  for(const [key,value] of reportDetails(panel)){
+    const label=document.createElement("label"),box=document.createElement("input");
+    box.type="checkbox";
+    box.checked=true;
+    box.value=key+": "+value;
+    label.append(box,box.value);
+    options.append(label);
+  }
+  const link=()=>{
+    const url=new URL("https://github.com/Nomis91/ha-reolink-direct/issues/new");
+    url.searchParams.set("title",field("subject").textContent);
+    url.searchParams.set("body",field("body").textContent);
+    return url;
+  };
+  function render(){
+    const lines=Array.from(options.querySelectorAll(":checked"),box=>"- "+box.value);
+    field("subject").textContent=field("title").value.trim();
+    field("title").setCustomValidity(field("title").value&&!field("subject").textContent?t("Gib eine Überschrift ein.","Enter a title."):"");
+    field("description").setCustomValidity(field("description").value&&!field("description").value.trim()?t("Beschreibe den Fehler.","Describe the issue."):"");
+    field("body").textContent=[field("description").value.trim(),lines.length?"### "+t("Diagnose","Diagnostics")+"\n"+lines.join("\n"):""].filter(Boolean).join("\n\n");
+    field("notice").textContent=link().href.length>7500?t("Langer Bericht. Kopiere den Text und füge ihn auf GitHub ein. Dort wird nur der Titel vorausgefüllt.","Long report. Copy and paste the text on GitHub. Only the title will be prefilled."):"";
+  }
+  form.oninput=render;
+  const file=field("file");
+  let generation=0;
+  function clear(){
+    generation++;
+    const image=field("image");
+    URL.revokeObjectURL(image.src);
+    image.removeAttribute("src");
+    field("attachment").hidden=true;
+    field("download").removeAttribute("href");
+    field("open").disabled=false;
+    render();
+  }
+  field("remove").onclick=()=>{file.value="";clear();file.focus();};
+  file.onchange=async()=>{
+    clear();
+    const item=file.files?.[0],ticket=generation;
+    if(!item)return;
+    const valid=()=>dialog.open&&dialog.contains(file)&&ticket===generation;
+    field("open").disabled=true;
+    let bitmap;
+    try{
+      if(!["image/png","image/jpeg","image/webp"].includes(item.type)||item.size>10*1024*1024)throw Error();
+      bitmap=await createImageBitmap(item);
+      if(!valid())return;
+      const canvas=document.createElement("canvas");
+      const factor=Math.min(1,2560/Math.max(bitmap.width,bitmap.height));
+      canvas.width=Math.max(1,Math.round(bitmap.width*factor));
+      canvas.height=Math.max(1,Math.round(bitmap.height*factor));
+      canvas.getContext("2d").drawImage(bitmap,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      if(!valid())return;
+      if(!blob||blob.size>10*1024*1024)throw Error();
+      field("image").src=field("download").href=URL.createObjectURL(blob);
+      field("attachment").hidden=false;
+    }catch{
+      if(valid()){
+        file.value="";
+        field("notice").textContent=t("Bild konnte nicht geladen werden. Wähle einen kleineren Screenshot.","Could not load image. Choose a smaller screenshot.");
+      }
+    }finally{
+      bitmap?.close();
+      if(valid())field("open").disabled=false;
+    }
+  };
+  field("copy").onclick=async()=>{
+    const body=field("body");
+    try{
+      await navigator.clipboard.writeText(body.textContent);
+      field("notice").textContent=t("Bericht kopiert.","Report copied.");
+    }catch{
+      window.getSelection().selectAllChildren(body);
+      field("notice").textContent=t("Kopiere den markierten Text manuell.","Copy the selected text manually.");
+    }
+  };
+  form.onsubmit=event=>{
+    event.preventDefault();
+    render();
+    if(!form.reportValidity()||field("open").disabled)return;
+    const url=link();
+    if(url.href.length>7500)url.searchParams.delete("body");
+    window.open(url.href,"_blank","noopener,noreferrer");
+  };
+  dialog.querySelector("h2").textContent=heading;
+  render();
+  dialog.showModal();
 }
 if(!customElements.get("reolink-direct-rooms"))customElements.define("reolink-direct-rooms",ReolinkRooms);
