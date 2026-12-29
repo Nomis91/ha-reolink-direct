@@ -172,6 +172,14 @@
       "detected_objects": {
         "name": "Detected objects"
       },
+      "camera_perspective": {
+        "name": "Camera perspective",
+        "state": {
+          "matching": "Matching",
+          "check_required": "Check required",
+          "unknown": "Unknown"
+        }
+      },
       "object_positions": {
         "name": "Object positions"
       },

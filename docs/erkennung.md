@@ -37,6 +37,65 @@ Bei einer direkten Baichuan-Verbindung zeigt **Unbekannt** vor der ersten Ereign
 
 Das Bild **Grundriss** zeigt bis zur ersten gespeicherten Einmessung eine Einrichtungsanleitung. Das Attribut `calibrated` wechselt nach dem Speichern auf `true`. [Raum einmessen](raum.md)
 
+## Virtuelle Linie
+
+Eine Linie pro Kamerakanal kann zum Beispiel die Einfahrt vom Hof trennen. Die Integration verfolgt die untere Mitte der lokalen Erkennungsrahmen über aufeinanderfolgende Bildprüfungen. Du benötigst dafür keine Raumeinmessung.
+
+1. **Erkennung → Virtuelle Linie → Kamerabild laden** öffnen. Zwei Endpunkte im Bild antippen oder die Positionen als X und Y in Prozent von links oben eingeben. Die Linie muss mindestens 5 % einer Bildachse lang sein, wenn sie waagerecht oder senkrecht verläuft.
+2. Der Linie einen Namen geben, etwa **Eingang**. Die Pfeile prüfen und die Seiten benennen, etwa A **Straße** und B **Hof**. Mit **Seiten tauschen** drehst du die Richtung um.
+3. Objektklassen wählen, zum Beispiel Person oder Auto. **Überquerungen melden** aktivieren und speichern. Die Ausschlussbereiche für lokale Treffer gelten auch hier.
+4. Für den automatischen Betrieb unter **Erkennung** ein Prüfintervall größer als null wählen. Vergleiche den tatsächlichen Bildabstand im Editor mit der Zeit, die jemand für den Weg durch das Bild braucht. Die Linie ändert weder das Intervall noch den Stream.
+
+**Grenzen der Erkennung** · Eine Überquerung braucht einen eindeutigen Treffer auf jeder Seite des gezeichneten Abschnitts. Kleine Schwankungen direkt an der Linie werden ignoriert. Verdeckungen, mehrere mögliche Treffer derselben Klasse, große Positionssprünge und fehlende Bilder unterbrechen die Zuordnung. Die höchstens zulässige Bildlücke ist zwischen 1 und 60 Sekunden einstellbar, anfangs 30 Sekunden. Ein höheres Limit erzeugt keine zusätzlichen Bilder. Kurze Durchgänge können zwischen zwei Aufnahmen liegen. Prüfe die Linie nach Schwenk oder Zoom erneut.
+
+Unter **Entwicklerwerkzeuge → Ereignisse** auf `reolink_direct_line_crossed` hören. Ein bestätigter Seitenwechsel erzeugt genau eine Meldung nach der Auswertung. Das Ereignis enthält `entry_id`, `camera` (Titel des Integrationseintrags), `channel` (Zahl), `line`, `direction`, `from_side`, `to_side`, `object_class` und `timestamp` (Bildempfang in UTC). Bei gleichnamigen Kameras kannst du im Filter `camera` durch `entry_id` ersetzen.
+
+### Von A nach B
+
+Das Beispiel meldet den Eintritt von der Straße in den Hof. In beiden Beispielen die Werte für Kamera, Kanal und Linie an das empfangene Ereignis anpassen. Jede Automation einzeln im YAML-Editor anlegen.
+
+```yaml
+alias: Person betritt den Hof
+triggers:
+  - trigger: event
+    event_type: reolink_direct_line_crossed
+    event_data:
+      camera: Beispielkamera
+      channel: 0
+      line: Eingang
+      direction: a_to_b
+      object_class: person
+actions:
+  - action: persistent_notification.create
+    data:
+      message: >-
+        Person von {{ trigger.event.data.from_side }} nach {{ trigger.event.data.to_side }}
+        um {{ as_local(as_datetime(trigger.event.data.timestamp)).strftime('%H:%M:%S') }} Uhr.
+```
+
+### Von B nach A
+
+Beim Rückweg löst die zweite Automation aus. Die Werte für Richtung und Objektklasse bleiben auch bei deutscher Oberfläche englisch.
+
+```yaml
+alias: Person verlässt den Hof
+triggers:
+  - trigger: event
+    event_type: reolink_direct_line_crossed
+    event_data:
+      camera: Beispielkamera
+      channel: 0
+      line: Eingang
+      direction: b_to_a
+      object_class: person
+actions:
+  - action: persistent_notification.create
+    data:
+      message: >-
+        Person von {{ trigger.event.data.from_side }} nach {{ trigger.event.data.to_side }}
+        um {{ as_local(as_datetime(trigger.event.data.timestamp)).strftime('%H:%M:%S') }} Uhr.
+```
+
 ## Ereignisverlauf
 
 Unter **Erkennung → Ereignisverlauf** siehst du die letzten 200 Einträge pro Kamera und Kanal. Die neuesten stehen oben. Filtere nach **Quelle** oder **Klasse**. Der Filter **Person** fasst lokale Personenzahlen und den Zustand des Personensensors zusammen. Die Zeitleiste liest alle fünf Sekunden den Speicher von Home Assistant, solange sie sichtbar ist. Sie fragt keine Kamera ab.

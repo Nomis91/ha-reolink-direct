@@ -9,6 +9,11 @@ function helpAnchor(heading){
 }
 
 const HELP={
+  viewCheck: ["Kameraperspektive","Camera perspective","Prüft die Einmessung anhand fester Bildmerkmale und verfügbarer Kamerawerte. Drei übereinstimmende Abweichungen lösen eine Warnung aus.","Checks calibration against stable features and available camera readings. Three consistent changes trigger a warning."],
+  crossingLine: ["Virtuelle Linie","Virtual line","Lege eine Linie im Bild fest und aktiviere die Meldungen. Bei einer Überquerung löst Home Assistant das Ereignis reolink_direct_line_crossed aus.","Draw a line and enable reporting. Each confirmed crossing fires reolink_direct_line_crossed in Home Assistant."],
+  crossingPoints: ["Endpunkte der Linie","Line endpoints","Wähle Punkt 1 oder 2. Tippe auf das Bild oder gib X und Y in Prozent ab links oben ein. Die Pfeile markieren A und B.","Select point 1 or 2. Tap the image or enter X and Y as percentages from the top left. The arrows mark sides A and B."],
+  crossingClasses: ["Objektklassen für die Linie","Line object classes","Wähle mindestens eine Klasse. Die Linie berücksichtigt die lokalen Treffer nach Anwendung der Ausschlussbereiche.","Choose at least one class. The line uses local detections after exclusion areas have been applied."],
+  crossingGap: ["Zeitlimit für Überquerungen","Crossing time limit","Die Zeit zwischen zwei Aufnahmen darf diesen Wert nicht überschreiten. Bei einer größeren Lücke beginnt die Zuordnung neu.","If the time between captures exceeds this limit, tracking starts over. Short crossings may fall between frames."],
   timeline: ["Ereignisverlauf","Event history","Zeigt die letzten 200 Einträge dieses Kanals. Ein abgelaufenes Signal beweist keinen leeren Raum. Das Löschen betrifft nur diesen Verlauf.","Shows the last 200 entries for this channel. An expired signal does not prove a room is empty. Clearing only affects this history."],
   exclusions: ["Ausschlussbereiche","Exclusion areas","Zeichne Flächen für die lokale Auswertung. Der Test zeigt die Wirkung vor dem Speichern. Das Bild und die kamerainternen Meldungen bleiben unverändert.","Draw areas for local analysis. Test the effect before saving. Images and native camera events stay unchanged."],
   areaClasses: ["Klassen je Ausschlussbereich","Classes per exclusion area","Deaktiviere „Alle Klassen“ und wähle mindestens eine Klasse. Andere Klassen bleiben in diesem Bereich sichtbar und werden gezählt.","Uncheck All classes and select at least one class. Other classes stay visible and still count in this area."],
@@ -418,6 +423,7 @@ const PANEL_TEXT = {
   unreachable: {"de":"Kamera nicht erreichbar.","en":"Camera unreachable."},
   dirty: {"de":"Änderungen noch nicht gespeichert.","en":"Unsaved changes."},
   discardConfirm: {"de":"Ungespeicherte Einstellungen oder Messpunkte dieser Kamera verwerfen?","en":"Discard unsaved settings or calibration points for this camera?"},
+  replaceRoom: {"de":"Gespeicherte Einmessung für diese Kamera ersetzen?","en":"Replace this camera’s saved calibration?"},
   restored: {"de":"Einmessung geladen. Zum Prüfen ist kein neues Kalibrierbild nötig.","en":"Calibration loaded. You can check it without a new calibration image."},
   fresh: {"de":"Noch keine Einmessung gespeichert.","en":"No calibration saved yet."},
   supplyFov: {"de":"Bildwinkel der Gerätevariante ergänzen oder Automatik starten","en":"Enter the field of view for your camera variant or run automatic calibration"},
@@ -931,6 +937,7 @@ class ReolinkRooms extends HTMLElement {
     el("previewMarks").onchange=()=>this.drawPreview();
     el("cameraOverview").closest?.("details")?.addEventListener("toggle",()=>this.scheduleOverview());
     this.onPreviewVisibility=()=>{
+      this.spatial?.sync();
       this.analysis?.timeline.sync();
       this.scheduleOverview();
       if(document.hidden){
@@ -943,6 +950,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   connectedCallback(){
+    this.spatial?.sync();
     this.analysis?.timeline.sync();
     if(this.generalOpen && this.overviewRows)this.scheduleOverview();
     if(this.el && this.el('loadPanel')?.open && this.generalOpen)this.loadCommand('load_status');
@@ -951,6 +959,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   disconnectedCallback(){
+    this.spatial?.close();
     this.analysis?.timeline.sync();
     clearTimeout(this.tileTimer);
     this.loadRequest=null;
@@ -1740,6 +1749,7 @@ class ReolinkRooms extends HTMLElement {
       const currentPhoto = this.photo;
       this.choose();
       this.photo = currentPhoto;
+      this.spatial?.resetView();
       this.paint();
       this.status(()=>this.t("reverted"));
     };
@@ -1766,7 +1776,16 @@ class ReolinkRooms extends HTMLElement {
         if (this.pendingFit && !room.relative)
           return this.status(()=>this.t("recalculate"));
       }
-      await this.api("save",{room});
+      const options=this.spatial?.roomOptions() || {room_revision:this.camera.perspective?.revision};
+      if(this.camera.room){
+        if(!confirm(this.t("replaceRoom"))){
+          this.status(()=>this.t("dirty"));
+          return;
+        }
+        options.confirmed=true;
+      }
+      this.camera.perspective=await this.api("save",{room,...options});
+      this.spatial?.resetView();
       this.camera.room = structuredClone(room);
       this.edited = false;
       this.paint();
@@ -1779,7 +1798,8 @@ class ReolinkRooms extends HTMLElement {
     });
     el("remove").onclick = () => this.action(async ()=>{
       if (!confirm(this.t("clearConfirm"))) return;
-      await this.api("clear");
+      this.camera.perspective=await this.api("clear",{confirmed:true,room_revision:this.camera.perspective?.revision});
+      this.spatial?.resetView();
       this.camera.room = null;
       this.choose();
     });
@@ -1795,7 +1815,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01800");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01900");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1810,8 +1830,10 @@ class ReolinkRooms extends HTMLElement {
         }
         if(this.settings){
           try{
-            const {ChannelAnalysis}=await import("/reolink_direct_static/analysis.js?v=01800");
+            const {ChannelAnalysis}=await import("/reolink_direct_static/analysis.js?v=01900");
             this.analysis=new ChannelAnalysis(this,NATIVE_AI);
+            const {SpatialTools}=await import("/reolink_direct_static/spatial.js?v=01900");
+            this.spatial=new SpatialTools(this);
           }catch(error){
             console.error("Reolink Direct analysis tools failed",error);
             const warning=document.createElement("p");
@@ -1871,6 +1893,7 @@ class ReolinkRooms extends HTMLElement {
   localize(){
     this.refreshHelp();
     this.analysis?.localize();
+    this.spatial?.localize();
     this.lang=this.language;
     if(this.loadReport)this.renderLoad(this.loadReport);
     if(this.frameImage){this.previewMode();this.drawPreview();}
@@ -1909,7 +1932,10 @@ class ReolinkRooms extends HTMLElement {
     const fields = this.shadowRoot.querySelectorAll("button:enabled,input:enabled,select:enabled");
     fields.forEach(f=>f.disabled=true);
     this.status(()=>this.t("wait"));
-    try {await fn();} catch(err){this.status(()=>err.message || this.t("unreachable"));}
+    try {await fn();} catch(err){
+      const code=err?.message;
+      this.status(()=>this.spatial?.t(code) || code || this.t("unreachable"));
+    }
     finally {this.actionFeedback=null;this.busy=false;fields.forEach(f=>f.disabled=false);this.paint();}
   }
 
@@ -2261,6 +2287,7 @@ class ReolinkRooms extends HTMLElement {
     else if(el("loadPanel").open && !this.loadRequest)this.loadCommand("load_status");
     const showVision=!general && this.currentView==="detection" && !!this.camera;
     this.analysis?.sync();
+    this.spatial?.sync();
     el("visionPanel").hidden=!showVision;
     if(!showVision && el("visionPanel").open){
       el("visionPanel").open=false;
@@ -2372,7 +2399,7 @@ class ReolinkRooms extends HTMLElement {
     const i=VIEWS.indexOf(this.currentView);
     const step=VIEWS[i+delta] || "done";
     if(delta<0 && i===0)return;
-    if(step==="done" && (this.settings.dirty || this.edited || this.analysis?.dirty)){
+    if(step==="done" && (this.settings.dirty || this.edited || this.analysis?.dirty || this.spatial?.dirty)){
       this.el("guideFeedback").textContent=this.t("guidePending");
       return;
     }
@@ -2412,8 +2439,8 @@ class ReolinkRooms extends HTMLElement {
   choose(starting=false){
     const el=this.el;
     if(this.camera && this.camera.key!==el("camera").value){
-      if(this.guideBusy || this.busy || this.settings?.saving || this.analysis?.saving ||
-         ((this.edited || this.settings?.dirty || this.analysis?.dirty) && !confirm(this.t("discardConfirm")))){
+      if(this.guideBusy || this.busy || this.settings?.saving || this.analysis?.saving || this.spatial?.saving ||
+         ((this.edited || this.settings?.dirty || this.analysis?.dirty || this.spatial?.dirty) && !confirm(this.t("discardConfirm")))){
         el("camera").value=this.camera.key;
         return;
       }
@@ -2490,6 +2517,7 @@ class ReolinkRooms extends HTMLElement {
       frame.src = "data:image/jpeg;base64," + data.picture;
       await frame.decode();
       this.photo = frame;
+      this.spatial?.photo(data);
       const [w,h] = data.resolution;
       const changed = Math.abs(this.aspect-w/h)>.02 && !!this.camera.room?.optics;
       this.aspect = w/h;

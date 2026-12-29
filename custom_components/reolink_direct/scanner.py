@@ -1,6 +1,7 @@
 """Schedule independent local snapshot checks per camera channel."""
 import asyncio
 import logging
+from datetime import datetime, timezone
 from math import ceil
 from time import monotonic
 
@@ -13,7 +14,8 @@ from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
 
 from . import DOMAIN
 from .exclusions import channel_rules, filter_hits
-from .recognition import OBJECTS, Performance, object_positions, summarize
+from .recognition import OBJECTS, Performance, object_key, object_positions, summarize
+from .tripwire import CrossingTracker, channel_line
 from .vision import detect, load_model
 
 _LOGGER = logging.getLogger(__name__)
@@ -49,6 +51,10 @@ class Scanner:
         self.objects = {}
         self.positions = []
         self.position_config = None
+        self.position_verified = False
+        self.crossings = CrossingTracker()
+        self.last_capture = None
+        self.last_interval = None
 
     @property
     def effective_interval(self):
@@ -73,6 +79,7 @@ class Scanner:
             self.cancel()
             self.cancel = None
         self.interval = seconds
+        self.crossings.reset()
         if not seconds:
             self.update_presence(False, reason="disabled")
         if seconds and not self.busy and not self.closed:
@@ -138,6 +145,8 @@ class Scanner:
             self.pending_frames[stream] = pending
             try:
                 image = await self._timed_snapshot(stream, automatic)
+                if image and stream == "main" and self.room and getattr(self.room, "check", None):
+                    await self.room.compare(image, self.host, self.channel)
             except asyncio.CancelledError:
                 pending.cancel()
                 raise
@@ -273,6 +282,26 @@ class Scanner:
             if self.interval and self.cancel is None and not self.closed:
                 self.configure(self.interval)
 
+    def _line_events(self, config, hits, received, captured_at):
+        entry = self.coordinator.config_entry
+        if channel_line(entry, self.channel)["revision"] != config["revision"]:
+            self.crossings.reset()
+            return
+        for kind, direction in self.crossings.observe(config, hits, received):
+            line = config["line"]
+            start, end = ("side_a", "side_b") if direction == "a_to_b" else ("side_b", "side_a")
+            self.hass.bus.async_fire(f"{DOMAIN}_line_crossed", {
+                "entry_id": entry.entry_id,
+                "camera": entry.title,
+                "channel": self.channel,
+                "line": line["name"],
+                "direction": direction,
+                "from_side": line[start],
+                "to_side": line[end],
+                "object_class": object_key(kind),
+                "timestamp": captured_at.isoformat(),
+            })
+
     async def scan(self, *, automatic=False):
         if self.closed or self.busy:
             raise HomeAssistantError(
@@ -281,6 +310,7 @@ class Scanner:
         self.busy = True
         self.idle.clear()
         started = monotonic()
+        crossing = channel_line(self.coordinator.config_entry, self.channel)
         if self.cancel:
             self.cancel()
             self.cancel = None
@@ -301,6 +331,7 @@ class Scanner:
                 if not jpeg and automatic and self.timeline and not self.closed:
                     self.timeline.gap(self.channel, "local_image", automatic=automatic)
             if not jpeg and automatic:
+                self.crossings.reset()
                 # Leave the original expiry timers running. A failed read is not an empty image.
                 if not self.closed:
                     _LOGGER.warning(
@@ -313,6 +344,14 @@ class Scanner:
                     translation_domain=DOMAIN, translation_key="no_frame",
                 )
             received = begin = monotonic()
+            captured_at = datetime.now(timezone.utc)
+            # A preview or a new calibration can arrive while inference is queued.
+            config = self.room.config if self.room else None
+            check = getattr(self.room, "check", None)
+            verified = bool(check and check.state == "matching")
+            if self.last_capture is not None:
+                self.last_interval = round(received - self.last_capture, 2)
+            self.last_capture = received
             try:
                 model, lock = await self._model()
                 async with lock:
@@ -331,17 +370,21 @@ class Scanner:
                 hits = filter_hits(hits, regions)
             self.objects = summarize(hits)
             count = self.objects.get("person", 0)
-            config = self.room.config if self.room else None
-            points = await self.room.publish(hits) if config and not self.closed else None
+            points = None
+            if config and not self.closed and config is self.room.config:
+                points = await self.room.publish(hits, expected=config)
             self.positions = object_positions(hits, points)
             self.position_config = config
+            self.position_verified = verified
         except Exception as exc:
+            self.crossings.reset()
             if self.timeline and not self.closed:
                 self.timeline.gap(self.channel, "local_image", exc, automatic)
             self.update_presence(False, reason="unknown", automatic=automatic)
             self.objects = {}
             self.positions = []
             self.position_config = None
+            self.position_verified = False
             if self.room and self.room.config:
                 await self.room.publish()
             async_dispatcher_send(self.hass, self.signal, None)
@@ -353,6 +396,7 @@ class Scanner:
             if not self.closed:
                 if self.timeline:
                     self.timeline.image(self.channel, self.objects, automatic)
+                self._line_events(crossing, hits, received, captured_at)
                 self.update_presence(count > 0, automatic=automatic)
                 async_dispatcher_send(self.hass, self.signal, count)
             if self.alarm_index is not None and not self.closed:

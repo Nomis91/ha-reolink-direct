@@ -217,9 +217,7 @@ async def async_setup_entry(hass, entry):
             if str(channel) in intervals:
                 scanner.configure(intervals[str(channel)])
             scanner.room = Room(hass, entry, channel)
-            scanner.room.config = await scanner.room.store.async_load()
-            if scanner.room.config:
-                await scanner.room.publish()
+            await scanner.room.load()
         from .power import BatteryLive
 
         coordinator.battery_live = {

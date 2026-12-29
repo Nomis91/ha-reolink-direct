@@ -55,6 +55,24 @@ Ein leeres Ergebnis bedeutet keine erkannten Treffer. Ohne aktuelle Prüfung ode
 
 Die Projektion schätzt die Bodenposition über die untere Mitte des Erkennungsrahmens. Verdeckungen, sitzende Personen, Gegenstände auf Möbeln und Weitwinkelverzerrung können die Position verschieben. Bereiche außerhalb der Messfläche bleiben leer. Nach einem Kameraschwenk, Zoom oder Standortwechsel erneut einmessen. Kalibrierbilder werden nur auf Anforderung an die angemeldete Admin-Oberfläche übertragen. Home Assistant speichert die Einmessung lokal. Berechtigte Nutzer der Bild-Entität können den Plan und seine Positionsdaten sehen.
 
+## Kameraperspektive
+
+Wenn sich die Kamera dreht oder der Zoom wechselt, können Treffer im Grundriss an der falschen Stelle erscheinen. Die optionale Prüfung vergleicht vorhandene Hauptstream-Bilder mit der Einmessung. Sie löst keine zusätzlichen Kameraabrufe aus.
+
+1. Unter **Räume** ein gut beleuchtetes Bild mit festen Kanten in mehreren Bildbereichen laden. Die vier Bodenecken prüfen.
+2. Unter **Kameraperspektive** die Option **Perspektive lokal prüfen** aktivieren. Speichern und das Ersetzen einer vorhandenen Einmessung bestätigen. Home Assistant speichert dafür nur Bildmerkmale und verfügbare Werte für Zoom, Schwenkung, Neigung und Seitenverhältnis. Die Auswahl eines neuen Bildes ist 30 Minuten gültig.
+3. **Jetzt prüfen** oder die nächste reguläre Bildprüfung abwarten. Der Diagnosesensor **Kameraperspektive** gehört zum jeweiligen Kanal.
+
+| Anzeige | Bedeutung |
+| --- | --- |
+| Passend (`matching`) | Die Ansicht stimmt mit der Referenz überein. Nach einer Warnung sind zwei passende Bilder nötig. |
+| Prüfung nötig (`check_required`) | Drei aufeinanderfolgende Vergleiche bestätigen eine Abweichung. Über **Bodenecken prüfen** die Zuordnung kontrollieren. |
+| Unbekannt (`unknown`) | Die Prüfung ist aus, es fehlt noch ein Vergleich oder das Ergebnis ist unsicher. Das Attribut `monitoring` zeigt, ob die Prüfung aktiv ist. |
+
+Bei Dunkelheit, verdeckten Kanten oder einem völlig neuen Bildausschnitt fehlen mitunter Vergleichspunkte. Prüfe dann bei besserem Licht. Ist die neue Ansicht beabsichtigt, lade ein frisches Bild, passe die Bodenecken und das Objektiv an und wähle **Dieses Bild als neue Referenz verwenden**. Erst nach Bestätigung wird die bisherige Einmessung ersetzt.
+
+Der Sensor **Objektpositionen** meldet `perspective_enabled`, `perspective_status` und `floor_position_reliable`. Nutze für ortsabhängige Automationen nur Ergebnisse mit `floor_position_reliable` gleich `true`. Dazu müssen sowohl das ausgewertete Bild als auch die aktuelle Ansicht zur selben Einmessung passen. Bei deaktivierter Prüfung bleibt der Wert `false`. Die Bildkoordinaten sind unabhängig von der Einmessung nutzbar.
+
 ## Kontrolle im Raum
 
 Stelle dich nacheinander in die Mitte und nahe an die Kanten eines Bereichs. Drücke jeweils **Jetzt prüfen** und vergleiche die Position mit der erwarteten Zone. Weichen Punkte an allen vier Rändern ab, kontrolliere zuerst das gewählte Objektivprofil und den Bildausschnitt. Speichere erst nach dieser Prüfung eine neue Einmessung.

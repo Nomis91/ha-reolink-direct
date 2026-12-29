@@ -158,6 +158,46 @@ Hier findest du die Gerätefunktionen und die Einstellungen für Haupt- und Nebe
 
 Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
 
+<a name="viewcheck"></a>
+
+### Kameraperspektive
+
+Prüft die Einmessung anhand fester Bildmerkmale und verfügbarer Kamerawerte. Drei übereinstimmende Abweichungen lösen eine Warnung aus.
+
+Unter **Räume** die lokale Prüfung aktivieren, ein Kamerabild laden und die Bodenecken kontrollieren. Die erste Referenz entsteht beim Speichern. Zur Neueinmessung **Dieses Bild als neue Referenz verwenden** aktivieren und das Ersetzen bestätigen. [Status und Positionsdaten](raum.md#kameraperspektive)
+
+<a name="crossingline"></a>
+
+### Virtuelle Linie
+
+Lege eine Linie im Bild fest und aktiviere die Meldungen. Bei einer Überquerung löst Home Assistant das Ereignis reolink_direct_line_crossed aus.
+
+Unter **Erkennung → Virtuelle Linie** ein Bild laden, zwei Punkte setzen, die Seiten benennen und **Überquerungen melden** aktivieren. Dann die Linie speichern. [Ereignis und Automationen](erkennung.md#virtuelle-linie)
+
+<a name="crossingpoints"></a>
+
+### Endpunkte der Linie
+
+Wähle Punkt 1 oder 2. Tippe auf das Bild oder gib X und Y in Prozent ab links oben ein. Die Pfeile markieren A und B.
+
+Wähle **Punkt 1** oder **Punkt 2**. Öffne **Endpunkte in Prozent** und trage beide Werte von 0 bis 100 ein. **Punkt setzen** übernimmt die Position in den Entwurf. **Seiten tauschen** dreht die Richtung um.
+
+<a name="crossingclasses"></a>
+
+### Objektklassen für die Linie
+
+Wähle mindestens eine Klasse. Die Linie berücksichtigt die lokalen Treffer nach Anwendung der Ausschlussbereiche.
+
+Öffne **Objektklassen** und wähle beispielsweise **Person** oder **Auto**. Bei mehreren möglichen Zuordnungen beginnt die Verfolgung der betreffenden Treffer neu.
+
+<a name="crossinggap"></a>
+
+### Zeitlimit für Überquerungen
+
+Die Zeit zwischen zwei Aufnahmen darf diesen Wert nicht überschreiten. Bei einer größeren Lücke beginnt die Zuordnung neu.
+
+Vergleiche den letzten gemessenen Bildabstand mit dem Zeitlimit. Passe bei Bedarf das **Intervall der lokalen Personenprüfung** im Tab **Erkennung** an. Eine kurze Bewegung kann zwischen zwei Aufnahmen liegen.
+
 <a name="timeline"></a>
 
 ### Ereignisverlauf

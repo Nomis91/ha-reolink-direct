@@ -1,6 +1,7 @@
 """Admin-only measurement editor. Store geometry per config entry and channel."""
 import asyncio
 from time import monotonic
+from uuid import uuid4
 from base64 import b64encode
 from io import BytesIO
 from pathlib import Path
@@ -15,6 +16,8 @@ from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
 from .load_test import LoadTest
+from .tripwire import channel_line, update_line
+from .view_check import ViewCheck
 from . import camera_controls, settings
 from .calibration import suggest
 from .exclusions import channel_rules, filter_boxes, update_rules, viewpoint
@@ -91,10 +94,26 @@ class Room:
         self.results = None
         self.updated = None
         self.lock = asyncio.Lock()
+        self.check = ViewCheck()
+        self.check_signal = self.signal + "_perspective"
 
-    async def publish(self, detections=None):
+    async def load(self):
+        stored = await self.store.async_load()
+        if stored:
+            self.config = dict(stored)
+            self.check = ViewCheck(self.config.pop("perspective_reference", None))
+            await self.publish()
+
+    async def compare(self, jpeg, host, channel):
+        check = self.check
+        previous = check.state
+        await check.observe(self.hass, jpeg, host, channel)
+        if self.check is check and check.state != previous:
+            async_dispatcher_send(self.hass, self.check_signal)
+
+    async def publish(self, detections=None, *, expected=None):
         async with self.lock:
-            if self.config is None:
+            if self.config is None or (expected is not None and expected is not self.config):
                 return
             def render():
                 results = points = None
@@ -107,23 +126,37 @@ class Room:
             async_dispatcher_send(self.hass, self.signal)
             return points
 
-    async def save(self, config):
+    async def save(self, config, options):
         async with self.lock:
+            reference = self.check.for_save(self.config, config, options)
             if config:
                 await self.hass.async_add_executor_job(validate, config)
                 png = await self.hass.async_add_executor_job(draw_plan, config, None, self.hass.config.language)
-                await self.store.async_save(config)
+                stored = dict(config)
+                if reference:
+                    stored["perspective_reference"] = reference
+                await self.store.async_save(stored)
             else:
                 await self.store.async_remove()
                 png = None
             self.config, self.png, self.results = config, png, None
+            if reference is self.check.reference and config:
+                self.check.revision = uuid4().hex
+                self.check.pending.clear()
+            else:
+                self.check = ViewCheck(reference)
+            async_dispatcher_send(self.hass, self.check_signal)
             self.updated = dt_util.utcnow()
             async_dispatcher_send(self.hass, self.signal)
 
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions"]),
+    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status"]),
+    vol.Optional("line"): vol.Any(None, dict),
+    vol.Optional("check_view"): bool,
+    vol.Optional("room_revision"): vol.All(str, vol.Length(max=32)),
+    vol.Optional("reference_token"): vol.All(str, vol.Length(min=32, max=32)),
     vol.Optional("revision"): vol.All(str, vol.Length(max=32)),
     vol.Optional("regions"): vol.All(list, vol.Length(max=16)),
     vol.Optional("view"): dict,
@@ -194,6 +227,8 @@ async def room_command(hass, connection, msg):
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
                          "live_entity": live_entity(e, ch, sc),
                          "enabled_scan": bool(sc.interval), "battery_scan": ch in e.runtime_data.battery_live,
+                         "perspective": sc.room.check.status(), "crossing": channel_line(e, ch),
+                         "effective_interval": sc.effective_interval,
                          "guide": e.data.get("setup_steps", {}).get(str(ch), "device"),
                          "room": sc.room.config, "camera": camera_info(sc.host, ch)} for k, (e, ch, sc) in cameras.items()],
         })
@@ -202,6 +237,24 @@ async def room_command(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Kamera nicht geladen.")
         return
     entry, channel, scanner = cameras[msg["key"]]
+    if action == "room_status":
+        connection.send_result(msg["id"], {
+            "perspective": scanner.room.check.status(), "effective_interval": scanner.effective_interval,
+            "last_interval": scanner.last_interval,
+        })
+        return
+    if action == "save_line":
+        if "line" not in msg:
+            connection.send_error(msg["id"], "invalid_line", "Missing line")
+            return
+        try:
+            updated = update_line(hass, entry, channel, msg.get("revision"), msg["line"], len(OBJECTS))
+            scanner.crossings.reset()
+        except ValueError as exc:
+            connection.send_error(msg["id"], str(exc), str(exc))
+            return
+        connection.send_result(msg["id"], updated)
+        return
     if action in ("timeline", "clear_timeline"):
         timeline = entry.runtime_data.timeline
         if action == "clear_timeline":
@@ -337,7 +390,9 @@ async def room_command(hass, connection, msg):
             if points:
                 await hass.async_add_executor_job(transform, points, 100, 100)
             info = camera_info(scanner.host, channel)
+            token = await scanner.room.check.prepare(hass, frame, scanner.host, channel)
             result = {"picture": result, "points": points, "resolution": [w,h],
+                      "reference_token": token, "perspective": scanner.room.check.status(),
                       "preset": info["preset"] if info["zoom"] else profile(info["model"], w, h, info["hardware"]),
                       "profiles": profiles(w/h), "zoom": info["zoom"]}
         elif action == "optical":
@@ -350,12 +405,14 @@ async def room_command(hass, connection, msg):
         elif action == "save":
             if not msg.get("room"):
                 raise ValueError("Maße und Eckpunkte fehlen.")
-            await scanner.room.save(msg["room"])
+            await scanner.room.save(msg["room"], msg)
+            result = scanner.room.check.status()
             channels = entry.data.get("room_channels", [])
             if channel not in channels:
                 hass.config_entries.async_update_entry(entry, data={**entry.data, "room_channels": [*channels, channel]})
-        else:
-            await scanner.room.save(None)
+        elif action == "clear":
+            await scanner.room.save(None, msg)
+            result = scanner.room.check.status()
     except ValueError as exc:
         connection.send_error(msg["id"], "invalid_room", str(exc))
         return
@@ -372,6 +429,7 @@ async def setup_panel(hass):
         StaticPathConfig(url, str(directory / "rooms.js"), False),
         StaticPathConfig("/reolink_direct_static/settings.js", str(directory / "settings.js"), False),
         StaticPathConfig("/reolink_direct_static/analysis.js", str(directory / "analysis.js"), False),
+        StaticPathConfig("/reolink_direct_static/spatial.js", str(directory / "spatial.js"), False),
         StaticPathConfig("/reolink_direct_static/locale", str(directory / "translations"), False),
         StaticPathConfig("/reolink_direct_static/brand", str(directory / "panel_brand"), False),
     ])
@@ -379,5 +437,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=01800", require_admin=True,
+        module_url=url + "?v=01900", require_admin=True,
     )

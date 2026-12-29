@@ -2,7 +2,7 @@
 from homeassistant.core import callback
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import PERCENTAGE
+from homeassistant.const import EntityCategory, PERCENTAGE
 from . import CameraEntity
 from .vision_entity import VisionResult
 from .recognition import detection_summary
@@ -28,6 +28,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
     )
     async_add_entities(
         DetectedObjects(coordinator, channel, "detected_objects", None)
+        for channel in coordinator.scanners
+    )
+    async_add_entities(
+        PerspectiveStatus(coordinator, channel, "camera_perspective", None)
         for channel in coordinator.scanners
     )
     async_add_entities(
@@ -91,6 +95,32 @@ class DetectedObjects(VisionResult, SensorEntity):
         return attributes
 
 
+class PerspectiveStatus(CameraEntity, SensorEntity):
+    """Report the quality of the current mapping even between object detections."""
+
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_options = ["matching", "check_required", "unknown"]
+
+    @property
+    def room(self):
+        return self.coordinator.scanners[self.channel].room
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.async_on_remove(async_dispatcher_connect(
+            self.hass, self.room.check_signal, self.async_write_ha_state
+        ))
+
+    @property
+    def native_value(self):
+        return self.room.check.state
+
+    @property
+    def extra_state_attributes(self):
+        return {"monitoring": self.room.check.reference is not None}
+
+
 class ObjectPositions(VisionResult, SensorEntity):
     """All local detections from the latest completed scan, grouped by camera."""
 
@@ -104,6 +134,9 @@ class ObjectPositions(VisionResult, SensorEntity):
         await super().async_added_to_hass()
         self.async_on_remove(async_dispatcher_connect(
             self.hass, self.scanner.room.signal, self._room_changed
+        ))
+        self.async_on_remove(async_dispatcher_connect(
+            self.hass, self.scanner.room.check_signal, self.async_write_ha_state
         ))
 
     @callback
@@ -126,6 +159,13 @@ class ObjectPositions(VisionResult, SensorEntity):
         if config is not scanner.position_config:
             # Drop coordinates based on a superseded calibration immediately.
             positions = [{**item, "floor": None} for item in positions]
+        check = scanner.room.check
+        attributes["perspective_status"] = check.state
+        attributes["perspective_enabled"] = check.reference is not None
+        attributes["floor_position_reliable"] = bool(
+            config and config is scanner.position_config
+            and scanner.position_verified and check.state == "matching"
+        )
         attributes["positions"] = positions
         if config:
             attributes["room"] = config["name"]

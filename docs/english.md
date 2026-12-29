@@ -41,6 +41,24 @@ These preferences are saved per Home Assistant profile in the current browser. *
 
 In **Camera** and **Detection**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
 
+## Camera perspective
+
+Under **Rooms**, load a well-lit image with fixed edges across the frame. Check the four floor corners, enable **Camera perspective → Check perspective locally** and save. Confirm replacement of any existing calibration. The check reuses main-stream snapshots and stores only sparse visual features and available zoom, pan, tilt and aspect readings. Selecting a new reference is valid for 30 minutes. This adds no camera wake-ups.
+
+The per-channel **Camera perspective** diagnostic sensor reports `matching`, `check_required` after three consistent changes, or `unknown` when disabled or uncertain. Check its `monitoring` attribute. Darkness, occlusion or a totally different view can leave too few landmarks. Use **Review floor corners** to inspect the calibration. If you intended to move the camera, load a fresh frame, adjust the corners and lens, select **Use this image as the new reference** and confirm. Returning to the original view clears a warning after two matches.
+
+The object positions sensor exposes `perspective_enabled`, `perspective_status` and `floor_position_reliable`. For location-dependent automations require the latter to be true. Both the analysed image and the latest view must match the same calibration. Image coordinates remain available independently.
+
+## Virtual line
+
+1. Open **Detection → Virtual line → Load camera image**. Tap two endpoints or enter X and Y as percentages from the top left. One line is available per channel. Room calibration is optional.
+2. Name the line and sides A and B. Check the arrows, use **Swap sides** if necessary, select object classes, enable **Report crossings** and save.
+3. Set a nonzero automatic scan interval under **Detection** if desired. Compare the effective and measured intervals with the expected crossing time. Enabling the line leaves the scan rate and stream settings unchanged.
+
+The tracker uses the bottom centre of local detections after exclusion filtering. A crossing must pass through the drawn segment and leave the tolerance band on the opposite side. Ambiguous matches, large jumps, missing detections and failed captures break the track. The maximum gap is 1–60 seconds, initially 30. Increasing the limit cannot recover fast movements between frames. Review the line after zooming or moving the camera.
+
+Listen for `reolink_direct_line_crossed` in **Developer tools → Events**. Each confirmed crossing emits one event after analysis. Filter by `entry_id` or `camera` (entry title), numeric `channel`, `line`, `direction` and `object_class`. The payload also includes `from_side`, `to_side` and `timestamp` (frame receipt in UTC). Copy the [A to B](erkennung.md#von-a-nach-b) and [B to A](erkennung.md#von-b-nach-a) automation examples separately. Replace the camera, channel and line with the exact values from your event. The direction codes `a_to_b` and `b_to_a` are language independent.
+
 ## Event history
 
 Open **Detection → Event history**. Filter by source or class. **Person** includes both local counts and sensor state changes. The newest entries appear first. The panel reads up to 200 entries per channel from memory every five seconds while visible. It does not wake cameras.

@@ -158,6 +158,46 @@ This tab includes device controls and main stream and substream settings support
 
 Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
 
+<a name="viewcheck"></a>
+
+### Camera perspective
+
+Checks calibration against stable features and available camera readings. Three consistent changes trigger a warning.
+
+In **Rooms**, enable the check, load an image and verify the four corners. Saving creates the first reference. To recalibrate, select **Use this image as the new reference** and confirm the replacement. [Status and position data](english.md#camera-perspective)
+
+<a name="crossingline"></a>
+
+### Virtual line
+
+Draw a line and enable reporting. Each confirmed crossing fires reolink_direct_line_crossed in Home Assistant.
+
+In **Detection → Virtual line**, load an image, mark two endpoints, name the sides, enable **Report crossings** and save. [Event and automations](english.md#virtual-line)
+
+<a name="crossingpoints"></a>
+
+### Line endpoints
+
+Select point 1 or 2. Tap the image or enter X and Y as percentages from the top left. The arrows mark sides A and B.
+
+Select **Point 1** or **Point 2**, open **Endpoints in percent** and enter both values from 0 to 100. **Set point** updates the draft. **Swap sides** reverses the direction.
+
+<a name="crossingclasses"></a>
+
+### Line object classes
+
+Choose at least one class. The line uses local detections after exclusion areas have been applied.
+
+Open **Object classes** and select, for example, **Person** or **Car**. Multiple possible matches restart tracking for the affected objects.
+
+<a name="crossinggap"></a>
+
+### Crossing time limit
+
+If the time between captures exceeds this limit, tracking starts over. Short crossings may fall between frames.
+
+Compare the measured interval with the limit. Adjust **Local person scan interval** in **Detection** if necessary. A brief movement can occur between frames.
+
 <a name="timeline"></a>
 
 ### Event history

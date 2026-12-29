@@ -24,6 +24,9 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         modules["camera_test.vision"].detect = Mock()
         modules["camera_test.recognition"] = ModuleType("camera_test.recognition")
         stats = Path(__file__).resolve().parents[1] / "custom_components/reolink_direct/recognition.py"
+        tripwire = stats.with_name("tripwire.py")
+        modules["camera_test.tripwire"] = ModuleType("camera_test.tripwire")
+        exec(compile(tripwire.read_text("utf8"), str(tripwire), "exec"), modules["camera_test.tripwire"].__dict__)
         masks = stats.with_name("exclusions.py")
         modules["camera_test.exclusions"] = ModuleType("camera_test.exclusions")
         exec(compile(masks.read_text("utf8"), str(masks), "exec"), modules["camera_test.exclusions"].__dict__)
@@ -48,6 +51,63 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         coordinator = SimpleNamespace(hass=self.hass, host=self.host, config_entry=SimpleNamespace(entry_id="test", data={}))
         self.first = module.Scanner(coordinator, 0)
         self.second = module.Scanner(coordinator, 1)
+
+    async def test_line_events_from_filtered_frames_and_gap(self):
+        entry = self.first.coordinator.config_entry
+        entry.title = "Gate"
+        entry.data["crossing_lines"] = {"0": {"revision": "test", "line": {
+            "enabled": True, "name": "Entrance", "side_a": "Street", "side_b": "Yard",
+            "points": [[.1, .5], [.9, .5]], "classes": [0], "max_gap": 30,
+        }}}
+        self.hass.bus = Mock()
+
+        # Windows can give consecutive mock snapshots the same monotonic tick.
+        ticks = iter(range(0, 100, 5))
+
+        async def frame(y):
+            self.hass.async_add_executor_job.return_value = [(0, .9, .5, y)]
+            with patch.dict(self.first.scan.__globals__, {"monotonic": Mock(return_value=next(ticks))}):
+                await self.first.scan()
+
+        for y in (.4, .49, .51, .6, .6, .4):
+            await frame(y)
+        with patch.object(self.first, "snapshot", new=AsyncMock(return_value=None)), self.assertLogs("camera_test.scanner"):
+            await self.first.scan(automatic=True)
+        await frame(.6)
+        region = {"name": "Mask", "enabled": True, "classes": [0],
+                  "points": [[0, 0], [1, 0], [1, .5], [0, .5]]}
+        entry.data["local_exclusions"] = {"0": {"regions": [region]}}
+        await frame(.4)
+        await frame(.6)
+
+        events = self.hass.bus.async_fire.call_args_list
+        self.assertEqual(len(events), 2)
+        for event, direction, start, end in zip(events, ("a_to_b", "b_to_a"), ("Street", "Yard"), ("Yard", "Street")):
+            name, data = event.args
+            self.assertEqual(name, "rd_line_crossed")
+            self.assertTrue(data["timestamp"].endswith("+00:00"))
+            self.assertEqual(data, {"entry_id": "test", "camera": "Gate", "channel": 0,
+                                    "line": "Entrance", "direction": direction, "from_side": start,
+                                    "to_side": end, "object_class": "person", "timestamp": data["timestamp"]})
+
+    async def test_inference_cannot_certify_old_image_or_use_replaced_calibration(self):
+        room = self.first.room = SimpleNamespace(
+            config={"name": "Room"}, publish=AsyncMock(), compare=AsyncMock(),
+            check=SimpleNamespace(state="unknown"),
+        )
+        old = room.config
+
+        async def late_result(*args):
+            room.check.state = "matching"
+            room.config = {"name": "Different"}
+            return [(0, .9, .5, .4)]
+
+        self.hass.async_add_executor_job.side_effect = late_result
+        await self.first.scan()
+        room.publish.assert_not_awaited()
+        self.assertFalse(self.first.position_verified)
+        self.assertIs(self.first.position_config, old)
+        self.assertIsNone(self.first.positions[0]["floor"])
 
     async def test_exclude_before_count_map_positions_timeline_and_confirmation(self):
         first = self.first

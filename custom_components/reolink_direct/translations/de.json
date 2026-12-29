@@ -172,6 +172,14 @@
       "detected_objects": {
         "name": "Erkannte Objekte"
       },
+      "camera_perspective": {
+        "name": "Kameraperspektive",
+        "state": {
+          "matching": "Passend",
+          "check_required": "Prüfung nötig",
+          "unknown": "Unbekannt"
+        }
+      },
       "object_positions": {
         "name": "Objektpositionen"
       },
