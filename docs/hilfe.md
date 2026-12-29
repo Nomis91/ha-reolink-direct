@@ -414,6 +414,72 @@ Mehr Tonwechsel reduzieren kurze Fehlalarme und verlängern die Reaktionszeit.
 
 Öffne **Audio**. Prüfe zuerst die Quelle und den Pegel. Ändere einen Wert und speichere mit **Audio speichern**. Der Geräteeintrag wird für alle Kanäle neu geladen. Teste ein passendes Signal und anschließend ein normales Raumgeräusch. Kontrolliere auf der Geräteseite, welcher Melder reagiert und wieder auf Aus wechselt. [Schwellen und Datenschutz](audio.md)
 
+<a name="setting_sound_score"></a>
+
+### Mindestwert des Modells (%, 5–95)
+
+Höhere Werte reduzieren Fehlmeldungen, können aber kurze Treffer ausblenden. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_dog_bark"></a>
+
+### Hundebellen
+
+Reagiert auf Bellen, auch aus der Nachbarschaft. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_cat_meow"></a>
+
+### Katzenmiauen
+
+Miauen kann mit hohen Rufen verwechselt werden. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_baby_cry"></a>
+
+### Babyweinen
+
+Erkennt das Weinen von Säuglingen. Prüfe den Melder mit deinem Babyphone. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_steps"></a>
+
+### Schritte
+
+Wind und weicher Boden können Schritte verdecken. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_doorbell"></a>
+
+### Türklingel
+
+Prüfe den Klang deiner eigenen Klingel. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_knocking"></a>
+
+### Klopfen
+
+Auch Schläge auf Holz können auslösen. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_glass_break"></a>
+
+### Splittern und Glasbruch
+
+Auch splitterndes Geschirr kann auslösen. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_car_horn"></a>
+
+### Autohupe
+
+Erfasst auch Hupen auf der Straße. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_engine_start"></a>
+
+### Motorstart
+
+Achtet auf das Anlassen eines Motors. [Geräusche einrichten](audio.md#haus-und-hof)
+
+<a name="setting_smoke_alarm"></a>
+
+### Rauchmelderton
+
+Erkennt typische Warntöne. Kein Ersatz für einen Rauchmelder. [Geräusche einrichten](audio.md#haus-und-hof)
+
 <a name="setting_speech"></a>
 
 ### Wörter und Sätze erkennen (Wyoming erforderlich)

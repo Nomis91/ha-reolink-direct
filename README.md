@@ -36,6 +36,10 @@ Reolink Direct verbindet Reolink-Kameras über das lokale Netzwerk mit Home Assi
 | Eine Bodenfläche einmessen und Zonen im Grundriss anzeigen | [Raum, Objektiv und Kalibrierung](docs/raum.md) |
 | Verbindungsprobleme lösen, aktualisieren oder entfernen | [Betrieb und Fehlerhilfe](docs/betrieb.md) |
 
+## Geräusche für Haus und Hof
+
+Unter **Audio → Haus und Hof · Geräuscherkennung** kannst du zehn Geräusche einzeln auswählen. Für jedes gewählte Geräusch gibt es einen eigenen Binärsensor je Kanal. [Einrichtung, Modell und Grenzen](docs/audio.md#haus-und-hof)
+
 ## Audiopegel
 
 Unter **Audio** kannst du den Pegel der letzten Minute mit der Rufschwelle vergleichen. [Diagramm lesen und Schwelle einstellen](docs/audio.md#pegelverlauf-lesen)

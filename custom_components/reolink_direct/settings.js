@@ -203,6 +203,11 @@ const nativeLabels={
   micWaiting:["Verbindung zum Mikrofon …", "Connecting to microphone …"],
   micPlaying:["Mikrofon live · Baichuan", "Live microphone · Baichuan"],
   micFailed:["Kein Ton empfangen. Kamera wecken und erneut versuchen.", "No sound received. Wake the camera and retry."],
+  surroundings:["Haus und Hof · Geräuscherkennung","Home and yard · Sound detection"],
+  modelInfo:["Lokale Analyse mit YAMNet. Beim ersten Einschalten werden 16 MB geladen. Fehlalarme sind möglich. Kein Ersatz für Rauchmelder.","Local analysis using YAMNet. First use downloads 16 MB. False alarms are possible. Keep your smoke detectors."],
+  modelLoading:["Geräuschmodell wird geladen …","Loading sound model…"],
+  modelReady:["Geräuscherkennung aktiv","Sound detection active"],
+  modelError:["Geräuschmodell nicht verfügbar. Neuer Versuch in einer Minute.","Sound model unavailable. Retrying in one minute."],
   ownMic:["Eigenes Mikrofon (Baichuan)", "Built-in microphone (Baichuan)"],
   micNote:["Die Audioanalyse hält die Kamera wach. Zum kurzen Mithören genügt Live-Ton starten.", "Analysis keeps this camera awake. For brief listening use Listen live."],
   levelValue:["Aktueller Pegel","Current level"],
@@ -216,6 +221,7 @@ const groups = {
   noise:["noise","noise_rise","noise_duration"],
   call:["call","voice_filter","threshold","duration"],
   siren:["siren","siren_level","siren_cycles"],
+  surroundings:["sound_score","dog_bark","cat_meow","baby_cry","steps","doorbell","knocking","glass_break","car_horn","engine_start","smoke_alarm"],
   speech:["speech","words","language","engine"]
 };
 
@@ -853,6 +859,8 @@ export class CameraSettings {
     const message=live?"micPlaying":!enabled?"chartDisabled":issue || samples?.pause || (!Number.isFinite(current)?"chartOffline":"chartLegend");
     const paused=samples?.pause && !live && enabled && !issue;
     note.textContent=paused?(this.language==="de"?"Audioanalyse pausiert · ":"Analysis paused · ")+this.t(message):this.t(message);
+    const modelKey={loading:"modelLoading",ready:"modelReady",error:"modelError"}[samples?.sound_model];
+    if(modelKey && !paused && !issue && enabled)note.textContent+=" · "+this.t(modelKey);
     canvas.setAttribute("aria-label",[this.t("chartTitle"),this.t("levelValue"),fmt(current),this.t("chartMax"),fmt(peak),note.textContent].join(" · "));
     canvas.hidden=!enabled || !Number.isFinite(peak);
     this.meter.axis.hidden=canvas.hidden;
@@ -908,7 +916,10 @@ export class CameraSettings {
       ?batteryHint:this.data.direct_mic?this.t("micNote"):config.description));
     this.fields=new Map();
     for(const [section,keys] of Object.entries(groups)){
-      const card=this.section(section,section==="sound" || Boolean(this.audio.listen && this.audio[keys[0]]));
+      if(section==="surroundings" && !Object.hasOwn(this.audio,"sound_score"))continue;
+      const selected=keys.some(key=>this.audio[key]===true);
+      const card=this.section(section,section==="sound" || Boolean(this.audio.listen && selected));
+      if(section==="surroundings")card.append(node("p",this.t("modelInfo")));
       if(section==="sound" && this.data.shared)card.append(node("p",this.t("shared")));
       for(const key of keys){
         const value=this.audio[key];

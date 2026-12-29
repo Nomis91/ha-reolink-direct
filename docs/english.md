@@ -85,6 +85,12 @@ A camera event can come from Baichuan, a webhook, a poll or the recording index.
 
 Rules exclude local counts, positions, floor plan markers and local alarm confirmations. They neither hide image content nor suppress native camera events. Areas use relative coordinates, so a change in resolution with the same framing is fine. Check the warning after aspect ratio changes or changes to available zoom or PTZ readings. Always check manually after moving or cropping the camera, especially if position data is unavailable. Save again after reviewing the areas.
 
+## Home and yard
+
+Enable analysis in **Audio**, select individual sounds under **Home and yard** and save. Each selected class adds one binary sensor per channel with a five-second hold. Choices include dog barking, cat meowing, baby crying, footsteps, doorbell, knocking, shattering, vehicle horn, engine starting and smoke alarm sounds. All start disabled. Start with a score of 35 and increase it to reduce false alerts. This score is not a calibrated probability. Nearby meows suppress baby cries for two seconds. Shattering also includes breaking dishes. Never rely on this feature as a smoke alarm.
+
+The first use downloads a [pinned YAMNet graph](https://huggingface.co/mydubber-org/yamnet-onnx) (16 MB, Apache 2.0). The integration verifies SHA-256 before inference. ONNX Runtime runs locally on overlapping audio windows from the existing stream. Audio stays in RAM for this feature. Word recognition is separate. Battery limits remain in effect. The level chart reports model errors and loading. Failed downloads retry after one minute.
+
 ## Camera microphone without RTSP
 
 For battery cameras, built-in microphone analysis follows the continuous video power mode and reserve. Enable analysis and save. The level chart reports pauses and analysis resumes with video. An external audio source and manual playback operate independently.

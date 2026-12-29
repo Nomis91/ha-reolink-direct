@@ -71,6 +71,17 @@
           "siren": "Sirenen mit wechselnder Tonhöhe erkennen",
           "siren_level": "Mindestpegel der Sirene (dBFS, −70 bis −5)",
           "siren_cycles": "Tonwechselzyklen in 8 Sekunden (1–5)",
+          "sound_score": "Mindestwert des Modells (%, 5–95)",
+          "dog_bark": "Hundebellen",
+          "cat_meow": "Katzenmiauen",
+          "baby_cry": "Babyweinen",
+          "steps": "Schritte",
+          "doorbell": "Türklingel",
+          "knocking": "Klopfen",
+          "glass_break": "Splittern und Glasbruch",
+          "car_horn": "Autohupe",
+          "engine_start": "Motorstart",
+          "smoke_alarm": "Rauchmelderton",
           "speech": "Wörter und Sätze erkennen (Wyoming erforderlich)",
           "voice_filter": "Rufe auf stimmähnliche Klänge beschränken"
         }
@@ -115,6 +126,36 @@
       },
       "keyword": {
         "name": "Schlüsselwort {word}"
+      },
+      "dog_bark": {
+        "name": "Hundebellen"
+      },
+      "cat_meow": {
+        "name": "Katzenmiauen"
+      },
+      "baby_cry": {
+        "name": "Babyweinen"
+      },
+      "steps": {
+        "name": "Schritte"
+      },
+      "doorbell": {
+        "name": "Türklingel"
+      },
+      "knocking": {
+        "name": "Klopfen"
+      },
+      "glass_break": {
+        "name": "Splittern und Glasbruch"
+      },
+      "car_horn": {
+        "name": "Autohupe"
+      },
+      "engine_start": {
+        "name": "Motorstart"
+      },
+      "smoke_alarm": {
+        "name": "Rauchmelderton"
       },
       "siren": {
         "name": "Sirene (Tonwechsel)"

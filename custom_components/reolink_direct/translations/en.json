@@ -71,6 +71,17 @@
           "siren": "Detect sirens with changing pitch",
           "siren_level": "Minimum siren level (dBFS, −70 to −5)",
           "siren_cycles": "Pitch cycles in 8 seconds (1–5)",
+          "sound_score": "Minimum model score (%, 5–95)",
+          "dog_bark": "Dog barking",
+          "cat_meow": "Cat meowing",
+          "baby_cry": "Baby crying",
+          "steps": "Footsteps",
+          "doorbell": "Doorbell",
+          "knocking": "Knocking",
+          "glass_break": "Shattering and glass breakage",
+          "car_horn": "Car horn",
+          "engine_start": "Engine starting",
+          "smoke_alarm": "Smoke alarm sound",
           "speech": "Detect words and phrases (requires Wyoming)",
           "voice_filter": "Restrict calls to voice-like sounds"
         }
@@ -115,6 +126,36 @@
       },
       "keyword": {
         "name": "Keyword {word}"
+      },
+      "dog_bark": {
+        "name": "Dog barking"
+      },
+      "cat_meow": {
+        "name": "Cat meowing"
+      },
+      "baby_cry": {
+        "name": "Baby crying"
+      },
+      "steps": {
+        "name": "Footsteps"
+      },
+      "doorbell": {
+        "name": "Doorbell"
+      },
+      "knocking": {
+        "name": "Knocking"
+      },
+      "glass_break": {
+        "name": "Shattering and glass breakage"
+      },
+      "car_horn": {
+        "name": "Car horn"
+      },
+      "engine_start": {
+        "name": "Engine starting"
+      },
+      "smoke_alarm": {
+        "name": "Smoke alarm sound"
       },
       "siren": {
         "name": "Siren (pitch changes)"

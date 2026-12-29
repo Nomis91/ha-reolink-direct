@@ -17,6 +17,8 @@ Bei jeder zukünftigen Änderung den Skill `$ui-ux-pro-max` einbeziehen. Vor all
 
 ## Erkenntnisse
 
+- **Geräuschklassen** · Audio lokal aus dem bestehenden 16-kHz-Stream auswerten. Bei der Erkennung von Babyweinen auch mit Katzenmiauen gegenprüfen. Beleg 2026-12-29 – ESC-50-Vergleich und tests/test_sounds.py.
+
 - **Audioanalyse** · Bei Akkukameras folgt die aktivierte Analyse des eigenen Mikrofons dem freigegebenen Dauerbild einschließlich Stromquelle, Ladezustand und Reserve. Nutzerwunsch 2026-12-29, audio.py und power.py.
 
 - **Home-Assistant-Entwicklung** · Für jede Analyse und Entwicklung den [Home Assistant Integration Skill](https://github.com/denysdovhan/home-assistant-developer/blob/main/skills/home-assistant-integration/SKILL.md) samt relevanter Referenzen verwenden. Nutzerwunsch 2026-12-29.

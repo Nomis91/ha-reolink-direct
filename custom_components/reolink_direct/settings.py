@@ -6,7 +6,10 @@ from homeassistant.helpers import entity_registry as er
 
 from . import camera_controls
 
+from .detection import SOUND_CLASSES
+
 FLAGS = {
+    **dict.fromkeys(SOUND_CLASSES, False),
     "listen": False,
     "noise": True,
     "call": True,
@@ -16,6 +19,7 @@ FLAGS = {
 }
 # Default, minimum and maximum. Also used for the controls in the panel.
 LIMITS = {
+    "sound_score": (35, 5, 95),
     "noise_rise": (10, 3, 35),
     "noise_duration": (2, 1, 30),
     "threshold": (-18, -60, -1),
@@ -92,7 +96,7 @@ def save_audio(hass, entry, values, previous):
         return "invalid_words"
     if values["listen"]:
         cameras, engines = sources(hass, entry)
-        if not any(values[key] for key in ("noise", "call", "siren", "speech")):
+        if not any(values[key] for key in ("noise", "call", "siren", "speech", *SOUND_CLASSES)):
             return "choose_detector"
         if values["speech"]:
             if not words:

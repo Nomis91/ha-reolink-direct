@@ -12,6 +12,9 @@ class PanelTest(unittest.TestCase):
         modules = {name: ModuleType(name) for name in (
             "panel_test", "homeassistant.components.camera", "homeassistant.helpers",
         )}
+        sys.path.append(str(Path(__file__).resolve().parents[1] / "custom_components/reolink_direct"))
+        import detection
+        modules["panel_test.detection"] = detection
         modules["panel_test"].DOMAIN = "reolink_direct"
         modules["panel_test"].camera_controls = Mock()
         modules["homeassistant.components.camera"].CameraEntityFeature = SimpleNamespace(STREAM=2)
@@ -49,6 +52,15 @@ class PanelTest(unittest.TestCase):
         self.assertTrue(data["audio"]["speech"])
         self.assertEqual(data["audio"]["words"], "hilfe")
         self.hass.config_entries.async_update_entry.assert_not_called()
+
+    def test_sound_class_alone_is_valid_and_disabled_by_default(self):
+        for kind in self.module.SOUND_CLASSES:
+            self.assertFalse(self.old[kind])
+        self.entry.runtime_data.direct_audio = {0: object()}
+        values = {**self.old, "listen": True, "speech": False, "call": False,
+                  "noise": False, "siren": False, "doorbell": True}
+        self.assertIsNone(self.module.save_audio(self.hass, self.entry, values, self.old))
+        self.assertTrue(self.hass.config_entries.async_update_entry.call_args.kwargs["options"]["doorbell"])
 
     def test_unavailable_audio_and_engine(self):
         values = {**self.old, "listen": True}

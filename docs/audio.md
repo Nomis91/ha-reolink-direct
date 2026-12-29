@@ -18,6 +18,19 @@ Vergleiche einige Sekunden Raumruhe mit einem Ruf. Verschiebe die Rufschwelle ü
 
 Home Assistant hält pro aktivem Kanal höchstens 60 Sekundenwerte im Arbeitsspeicher. Die Anzeige aktualisiert sich etwa alle zwei Sekunden, während der Audio-Tab sichtbar ist. Fehlende Daten bleiben als Lücke sichtbar. Der Verlauf öffnet keinen weiteren Stream. Bei externer Tonquelle zeigt er den Pegel dieses Mikrofons.
 
+## Haus und Hof
+
+Unter **Audio → Haus und Hof · Geräuscherkennung** kannst du zehn Melder einzeln auswählen. Schalte **Audioanalyse aktivieren** ein und speichere mit **Audio speichern**. Alle neuen Melder sind anfangs ausgeschaltet. Pro ausgewähltem Geräusch und Kanal entsteht ein Binärsensor. Er bleibt nach dem letzten Treffer fünf Sekunden aktiv. Für Benachrichtigungen verwende den Zustandswechsel von Aus auf Ein.
+
+- **Eingang** · Türklingel, Klopfen, Schritte, Splittern und Glasbruch
+- **Familie und Tiere** · Babyweinen, Hundebellen, Katzenmiauen
+- **Hof** · Motorstart und Autohupe
+- **Warnsignal** · Rauchmelderton. Die Erkennung kann Warnungen verpassen und ersetzt keinen Rauchmelder.
+
+Beginne mit dem Modellwert 35. Erhöhe ihn bei Fehlalarmen, senke ihn bei verpassten Ereignissen. Der Wert ist keine kalibrierte Wahrscheinlichkeit. Miauen kann wie Babyweinen klingen. Nach erkanntem Miauen unterdrückt die Analyse Babyweinen für zwei Sekunden. Auch gleichzeitige Geräusche können dadurch entfallen. Glasbruch erfasst auch splitterndes Geschirr. Teste mit üblichen Umgebungsgeräuschen deiner Kamera.
+
+Beim ersten Einsatz lädt Home Assistant das [YAMNet-Modell](https://huggingface.co/mydubber-org/yamnet-onnx) (16 MB, Apache 2.0) und prüft SHA-256. Danach läuft die Erkennung lokal mit ONNX Runtime. Sie nutzt den vorhandenen Tonstream und wertet alle 0,5 Sekunden rund eine Sekunde Ton im Arbeitsspeicher aus. Zum Modellanbieter gelangen keine Tonaufnahmen. Die separate Worterkennung hat ihre eigene Datenübertragung. Der Pegel zeigt den Modellstatus an. Bei fehlgeschlagenem Download wird nach einer Minute erneut versucht. Bei einer Argus bleibt der Akkuschutz aktiv.
+
 ## Zuerst die Tonquelle prüfen
 
 1. Öffne **Reolink Direct → Audio** und wähle den Kanal. Deaktiviere für einen ersten Test die Worterkennung.

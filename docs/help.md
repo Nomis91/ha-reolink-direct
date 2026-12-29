@@ -414,6 +414,72 @@ More pitch cycles reject short sounds and increase response time.
 
 Open **Audio** and check the source and level. Change one value and save the audio settings. The device entry reloads for all channels. Try a target sound and normal background noise. Verify the detector turns on and clears on the device page. [Audio tests](english.md)
 
+<a name="setting_sound_score"></a>
+
+### Minimum model score (%, 5–95)
+
+Higher values reduce false positives but may miss brief sounds. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_dog_bark"></a>
+
+### Dog barking
+
+Includes barking from neighbouring properties. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_cat_meow"></a>
+
+### Cat meowing
+
+High-pitched calls can resemble meows. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_baby_cry"></a>
+
+### Baby crying
+
+Detects infant cries. Check with your baby monitor. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_steps"></a>
+
+### Footsteps
+
+Wind and soft surfaces can mask footsteps. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_doorbell"></a>
+
+### Doorbell
+
+Test your own doorbell chime. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_knocking"></a>
+
+### Knocking
+
+Impacts on wood can also trigger this sensor. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_glass_break"></a>
+
+### Shattering and glass breakage
+
+Breaking dishes can also trigger this sensor. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_car_horn"></a>
+
+### Car horn
+
+Can include horns from the street. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_engine_start"></a>
+
+### Engine starting
+
+Listens for an engine starting. [Set up sound detection](english.md#home-and-yard)
+
+<a name="setting_smoke_alarm"></a>
+
+### Smoke alarm sound
+
+Recognises common alarms. Never a replacement for a smoke detector. [Set up sound detection](english.md#home-and-yard)
+
 <a name="setting_speech"></a>
 
 ### Detect words and phrases (requires Wyoming)

@@ -17,8 +17,10 @@ const context={clearTimeout(){},
 const code=fs.readFileSync(dir+"settings.js","utf8");
 const Settings=vm.runInNewContext(code.replace("export class CameraSettings","class CameraSettings")+"\nCameraSettings",context);
 const limits={noise_rise:[10,3,35],noise_duration:[2,1,30],threshold:[-18,-60,-1],duration:[4,1,30],
-  siren_level:[-40,-70,-5],siren_cycles:[2,1,5]};
+  sound_score:[35,5,95],siren_level:[-40,-70,-5],siren_cycles:[2,1,5]};
+const soundKeys=["dog_bark","cat_meow","baby_cry","steps","doorbell","knocking","glass_break","car_horn","engine_start","smoke_alarm"];
 const audio={listen:false,noise:true,call:true,siren:false,voice_filter:true,speech:false,
+  ...Object.fromEntries(soundKeys.map(k=>[k,false])),
   audio_source:"",language:"de",words:"",engine:"",...Object.fromEntries(Object.entries(limits).map(([k,v])=>[k,v[0]]))};
 const snapshot={
   controls:[
@@ -164,7 +166,9 @@ const host={attachShadow(){return {...field(),host:this};}};
  assert.equal(page.controls.has("baby"),false);
  assert.equal(page.fields.size,Object.keys(audio).length);
  assert.equal(page.dirty,false);
- assert.equal(page.cards.size,6);
+ assert.equal(page.cards.size,7);
+ for(const key of soundKeys)assert.equal(page.fields.get(key).checked,false);
+ assert.equal(page.fields.get("sound_score").value,35);
  assert.equal(page.cards.get("sound").open,true);
  assert.equal(page.cards.get("speech").open,false);
  page.cards.get("speech").open=true;

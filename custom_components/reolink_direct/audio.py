@@ -14,7 +14,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers import entity_registry as er
 
 from . import CameraEntity
-from .detection import Detector, LevelHistory, Siren, matches
+from .detection import Detector, LevelHistory, SOUND_CLASSES, Siren, matches
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,6 +27,11 @@ class Monitor:
         self.words = options.get("words", []) if options.get("speech", True) else []
         self.alerts = [key for key, default in (("noise", True), ("call", True), ("siren", False))
                        if options.get(key, default)]
+        self.kinds = [kind for kind in SOUND_CLASSES if options.get(kind, False)]
+        self.alerts.extend(self.kinds)
+        self.model_status = "waiting" if self.kinds else "off"
+        self.sound_job = None
+        self.sound_retry = 0
         self.listeners = {}
         self.history = LevelHistory()
         self.level = None
@@ -52,6 +57,8 @@ class Monitor:
                 self.task.cancel()
             if self.speech:
                 self.speech.cancel()
+            if self.sound_job and not self.sound_job.done():
+                self.sound_job.cancel()
             self.speech_ok = False
             if self.level is not None:
                 self.update(None)
@@ -71,6 +78,8 @@ class Monitor:
     def update(self, level):
         self.level = level
         if level is None:
+            if self.sound_job and not self.sound_job.done():
+                self.sound_job.cancel()
             self.history.last_at = None
         for entity in self.listeners.values():
             entity.async_write_ha_state()
@@ -169,8 +178,14 @@ class Monitor:
             voice_filter="call" in self.alerts and options.get("voice_filter", False),
         )
         count = 0
+        classifier = None
+        if self.kinds:
+            from .sounds import SoundClassifier
+            classifier = SoundClassifier(self)
         async with aclosing(self.frames()) as frames:
             async for frame in frames:
+                if classifier:
+                    classifier.feed(frame)
                 level, noise, call, clip = detector.feed(frame)
                 self.history.add(monotonic(), level)
                 if count % 10 == 0:
@@ -197,7 +212,7 @@ class Monitor:
                 await asyncio.sleep(5 if self.battery_feed else 60)
 
     async def stop(self):
-        for task in (self.task, self.speech):
+        for task in (self.task, self.speech, self.sound_job):
             if task:
                 task.cancel()
                 with suppress(asyncio.CancelledError):
@@ -239,6 +254,12 @@ class Level(AudioEntity, SensorEntity):
 
 
 class Alert(AudioEntity, BinarySensorEntity):
+    @property
+    def available(self):
+        if self.key in SOUND_CLASSES and self.monitor.model_status != "ready":
+            return False
+        return super().available
+
     _attr_is_on = False
     cancel_timer = None
 

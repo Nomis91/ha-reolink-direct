@@ -116,6 +116,17 @@ const HELP={
   setting_siren: ["Sirenen mit wechselnder Tonhöhe erkennen", "Detect sirens with changing pitch", "Sucht nach wiederholten Tonhöhenwechseln. Gleichmäßige Töne können ausbleiben.", "Looks for repeated pitch changes. Steady tones may be missed."],
   setting_siren_level: ["Mindestpegel der Sirene (dBFS, −70 bis −5)", "Minimum siren level (dBFS, −70 to −5)", "Leise Sirenen benötigen eine niedrigere Pegelschwelle.", "Lower the level threshold for quiet sirens."],
   setting_siren_cycles: ["Tonwechselzyklen in 8 Sekunden (1–5)", "Pitch cycles in 8 seconds (1–5)", "Mehr Tonwechsel reduzieren kurze Fehlalarme und verlängern die Reaktionszeit.", "More pitch cycles reject short sounds and increase response time."],
+  setting_sound_score: ["Mindestwert des Modells (%, 5–95)","Minimum model score (%, 5–95)","Höhere Werte reduzieren Fehlmeldungen, können aber kurze Treffer ausblenden.","Higher values reduce false positives but may miss brief sounds."],
+  setting_dog_bark: ["Hundebellen","Dog barking","Reagiert auf Bellen, auch aus der Nachbarschaft.","Includes barking from neighbouring properties."],
+  setting_cat_meow: ["Katzenmiauen","Cat meowing","Miauen kann mit hohen Rufen verwechselt werden.","High-pitched calls can resemble meows."],
+  setting_baby_cry: ["Babyweinen","Baby crying","Erkennt das Weinen von Säuglingen. Prüfe den Melder mit deinem Babyphone.","Detects infant cries. Check with your baby monitor."],
+  setting_steps: ["Schritte","Footsteps","Wind und weicher Boden können Schritte verdecken.","Wind and soft surfaces can mask footsteps."],
+  setting_doorbell: ["Türklingel","Doorbell","Prüfe den Klang deiner eigenen Klingel.","Test your own doorbell chime."],
+  setting_knocking: ["Klopfen","Knocking","Auch Schläge auf Holz können auslösen.","Impacts on wood can also trigger this sensor."],
+  setting_glass_break: ["Splittern und Glasbruch","Shattering and glass breakage","Auch splitterndes Geschirr kann auslösen.","Breaking dishes can also trigger this sensor."],
+  setting_car_horn: ["Autohupe","Car horn","Erfasst auch Hupen auf der Straße.","Can include horns from the street."],
+  setting_engine_start: ["Motorstart","Engine starting","Achtet auf das Anlassen eines Motors.","Listens for an engine starting."],
+  setting_smoke_alarm: ["Rauchmelderton","Smoke alarm sound","Erkennt typische Warntöne. Kein Ersatz für einen Rauchmelder.","Recognises common alarms. Never a replacement for a smoke detector."],
   setting_speech: ["Wörter und Sätze erkennen (Wyoming erforderlich)", "Detect words and phrases (requires Wyoming)", "Sendet kurze Tonabschnitte zur Transkription an den gewählten Dienst. Prüfe den Datenschutz.", "Sends short audio clips to the selected transcription service. Review its privacy settings."],
   setting_words: ["Wörter oder Sätze, durch Kommas getrennt", "Words or phrases separated by commas", "Begriffe durch Kommas trennen. Teste auch ähnlich klingende Wörter.", "Separate phrases with commas. Test similar sounding words too."],
   setting_language: ["Sprache der Spracherkennung", "Speech recognition language", "Wähle die tatsächlich gesprochene Sprache unabhängig von der Panelsprache.", "Match the language being spoken, independently of the panel language."],
@@ -1844,7 +1855,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=02004");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=02100");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);

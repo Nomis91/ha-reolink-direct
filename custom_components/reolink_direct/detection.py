@@ -17,6 +17,21 @@ def matches(text, words):
             yield word
 
 
+# YAMNet AudioSet indices, independent of the camera's native AI classes.
+SOUND_CLASSES = {
+    "dog_bark": 70,
+    "cat_meow": 78,
+    "baby_cry": 20,
+    "steps": 48,
+    "doorbell": 349,
+    "knocking": 353,
+    "glass_break": 437,
+    "car_horn": 302,
+    "engine_start": 345,
+    "smoke_alarm": 393,
+}
+
+
 class Siren:
     """Track repeated pitch reversals, ignoring silence, noise and steady tones."""
 
