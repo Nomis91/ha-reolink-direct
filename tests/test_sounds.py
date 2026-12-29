@@ -12,16 +12,26 @@ package = ModuleType("test_audio_model")
 package.__path__ = [str(Path(__file__).resolve().parents[1] / "custom_components/reolink_direct")]
 with patch.dict(sys.modules, {package.__name__: package}):
     from test_audio_model import sounds
+    from test_audio_model.yamnet import Yamnet
 
 
 class SoundsTest(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.model = Mock()
         self.scores = np.zeros((1, 521), dtype=np.float32)
-        self.model.run.return_value = [self.scores]
+        self.model.predict.return_value = self.scores
 
     def predict(self, kinds=None, recent_cat=False):
         return sounds.classify(self.model, bytes(31200), kinds or sounds.SOUND_CLASSES, .35, recent_cat)
+
+    def test_numpy_graph_and_output_bias(self):
+
+        graph = Yamnet(bytes(sounds.SIZE))
+        graph.bias[70] = np.log(3)
+        scores = graph.predict(np.zeros(15600, dtype=np.float32))
+        self.assertEqual(scores.shape, (1, 521))
+        self.assertAlmostEqual(float(scores[0, 70]), .75, places=5)
+        self.assertTrue(np.all(scores[0, :70] == .5))
 
     def test_class_mapping_and_selection(self):
         self.assertEqual(len(sounds.SOUND_CLASSES), 10)
@@ -31,7 +41,7 @@ class SoundsTest(unittest.IsolatedAsyncioTestCase):
             self.scores[0, index] = .8
             self.assertEqual(self.predict(), [name])
             self.assertEqual(self.predict(set(sounds.SOUND_CLASSES) - {name}), [])
-        self.assertEqual(self.model.run.call_args.args[1]["waveform"].shape, (15600,))
+        self.assertEqual(self.model.predict.call_args.args[0].shape, (15600,))
 
     def test_confusions(self):
         self.scores[0, 20] = .79
@@ -60,7 +70,7 @@ class SoundsTest(unittest.IsolatedAsyncioTestCase):
         await monitor.sound_job
         monitor.trigger.assert_called_once_with("dog_bark")
         self.assertEqual(monitor.model_status, "ready")
-        self.model.run.assert_called_once()
+        self.model.predict.assert_called_once()
         monitor.allowed = False
         for _ in range(5):
             listener.feed(bytes(3200))

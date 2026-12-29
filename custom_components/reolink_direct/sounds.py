@@ -19,7 +19,7 @@ CACHE = "reolink_direct_yamnet"
 
 def load_model(directory):
     """Run on a worker. Verify the pinned graph before opening it."""
-    import onnxruntime as ort
+    from .yamnet import Yamnet
 
     path = Path(directory) / "yamnet-v1.onnx"
     if not path.is_file() or sha256(path.read_bytes()).hexdigest() != DIGEST:
@@ -31,10 +31,7 @@ def load_model(directory):
         temp = path.with_suffix(".tmp")
         temp.write_bytes(data)
         temp.replace(path)
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = 1
-    options.inter_op_num_threads = 1
-    return ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
+    return Yamnet(path.read_bytes())
 
 
 def classify(model, audio, kinds, threshold, recent_cat=False):
@@ -42,7 +39,7 @@ def classify(model, audio, kinds, threshold, recent_cat=False):
     import numpy as np
 
     waveform = np.frombuffer(audio, dtype="<i2").astype(np.float32) / 32768
-    scores = model.run(["output_0"], {"waveform": waveform})[0]
+    scores = model.predict(waveform)
     if scores.shape != (1, 521):
         raise ValueError("Invalid sound scores")
     values = scores[0]

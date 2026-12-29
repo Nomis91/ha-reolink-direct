@@ -29,7 +29,7 @@ Unter **Audio → Haus und Hof · Geräuscherkennung** kannst du zehn Melder ein
 
 Beginne mit dem Modellwert 35. Erhöhe ihn bei Fehlalarmen, senke ihn bei verpassten Ereignissen. Der Wert ist keine kalibrierte Wahrscheinlichkeit. Miauen kann wie Babyweinen klingen. Nach erkanntem Miauen unterdrückt die Analyse Babyweinen für zwei Sekunden. Auch gleichzeitige Geräusche können dadurch entfallen. Glasbruch erfasst auch splitterndes Geschirr. Teste mit üblichen Umgebungsgeräuschen deiner Kamera.
 
-Beim ersten Einsatz lädt Home Assistant das [YAMNet-Modell](https://huggingface.co/mydubber-org/yamnet-onnx) (16 MB, Apache 2.0) und prüft SHA-256. Danach läuft die Erkennung lokal mit ONNX Runtime. Sie nutzt den vorhandenen Tonstream und wertet alle 0,5 Sekunden rund eine Sekunde Ton im Arbeitsspeicher aus. Zum Modellanbieter gelangen keine Tonaufnahmen. Die separate Worterkennung hat ihre eigene Datenübertragung. Der Pegel zeigt den Modellstatus an. Bei fehlgeschlagenem Download wird nach einer Minute erneut versucht. Bei einer Argus bleibt der Akkuschutz aktiv.
+Beim ersten Einsatz lädt Home Assistant das [YAMNet-Modell](https://huggingface.co/mydubber-org/yamnet-onnx) (16 MB, Apache 2.0) und prüft SHA-256. Danach läuft die Erkennung lokal mit NumPy. Sie nutzt den vorhandenen Tonstream und wertet alle 0,5 Sekunden rund eine Sekunde Ton im Arbeitsspeicher aus. Zum Modellanbieter gelangen keine Tonaufnahmen. Die separate Worterkennung hat ihre eigene Datenübertragung. Der Pegel zeigt den Modellstatus an. Bei fehlgeschlagenem Download wird nach einer Minute erneut versucht. Bei einer Argus bleibt der Akkuschutz aktiv.
 
 ## Zuerst die Tonquelle prüfen
 
