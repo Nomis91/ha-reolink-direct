@@ -14,7 +14,7 @@ class EventsTest(unittest.TestCase):
         coordinator = next(c for c in module.body if isinstance(c, ast.ClassDef)
                            and any(getattr(m, "name", "") == "receive_alarm" for m in c.body))
         methods = [m for m in coordinator.body if getattr(m, "name", "") in
-                   ("receive_alarm", "store_alarm", "expire_alarm", "event_value")]
+                   ("cached_states", "receive_alarm", "store_alarm", "expire_alarm", "event_value")]
         self.clock = Mock(return_value=0)
         scope = {"monotonic": self.clock}
         exec(compile(ast.Module(body=methods, type_ignores=[]), "events", "exec"), scope)
@@ -23,6 +23,7 @@ class EventsTest(unittest.TestCase):
         self.co = SimpleNamespace(host=self.host, direct_events=True, last_alarm={}, expiry={},
             hass=SimpleNamespace(loop=Mock()), async_set_updated_data=Mock())
         self.co.alarm_source={}
+        self.co.cached_states = lambda ch: scope["cached_states"](self.co, ch)
         self.co.store_alarm=lambda *args:scope["store_alarm"](self.co,*args)
         self.co.expire_alarm = lambda ch: scope["expire_alarm"](self.co, ch)
         self.receive = lambda ch: scope["receive_alarm"](self.co, ch)

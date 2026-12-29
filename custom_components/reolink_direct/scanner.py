@@ -12,6 +12,7 @@ from homeassistant.helpers.event import async_call_later
 from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
 
 from . import DOMAIN
+from .exclusions import channel_rules, filter_hits
 from .recognition import OBJECTS, Performance, object_positions, summarize
 from .vision import detect, load_model
 
@@ -21,6 +22,7 @@ _LOGGER = logging.getLogger(__name__)
 class Scanner:
     def __init__(self, coordinator, channel):
         self.coordinator = coordinator
+        self.timeline = getattr(coordinator, "timeline", None)
         self.person_expiry = None
         self.hass = coordinator.hass
         self.host = coordinator.host
@@ -72,12 +74,12 @@ class Scanner:
             self.cancel = None
         self.interval = seconds
         if not seconds:
-            self.update_presence(False)
+            self.update_presence(False, reason="disabled")
         if seconds and not self.busy and not self.closed:
             self.cancel = async_call_later(self.hass, self.effective_interval, self.run)
 
     @callback
-    def update_presence(self, present):
+    def update_presence(self, present, *, reason="image", automatic=None):
         """Bridge sleeping camera events only while a scheduled result is fresh."""
         was_present = self.person_expiry is not None
         if self.person_expiry is not None:
@@ -86,6 +88,8 @@ class Scanner:
         if present and self.interval and self.alarm_index is not None and not self.closed:
             ttl = max(120, self.effective_interval + 45)
             self.person_expiry = async_call_later(self.hass, ttl, self.expire_presence)
+        if self.timeline and not self.closed:
+            self.timeline.presence(self.channel, self.person_expiry is not None, reason, automatic)
         if not self.closed and was_present != (self.person_expiry is not None):
             self.coordinator.async_update_listeners()
 
@@ -93,6 +97,8 @@ class Scanner:
     def expire_presence(self, now):
         self.person_expiry = None
         if not self.closed:
+            if self.timeline:
+                self.timeline.presence(self.channel, False, "hold_expired")
             self.coordinator.async_update_listeners()
 
     async def run(self, now):
@@ -253,7 +259,7 @@ class Scanner:
                 async with lock:
                     begin = monotonic()
                     boxes = await self.hass.async_add_executor_job(
-                        preview_boxes, model, jpeg, range(len(OBJECTS))
+                        preview_boxes, model, jpeg, range(len(OBJECTS)), True
                     )
                 self.performance.record(started, received, begin, monotonic())
             except Exception as exc:
@@ -286,10 +292,14 @@ class Scanner:
             except (ReolinkError, OSError) as exc:
                 if not automatic:
                     raise
+                if self.timeline and not self.closed:
+                    self.timeline.gap(self.channel, "local_image", exc, automatic)
                 jpeg = None
                 reason = type(exc).__name__
             else:
                 reason = "no_frame"
+                if not jpeg and automatic and self.timeline and not self.closed:
+                    self.timeline.gap(self.channel, "local_image", automatic=automatic)
             if not jpeg and automatic:
                 # Leave the original expiry timers running. A failed read is not an empty image.
                 if not self.closed:
@@ -316,6 +326,9 @@ class Scanner:
             finished = monotonic()
             self.performance.record(started, received, begin, finished)
             self.observe(finished - started, finished - begin)
+            regions = channel_rules(self.coordinator.config_entry, self.channel)["regions"]
+            if regions:
+                hits = filter_hits(hits, regions)
             self.objects = summarize(hits)
             count = self.objects.get("person", 0)
             config = self.room.config if self.room else None
@@ -323,7 +336,9 @@ class Scanner:
             self.positions = object_positions(hits, points)
             self.position_config = config
         except Exception as exc:
-            self.update_presence(False)
+            if self.timeline and not self.closed:
+                self.timeline.gap(self.channel, "local_image", exc, automatic)
+            self.update_presence(False, reason="unknown", automatic=automatic)
             self.objects = {}
             self.positions = []
             self.position_config = None
@@ -336,7 +351,9 @@ class Scanner:
             ) from exc
         else:
             if not self.closed:
-                self.update_presence(count > 0)
+                if self.timeline:
+                    self.timeline.image(self.channel, self.objects, automatic)
+                self.update_presence(count > 0, automatic=automatic)
                 async_dispatcher_send(self.hass, self.signal, count)
             if self.alarm_index is not None and not self.closed:
                 await self.alarm_index.check(self.channel)

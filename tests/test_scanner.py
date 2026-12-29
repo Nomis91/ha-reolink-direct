@@ -24,6 +24,9 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         modules["camera_test.vision"].detect = Mock()
         modules["camera_test.recognition"] = ModuleType("camera_test.recognition")
         stats = Path(__file__).resolve().parents[1] / "custom_components/reolink_direct/recognition.py"
+        masks = stats.with_name("exclusions.py")
+        modules["camera_test.exclusions"] = ModuleType("camera_test.exclusions")
+        exec(compile(masks.read_text("utf8"), str(masks), "exec"), modules["camera_test.exclusions"].__dict__)
         exec(compile(stats.read_text(encoding="utf-8-sig"), str(stats), "exec"), modules["camera_test.recognition"].__dict__)
         modules["homeassistant.core"].callback = lambda f: f
         class TranslatedError(RuntimeError):
@@ -42,9 +45,49 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
             exec(compile(path.read_text(encoding="utf-8-sig"), str(path), "exec"), module.__dict__)
         self.hass = SimpleNamespace(data={"rd_vision_session": object()}, async_add_executor_job=AsyncMock(return_value=[(0,.91,.2,.3),(0,.74,.5,.5),(16,.86,.1,.4),(56,.89,.45,.72)]))
         self.host = SimpleNamespace(get_snapshot=AsyncMock(return_value=b"frame"))
-        coordinator = SimpleNamespace(hass=self.hass, host=self.host, config_entry=SimpleNamespace(entry_id="test"))
+        coordinator = SimpleNamespace(hass=self.hass, host=self.host, config_entry=SimpleNamespace(entry_id="test", data={}))
         self.first = module.Scanner(coordinator, 0)
         self.second = module.Scanner(coordinator, 1)
+
+    async def test_exclude_before_count_map_positions_timeline_and_confirmation(self):
+        first = self.first
+        coordinator = first.coordinator
+        coordinator.async_update_listeners = Mock()
+        first.alarm_index = SimpleNamespace(check=AsyncMock())
+        first.timeline = Mock()
+        first.room = SimpleNamespace(config={"mapped": True}, publish=AsyncMock(return_value=None))
+        first.configure(60)
+        region = {"name": "TV", "enabled": True, "classes": [0],
+                  "points": [[0, 0], [.35, 0], [.35, 1], [0, 1]]}
+        coordinator.config_entry.data["local_exclusions"] = {"0": {"regions": [region]}}
+        await first.scan(automatic=True)
+        self.assertEqual(first.objects, {"person": 1, "dog": 1, "chair": 1})
+        self.assertEqual(len(first.room.publish.await_args.args[0]), 3)
+        self.assertEqual([p["image_x_pct"] for p in first.positions if p["type"]=="person"], [50])
+        first.timeline.image.assert_called_once_with(0, first.objects, True)
+        self.assertIsNotNone(first.person_expiry)
+        region["points"] = [[0, 0], [1, 0], [1, 1], [0, 1]]
+        await first.scan(automatic=True)
+        self.assertNotIn("person", first.objects)
+        self.assertIsNone(first.person_expiry)
+        self.assertEqual(len(first.positions), 2)
+        await self.second.scan()
+        self.assertEqual(self.second.objects["person"], 2)
+        region["enabled"] = False
+        await first.scan()
+        self.assertEqual(first.objects["person"], 2)
+
+    async def test_timeline_manual_counts_and_scheduled_timeout(self):
+        timeline = self.first.timeline = Mock()
+        await self.first.scan()
+        timeline.image.assert_called_once_with(0, self.first.objects, False)
+        self.assertEqual(self.first.objects["person"], 2)
+        self.first.configure(60)
+        self.first.coordinator.config_entry.title = "test"
+        with patch.object(self.first, "snapshot", new=AsyncMock(side_effect=TimeoutError())):
+            await self.first.scan(automatic=True)
+        self.assertIsInstance(timeline.gap.call_args.args[2], TimeoutError)
+        timeline.image.assert_called_once()
 
     async def test_load_test_has_no_sensor_or_timer_side_effects(self):
         with patch.object(self.first, "snapshot", new=AsyncMock(return_value=b"frame")), patch.dict(

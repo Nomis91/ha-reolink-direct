@@ -37,6 +37,34 @@ Bei einer direkten Baichuan-Verbindung zeigt **Unbekannt** vor der ersten Ereign
 
 Das Bild **Grundriss** zeigt bis zur ersten gespeicherten Einmessung eine Einrichtungsanleitung. Das Attribut `calibrated` wechselt nach dem Speichern auf `true`. [Raum einmessen](raum.md)
 
+## Ereignisverlauf
+
+Unter **Erkennung → Ereignisverlauf** siehst du die letzten 200 Einträge pro Kamera und Kanal. Die neuesten stehen oben. Filtere nach **Quelle** oder **Klasse**. Der Filter **Person** fasst lokale Personenzahlen und den Zustand des Personensensors zusammen. Die Zeitleiste liest alle fünf Sekunden den Speicher von Home Assistant, solange sie sichtbar ist. Sie fragt keine Kamera ab.
+
+| Eintrag | Bedeutung |
+| --- | --- |
+| Kamera · Baichuan, Webhook, Abfrage oder Aufnahmen | Eine bereits empfangene Meldung, ein ausgelesener Kamerazustand oder ein Eintrag im Aufnahmeverzeichnis. |
+| Lokales Bild | Ergebnis der manuellen oder automatischen Bildprüfung nach Anwendung der Ausschlussbereiche. Die Zeitleiste zeigt geänderte Zählwerte und lokale Bestätigungen. |
+| Bestätigt | Ein weiteres Signal hält den Sensor aktiv. Auch nach Ablauf des Kameraalarms kann ein frisches lokales Bild die Erkennung aufrechterhalten. |
+| Haltezeit abgelaufen | Ein zeitlich begrenztes Signal ist ausgelaufen. Die Zeile zeigt, ob der Sensor auf **Frei** wechselt, aktiv bleibt oder der Zustand unbekannt ist. |
+| Datenlücke oder Unbekannt | Eine Abfrage ist fehlgeschlagen oder ein Signal lässt sich nicht zuverlässig zuordnen. Das ist keine bestätigte Entwarnung. |
+
+Beispiel – die Kamera meldet eine Person, anschließend erkennt die automatische Prüfung die Person ebenfalls. Wenn der 30-Sekunden-Alarm ausläuft, kann der Sensor weiter **Erkannt** melden. Erst wenn auch die lokale Bestätigung endet, wechselt er bei inaktivem Kamerasignal auf **Frei**.
+
+Identische laufende Messwerte und wiederholte Fehler können zusammengefasst werden. Die Vorschau und der Lasttest erzeugen keine Erkennungsereignisse. **Verlauf löschen** löscht nach Bestätigung nur die Einträge des gewählten Kanals. Der aktuelle Sensorzustand und der Home-Assistant-Verlauf bleiben bestehen. Die Zeitleiste speichert weder Bilder noch Ton und wird beim Neuladen der Integration oder einem Neustart zurückgesetzt.
+
+## Ausschlussbereiche
+
+1. **Kamera → Kameravorschau** öffnen. **Beide Quellen** oder **Lokale Bildanalyse** wählen und das Bild laden. Ein Grundriss ist dafür nicht erforderlich.
+2. **Ausschlussbereiche → Bereich hinzufügen** wählen. Namen eingeben und bei Bedarf **Objektklassen** öffnen. Für einen Fernseher zum Beispiel **Alle Klassen** abwählen und nur **Person** markieren.
+3. Nacheinander mindestens drei Ecken antippen. Die Seiten dürfen sich nicht kreuzen. Du kannst bis zu 16 Bereiche mit je 32 Ecken anlegen. Über **Eckpunkte** eine vorhandene Ecke auswählen und versetzen oder löschen. Alternativ X und Y als Prozent ab links oben eingeben und **Punkt setzen** wählen.
+4. Im **Vorschautest** die untere Mitte jedes Rahmens prüfen. Ein Häkchen bedeutet gewertet, ein Kreuz ausgeschlossen. Auch Punkte auf dem Rand liegen im Bereich. Bei Überlappungen genügt eine passende aktive Regel. **Aktiv** aus- und wieder einschalten, um dasselbe Bild zu vergleichen. Während der Bearbeitung pausiert die automatische Vorschau.
+5. Mit **Bereiche speichern** gelten die Regeln ab der nächsten lokalen Auswertung dieses Kanals. Die zuvor veröffentlichten Werte bleiben bis dahin erhalten. **Änderungen verwerfen** stellt den gespeicherten Stand wieder her.
+
+Ausgeschlossene Treffer fehlen in lokalen Zählungen, Positionen, Grundriss und lokaler Alarmbestätigung. Die Kamera kann weiter einen eigenen Alarm melden. Die Bereiche verdecken keine Bildinhalte und sind kein Sichtschutz. Gespeichert werden die Regeln mit relativen Koordinaten und Informationen zum Bildausschnitt. Eine reine Auflösungsänderung bei gleicher Perspektive ist unkritisch.
+
+Ein Hinweis erscheint bei geändertem Seitenverhältnis oder geänderten verfügbaren Zoom- und PTZ-Werten. Nach manuellem Verschieben, Schwenken oder Beschneiden immer selbst kontrollieren. Kameras ohne Positionsdaten können Änderungen bei gleichem Seitenverhältnis unbemerkt lassen. Prüfe den Entwurf und speichere die Bereiche erneut.
+
 ## Zwei Quellen vergleichen
 
 Öffne **Kamera → Kameravorschau** und wähle eine Quelle. Die Auswahl gilt für die Vorschau. Die Binärsensoren der Kamera und das Prüfintervall behalten ihre Einstellungen.

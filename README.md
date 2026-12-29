@@ -40,6 +40,8 @@ Unter **Audio** kannst du den Pegel der letzten Minute mit der Rufschwelle vergl
 
 Unter **Kamera → Kameravorschau** zwischen Kamera-KI, lokaler Auswertung und beiden Quellen wählen. **Erkennung → Erkennungsstatus und Leistung** zeigt Kamerameldungen und Messzeiten je Kanal. [80 Objektklassen, Messwerte und Automationen](docs/erkennung.md)
 
+Unter **Erkennung → Ereignisverlauf** kannst du [Sensorwechsel nach Quelle und Klasse nachvollziehen](docs/erkennung.md#ereignisverlauf). Mit [Ausschlussbereichen](docs/erkennung.md#ausschlussbereiche) in der Kameravorschau filterst du gezielt lokale Treffer im Bild.
+
 ## Kameravorschau
 
 Unter **Kamera → Kameravorschau** ein aktuelles Einzelbild mit markierten Personen und Objekten öffnen. Über **Alle 5 s aktualisieren** kannst du neue Bilder anfordern. [Vorschau bedienen](docs/panel.md#kameravorschau)

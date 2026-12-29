@@ -158,6 +158,38 @@ Hier findest du die Gerätefunktionen und die Einstellungen für Haupt- und Nebe
 
 Öffne **Reolink Direct** in der Seitenleiste. Prüfe die ausgewählte Kamera. Die Anzeigeoptionen findest du unter **Allgemein**. Mit **Zurück zu den Einstellungen** kannst du die Ansicht kontrollieren. Startvorgaben gelten beim nächsten Öffnen. [Panel bedienen](panel.md)
 
+<a name="timeline"></a>
+
+### Ereignisverlauf
+
+Zeigt die letzten 200 Einträge dieses Kanals. Ein abgelaufenes Signal beweist keinen leeren Raum. Das Löschen betrifft nur diesen Verlauf.
+
+Öffne **Erkennung → Ereignisverlauf**. Wähle eine Quelle oder eine Klasse, um den Verlauf einzugrenzen. **Aktualisieren** liest die vorhandenen Einträge. **Verlauf löschen** entfernt nach Bestätigung nur die Einträge des gewählten Kanals. [So liest du die Zeitleiste](erkennung.md#ereignisverlauf)
+
+<a name="exclusions"></a>
+
+### Ausschlussbereiche
+
+Zeichne Flächen für die lokale Auswertung. Der Test zeigt die Wirkung vor dem Speichern. Das Bild und die kamerainternen Meldungen bleiben unverändert.
+
+Unter **Kamera → Kameravorschau** wähle **Lokale Bildanalyse** oder **Beide Quellen**. Öffne **Ausschlussbereiche**, füge einen Bereich hinzu und tippe nacheinander auf dessen Ecken. Kontrolliere den Vorschautest und wähle **Bereiche speichern**. Diese Funktion ist keine Sichtschutzmaske. [Anleitung und Grenzen](erkennung.md#ausschlussbereiche)
+
+<a name="areaclasses"></a>
+
+### Klassen je Ausschlussbereich
+
+Deaktiviere „Alle Klassen“ und wähle mindestens eine Klasse. Andere Klassen bleiben in diesem Bereich sichtbar und werden gezählt.
+
+Öffne unter **Ausschlussbereiche** den gewünschten Bereich und klappe **Objektklassen** auf. Beispiel für einen Fernseher mit Personen im Bild – wähle nur **Person**. Wenn sich aktive Bereiche überschneiden, genügt ein passender Bereich zum Ausschluss.
+
+<a name="areapoints"></a>
+
+### Eckpunkte im Kamerabild
+
+Wähle einen vorhandenen Punkt und tippe auf seine neue Position. Alternativ gib X und Y als Prozent der Bildbreite und -höhe ab links oben ein.
+
+Markiere mindestens drei Ecken ohne sich kreuzende Seiten. **Neuer Punkt** fügt eine Ecke hinzu. Wähle eine Nummer zum Verschieben oder Löschen. Mit **Punkt setzen** übernimmst du die Prozentwerte. Die untere Rahmenmitte entscheidet, auch auf der Begrenzung.
+
 <a name="detectiontab"></a>
 
 ### Erkennung

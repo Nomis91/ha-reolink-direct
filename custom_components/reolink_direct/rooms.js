@@ -9,6 +9,10 @@ function helpAnchor(heading){
 }
 
 const HELP={
+  timeline: ["Ereignisverlauf","Event history","Zeigt die letzten 200 Einträge dieses Kanals. Ein abgelaufenes Signal beweist keinen leeren Raum. Das Löschen betrifft nur diesen Verlauf.","Shows the last 200 entries for this channel. An expired signal does not prove a room is empty. Clearing only affects this history."],
+  exclusions: ["Ausschlussbereiche","Exclusion areas","Zeichne Flächen für die lokale Auswertung. Der Test zeigt die Wirkung vor dem Speichern. Das Bild und die kamerainternen Meldungen bleiben unverändert.","Draw areas for local analysis. Test the effect before saving. Images and native camera events stay unchanged."],
+  areaClasses: ["Klassen je Ausschlussbereich","Classes per exclusion area","Deaktiviere „Alle Klassen“ und wähle mindestens eine Klasse. Andere Klassen bleiben in diesem Bereich sichtbar und werden gezählt.","Uncheck All classes and select at least one class. Other classes stay visible and still count in this area."],
+  areaPoints: ["Eckpunkte im Kamerabild","Vertices in the camera image","Wähle einen vorhandenen Punkt und tippe auf seine neue Position. Alternativ gib X und Y als Prozent der Bildbreite und -höhe ab links oben ein.","Select an existing point, then tap its new position. Or enter X and Y as percentages of image width and height from the top left."],
   loadAll: ["Alle Kameras testen", "Test all cameras", "Wählt auch pausierte Kameras aus. Akkukameras können dabei aufwachen.", "Includes paused cameras. Battery cameras may wake up."],
   loadActive: ["Aktive Bildprüfungen auswählen", "Select active image checks", "Wählt Kameras mit einem Prüfintervall über null Sekunden aus.", "Selects cameras whose check interval is above zero."],
   loadStart: ["Kamera-Lasttest starten", "Start the camera load test", "Misst drei Runden mit bis zu acht parallelen Bildabrufen. Die Auswertung teilt sich das Modell mit dem laufenden Betrieb.", "Measures three rounds with up to eight concurrent captures. Analysis shares the model with normal checks."],
@@ -927,6 +931,7 @@ class ReolinkRooms extends HTMLElement {
     el("previewMarks").onchange=()=>this.drawPreview();
     el("cameraOverview").closest?.("details")?.addEventListener("toggle",()=>this.scheduleOverview());
     this.onPreviewVisibility=()=>{
+      this.analysis?.timeline.sync();
       this.scheduleOverview();
       if(document.hidden){
         this.clearPreview();
@@ -938,6 +943,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   connectedCallback(){
+    this.analysis?.timeline.sync();
     if(this.generalOpen && this.overviewRows)this.scheduleOverview();
     if(this.el && this.el('loadPanel')?.open && this.generalOpen)this.loadCommand('load_status');
     this.settings?.resumeLevel?.();
@@ -945,6 +951,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   disconnectedCallback(){
+    this.analysis?.timeline.sync();
     clearTimeout(this.tileTimer);
     this.loadRequest=null;
     clearTimeout(this.loadTimer);
@@ -962,6 +969,7 @@ class ReolinkRooms extends HTMLElement {
     this.frameImage=null;
     this.frameBoxes=null;
     this.frameAnalysis=null;
+    this.analysis?.close();
     el("previewSource").disabled=false;
     el("previewNative").hidden=el("previewSpeed").hidden=true;
     el("previewNative").textContent="";
@@ -999,11 +1007,13 @@ class ReolinkRooms extends HTMLElement {
       this.frameTime=new Date();
       this.frameBoxes=data.boxes;
       this.frameAnalysis={source,native:data.native,performance:data.performance};
+      this.analysis?.frame(data);
       this.drawPreview();
       if(source!=="camera" && !Array.isArray(data.boxes))el("previewAuto").checked=false;
     }catch{
       if(!current())return;
       this.frameImage=null;
+      this.analysis?.close();
       el("previewCanvas").hidden=true;
       el("previewCanvas").width=1;
       el("previewLegend").replaceChildren();
@@ -1012,8 +1022,8 @@ class ReolinkRooms extends HTMLElement {
     }finally{
       if(current()){
         this.frameRequest=null;
-        el("previewSource").disabled=false;
-        el("previewRefresh").disabled=false;
+        el("previewSource").disabled=!!this.analysis?.editing;
+        el("previewRefresh").disabled=!!this.analysis?.editing;
         if(el("previewAuto").checked)this.previewTimer=setTimeout(()=>this.fetchPreview(),5000);
       }
     }
@@ -1030,13 +1040,14 @@ class ReolinkRooms extends HTMLElement {
     ctx.drawImage(this.frameImage,0,0);
     const marks=el("previewMarks").checked;
     const {source,native,performance}=this.frameAnalysis || {};
-    const hits=source==="camera"?null:this.frameBoxes;
+    const hits=source==="camera"?null:(this.analysis?.preview() ?? this.frameBoxes);
     el("previewNative").hidden=source==="local";
     el("previewSpeed").hidden=source==="camera" || !performance;
     if(source!=="local")this.nativeEvents(el("previewNative"),native);
     if(source!=="camera" && performance)this.showPerformance(el("previewSpeed"),performance);
     const legend=el("previewLegend");
     const summary=this.paintDetections(canvas,hits,native,source,marks,legend);
+    this.analysis?.overlay();
     legend.textContent=summary;
     const status=source==="camera"?"nativeVision":!Array.isArray(hits)?"previewNoAI":hits.length?"previewHits":"previewNone";
     el("previewCaption").textContent=this.frameTime.toLocaleTimeString(this.language)+" · "+this.t(status);
@@ -1784,7 +1795,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01723");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=01800");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -1795,6 +1806,20 @@ class ReolinkRooms extends HTMLElement {
             issue.dataset.label="viewError";
             issue.textContent=this.t("viewError");
             el("roomTab").parentNode.after(issue);
+          }
+        }
+        if(this.settings){
+          try{
+            const {ChannelAnalysis}=await import("/reolink_direct_static/analysis.js?v=01800");
+            this.analysis=new ChannelAnalysis(this,NATIVE_AI);
+          }catch(error){
+            console.error("Reolink Direct analysis tools failed",error);
+            const warning=document.createElement("p");
+            warning.className="wide";
+            warning.setAttribute("role","alert");
+            warning.dataset.label="viewError";
+            warning.textContent=this.t("viewError");
+            el("visionPanel").before(warning);
           }
         }
         this.buildCameraTabs();
@@ -1845,6 +1870,7 @@ class ReolinkRooms extends HTMLElement {
 
   localize(){
     this.refreshHelp();
+    this.analysis?.localize();
     this.lang=this.language;
     if(this.loadReport)this.renderLoad(this.loadReport);
     if(this.frameImage){this.previewMode();this.drawPreview();}
@@ -2234,6 +2260,7 @@ class ReolinkRooms extends HTMLElement {
     if(!general){clearTimeout(this.loadTimer);clearTimeout(this.tileTimer);}
     else if(el("loadPanel").open && !this.loadRequest)this.loadCommand("load_status");
     const showVision=!general && this.currentView==="detection" && !!this.camera;
+    this.analysis?.sync();
     el("visionPanel").hidden=!showVision;
     if(!showVision && el("visionPanel").open){
       el("visionPanel").open=false;
@@ -2345,7 +2372,7 @@ class ReolinkRooms extends HTMLElement {
     const i=VIEWS.indexOf(this.currentView);
     const step=VIEWS[i+delta] || "done";
     if(delta<0 && i===0)return;
-    if(step==="done" && (this.settings.dirty || this.edited)){
+    if(step==="done" && (this.settings.dirty || this.edited || this.analysis?.dirty)){
       this.el("guideFeedback").textContent=this.t("guidePending");
       return;
     }
@@ -2385,7 +2412,8 @@ class ReolinkRooms extends HTMLElement {
   choose(starting=false){
     const el=this.el;
     if(this.camera && this.camera.key!==el("camera").value){
-      if(this.guideBusy || this.settings?.saving || ((this.edited || this.settings?.dirty) && !confirm(this.t("discardConfirm")))){
+      if(this.guideBusy || this.busy || this.settings?.saving || this.analysis?.saving ||
+         ((this.edited || this.settings?.dirty || this.analysis?.dirty) && !confirm(this.t("discardConfirm")))){
         el("camera").value=this.camera.key;
         return;
       }

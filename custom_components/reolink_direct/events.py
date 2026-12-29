@@ -135,8 +135,12 @@ class AlarmIndex:
                 if method == "files":
                     self.files_only.add(channel)
             except Exception as exc:
+                if timeline := getattr(owner, "timeline", None):
+                    timeline.gap(channel, "recording_index", exc)
                 result = {"status": "failed", "error": type(exc).__name__}
             else:
+                if timeline := getattr(owner, "timeline", None):
+                    timeline.report(channel, {}, "recording_index")
                 result = {"status": "ok", "seconds_ago": recent, "index": method, "count": count}
                 current = owner.last_alarm.get(channel)
                 if current is previous or (current and any(current[1].values())):

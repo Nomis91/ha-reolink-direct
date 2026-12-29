@@ -158,6 +158,38 @@ This tab includes device controls and main stream and substream settings support
 
 Open **Reolink Direct** in the sidebar. Check the selected channel. Display options are under **General**. Use **Back to settings** to check the layout. Startup preferences apply on the next visit. [Panel guide](english.md)
 
+<a name="timeline"></a>
+
+### Event history
+
+Shows the last 200 entries for this channel. An expired signal does not prove a room is empty. Clearing only affects this history.
+
+Open **Detection → Event history**. Choose a source or a class to narrow the results. **Refresh** reads existing entries. **Clear history** asks for confirmation and only clears the selected channel. [Read the timeline](english.md#event-history)
+
+<a name="exclusions"></a>
+
+### Exclusion areas
+
+Draw areas for local analysis. Test the effect before saving. Images and native camera events stay unchanged.
+
+Under **Camera → Camera preview**, select local analysis or both sources. Expand **Exclusion areas**, add an area and tap its corners in order. Check the preview test, then select **Save areas**. This feature does not mask video. [Steps and limitations](english.md#exclusion-areas)
+
+<a name="areaclasses"></a>
+
+### Classes per exclusion area
+
+Uncheck All classes and select at least one class. Other classes stay visible and still count in this area.
+
+Select an area and expand **Object classes**. For example, choose only **Person** for a TV showing people. Where active areas overlap, a match in any one area excludes the detection.
+
+<a name="areapoints"></a>
+
+### Vertices in the camera image
+
+Select an existing point, then tap its new position. Or enter X and Y as percentages of image width and height from the top left.
+
+Mark at least three corners without crossing edges. **New point** adds a corner. Choose its number to move or delete it. Use **Place point** to apply the percentages. The bottom centre of the detection box determines inclusion, including the boundary.
+
 <a name="detectiontab"></a>
 
 ### Detection

@@ -23,6 +23,7 @@ def connect(data):
 
 
 from .events import AlarmIndex
+from .timeline import Timeline
 
 
 class CameraCoordinator(DataUpdateCoordinator):
@@ -34,25 +35,45 @@ class CameraCoordinator(DataUpdateCoordinator):
         self.main_cameras = {}
 
         self.direct_events = False
+        self.timeline = Timeline()
         self.last_alarm = {}
         self.alarm_source = {}
         self.alarm_index = AlarmIndex(self)
         self.last_request = None
         self.expiry = {}
 
-    def receive_alarm(self, channel):
-        """Keep valid idle reports, and expire positive events independently per channel."""
+    def cached_states(self, channel):
+        """Use only the library's already populated event cache."""
         states = {"motion": self.host.motion_detected(channel)}
         states.update({
             kind: self.host.ai_detected(kind, channel)
             for kind in self.host.ai_supported_types(channel)
         })
-        self.store_alarm(channel, states, "baichuan")
+        return states
+
+    def receive_alarm(self, channel):
+        """Keep valid idle reports, and expire positive events independently per channel."""
+        self.store_alarm(channel, self.cached_states(channel), "baichuan")
+
+    def observe_events(self, source):
+        if not self.direct_events:
+            for channel in self.host.channels:
+                try:
+                    states = self.cached_states(channel)
+                except (ReolinkError, KeyError, TypeError, AttributeError, ValueError) as err:
+                    # A missing optional event must not break updates for other channels.
+                    self.timeline.gap(channel, source, err)
+                else:
+                    self.timeline.report(channel, states, source)
 
     def store_alarm(self, channel, states, source):
         if timer := self.expiry.pop(channel, None):
             timer.cancel()
         now = monotonic()
+        if timeline := getattr(self, "timeline", None):
+            if channel in self.last_alarm and now - self.last_alarm[channel][0] >= 30:
+                timeline.expire(channel, self.alarm_source[channel])
+            timeline.report(channel, states, source)
         self.alarm_source[channel] = source
         self.last_alarm[channel] = (now, states)
         if any(states.values()):
@@ -62,6 +83,8 @@ class CameraCoordinator(DataUpdateCoordinator):
     def expire_alarm(self, channel):
         """End a push pulse when a battery camera sleeps before sending the clear."""
         self.expiry.pop(channel, None)
+        if timeline := getattr(self, "timeline", None):
+            timeline.expire(channel, self.alarm_source[channel])
         self.async_set_updated_data(self.host)
 
     def event_value(self, channel, kind):
@@ -86,6 +109,8 @@ class CameraCoordinator(DataUpdateCoordinator):
             async with asyncio.timeout(10):
                 await self.host.baichuan.send(cmd_id=31, ch_id=251, retry=1)
         except (ReolinkError, OSError, TimeoutError) as err:
+            for channel in self.host.channels:
+                self.timeline.gap(channel, "baichuan", err)
             _LOGGER.warning("Direct event request failed (%s)", type(err).__name__)
 
     async def _async_update_data(self):
@@ -99,9 +124,12 @@ class CameraCoordinator(DataUpdateCoordinator):
                             await self.alarm_index.check(channel)
             else:
                 await self.host.baichuan.check_subscribe_events()
+                self.observe_events("poll")
         except CredentialsInvalidError as err:
             raise ConfigEntryAuthFailed from err
         except (ReolinkError, OSError, TimeoutError) as err:
+            for channel in self.host.channels:
+                self.timeline.gap(channel, "poll", err)
             raise UpdateFailed("Kamera nicht erreichbar") from err
         return self.host
 
@@ -144,6 +172,7 @@ async def async_setup_entry(hass, entry):
 
     async def receive(hass, webhook_id, request):
         host.baichuan.webhook_push_callback(await request.read())
+        coordinator.observe_events("webhook")
 
     try:
         await host.get_host_data()

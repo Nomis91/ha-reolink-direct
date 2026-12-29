@@ -17,6 +17,7 @@ from . import DOMAIN
 from .load_test import LoadTest
 from . import camera_controls, settings
 from .calibration import suggest
+from .exclusions import channel_rules, filter_boxes, update_rules, viewpoint
 from .optics import PROFILES, camera_info, profiles, profile, correct, fit_rectangle
 from .recognition import OBJECTS, native_status
 from .floor import CLASSES, transform, locations, project, draw_plan
@@ -122,7 +123,10 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control"]),
+    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions"]),
+    vol.Optional("revision"): vol.All(str, vol.Length(max=32)),
+    vol.Optional("regions"): vol.All(list, vol.Length(max=16)),
+    vol.Optional("view"): dict,
     vol.Optional("control"): vol.All(str, vol.Length(min=1, max=48)),
     vol.Optional("desired"): vol.Any(bool, int, str),
     vol.Optional("expected"): vol.Any(None, bool, int, float, str),
@@ -198,6 +202,24 @@ async def room_command(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Kamera nicht geladen.")
         return
     entry, channel, scanner = cameras[msg["key"]]
+    if action in ("timeline", "clear_timeline"):
+        timeline = entry.runtime_data.timeline
+        if action == "clear_timeline":
+            if not msg.get("confirmed"):
+                connection.send_error(msg["id"], "confirm_clear", "Confirmation required")
+                return
+            timeline.clear(channel)
+        connection.send_result(msg["id"], timeline.read(channel))
+        return
+    if action == "save_exclusions":
+        try:
+            rules = update_rules(hass, entry, channel, msg.get("revision"), msg.get("regions"),
+                                 msg.get("view"), len(OBJECTS))
+        except ValueError as exc:
+            connection.send_error(msg["id"], str(exc), str(exc))
+            return
+        connection.send_result(msg["id"], rules)
+        return
     if action == "guide":
         if "step" not in msg:
             connection.send_error(msg["id"], "invalid_step", "Missing setup step")
@@ -291,9 +313,15 @@ async def room_command(hass, connection, msg):
                 read_events=read_events if source != "local" else None,
             )
             width = 720 if msg.get("thumbnail") else 1280
-            picture, _ = await hass.async_add_executor_job(preview, jpeg, width)
+            picture, resolution = await hass.async_add_executor_job(preview, jpeg, width)
+            rules = channel_rules(entry, channel)
+            extra = {}
+            if not msg.get("thumbnail") and source != "camera":
+                extra = {"rules": rules, "view": viewpoint(scanner.host, channel, resolution),
+                         "raw_boxes": boxes if rules["regions"] else None}
             connection.send_result(msg["id"], {
-                "picture": picture, "boxes": boxes, "native": native,
+                "picture": picture, "boxes": filter_boxes(boxes, rules["regions"]), "native": native,
+                **extra,
                 "performance": scanner.performance.status() if source != "camera" else None,
             })
             return
@@ -343,6 +371,7 @@ async def setup_panel(hass):
     await hass.http.async_register_static_paths([
         StaticPathConfig(url, str(directory / "rooms.js"), False),
         StaticPathConfig("/reolink_direct_static/settings.js", str(directory / "settings.js"), False),
+        StaticPathConfig("/reolink_direct_static/analysis.js", str(directory / "analysis.js"), False),
         StaticPathConfig("/reolink_direct_static/locale", str(directory / "translations"), False),
         StaticPathConfig("/reolink_direct_static/brand", str(directory / "panel_brand"), False),
     ])
@@ -350,5 +379,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=01723", require_admin=True,
+        module_url=url + "?v=01800", require_admin=True,
     )

@@ -41,6 +41,24 @@ These preferences are saved per Home Assistant profile in the current browser. *
 
 In **Camera** and **Detection**, a search box appears when the tab has at least four controls. Search by group or setting. Clear the query or press Escape to restore the previous section layout. Filtering leaves edits in place.
 
+## Event history
+
+Open **Detection → Event history**. Filter by source or class. **Person** includes both local counts and sensor state changes. The newest entries appear first. The panel reads up to 200 entries per channel from memory every five seconds while visible. It does not wake cameras.
+
+A camera event can come from Baichuan, a webhook, a poll or the recording index. Local checks report count changes and presence confirmations. For example, when a camera pulse expires, a fresh local confirmation can keep the person sensor active. **Hold expired** explains the timer. **Data gap** and **Unknown** are not all-clear signals. Repeated failures and unchanged automatic counts can be grouped.
+
+**Clear history** requires confirmation and only clears the selected channel. It leaves sensor states and Home Assistant's recorder untouched. Reloading the integration or restarting Home Assistant clears this in-memory history. It stores no images or audio. Preview and load tests do not create detection events.
+
+## Exclusion areas
+
+1. In **Camera → Camera preview**, choose both sources or local analysis. Load a frame and expand **Exclusion areas**. No floor plan is required.
+2. Choose **Add area**, give it a name and optionally expand **Object classes**. For a TV, uncheck **All classes** and select **Person** only.
+3. Tap at least three corners in order. Edges must not cross. Each channel supports 16 areas with up to 32 vertices each. Select a numbered point to move or remove it, or enter percentages from the top left and choose **Place point**.
+4. **Preview test** marks the original bottom centre of each detection box. A check mark means counted and a cross means excluded. Boundaries are included. Any matching enabled area excludes a detection. Toggle **Enabled** to compare the same image. Automatic preview refresh pauses while editing.
+5. Choose **Save areas** to apply the rules at the next local analysis. Previous sensor values stay in place until then. **Discard changes** restores the saved version.
+
+Rules exclude local counts, positions, floor plan markers and local alarm confirmations. They neither hide image content nor suppress native camera events. Areas use relative coordinates, so a change in resolution with the same framing is fine. Check the warning after aspect ratio changes or changes to available zoom or PTZ readings. Always check manually after moving or cropping the camera, especially if position data is unavailable. Save again after reviewing the areas.
+
 ## Camera microphone without RTSP
 
 In **Audio**, select **Listen live** to use the local Baichuan microphone on supported cameras. Stop listening when done. To feed the detectors, select the built-in microphone, enable audio analysis and save. Continuous analysis keeps a battery camera awake. The two functions share a single camera connection. External analysis sources remain separate.

@@ -224,7 +224,7 @@ def detect(model, jpeg, classes):
     return [(kind, score, float((left + right) / (2 * size[0])), float(min(bottom / size[1], 1)))
             for score, kind, left, top, right, bottom in kept]
 
-def preview_boxes(model, jpeg, classes):
+def preview_boxes(model, jpeg, classes, include_anchor=False):
     """Clip detections to the unpadded frame and return native Python numbers."""
     (width, height), boxes = detect_boxes(model, jpeg, classes)
     result = []
@@ -232,5 +232,9 @@ def preview_boxes(model, jpeg, classes):
         x1, y1 = max(0.0, float(left)/width), max(0.0, float(top)/height)
         x2, y2 = min(1.0, float(right)/width), min(1.0, float(bottom)/height)
         if x1 < x2 and y1 < y2:
-            result.append([kind, round(score*100), x1, y1, x2, y2])
+            box = [kind, round(score*100), x1, y1, x2, y2]
+            if include_anchor:
+                # The box is clipped for drawing. Keep the same centre as detect().
+                box.append(max(0.0, min(1.0, float((left + right) / (2 * width)))))
+            result.append(box)
     return result
