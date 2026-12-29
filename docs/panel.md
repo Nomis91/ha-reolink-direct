@@ -1,5 +1,11 @@
 # Panel bedienen
 
+## Woher kommt der Wert?
+
+Auf der Geräteseite zeigt der Zusatz am Namen die Quelle. **Kamera** steht für Meldungen, Streams und Einstellungen der Kamera. **Lokal** steht für die Verarbeitung in Home Assistant, etwa bei „Person im Bild“ oder der Geräuscherkennung. **Kamera + lokal** bedeutet, dass jede der beiden Quellen den Personensensor auslösen kann. **Wyoming** kennzeichnet die Worterkennung. Ob der Sprachdienst lokal oder in der Cloud arbeitet, hängt von seiner Einrichtung ab. Die Integration berechnet derzeit keine Werte direkt in der Cloud.
+
+Für Automationen enthält das Attribut `calculation_source` die Werte `camera`, `local`, `combined` oder `wyoming`. Bei „Person · Kamera + lokal“ zeigt `active_source` den aktuellen Auslöser an. `combined` bedeutet hier, dass beide Quellen eine Person melden. Bei freiem Bild ohne Kamerameldung ist das Attribut leer. Eigene Entitätsnamen haben Vorrang.
+
 [Startseite](../README.md) · [Installation](installation.md) · [Erkennung](erkennung.md) · [Audio](audio.md) · [Räume](raum.md) · [Fehlerhilfe](betrieb.md)
 
 ## Hilfe am Regler

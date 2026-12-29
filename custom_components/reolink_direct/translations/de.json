@@ -98,132 +98,135 @@
   "entity": {
     "binary_sensor": {
       "people": {
-        "name": "Person"
+        "name": "Person · Kamera"
       },
       "vehicle": {
-        "name": "Fahrzeug"
+        "name": "Fahrzeug · Kamera"
       },
       "dog_cat": {
-        "name": "Haustier"
+        "name": "Haustier · Kamera"
       },
       "animal": {
-        "name": "Tier"
+        "name": "Tier · Kamera"
       },
       "face": {
-        "name": "Gesicht"
+        "name": "Gesicht · Kamera"
       },
       "motion": {
-        "name": "Bewegung"
+        "name": "Bewegung · Kamera"
       },
       "local_person": {
-        "name": "Person im Bild"
+        "name": "Person im Bild · Lokal"
       },
       "noise": {
-        "name": "Geräusch"
+        "name": "Geräusch · Lokal"
       },
       "call": {
-        "name": "Lauter Ruf"
+        "name": "Lauter Ruf · Lokal"
       },
       "keyword": {
-        "name": "Schlüsselwort {word}"
+        "name": "Schlüsselwort {word} · Wyoming"
       },
       "dog_bark": {
-        "name": "Hundebellen"
+        "name": "Hundebellen · Lokal"
       },
       "cat_meow": {
-        "name": "Katzenmiauen"
+        "name": "Katzenmiauen · Lokal"
       },
       "baby_cry": {
-        "name": "Babyweinen"
+        "name": "Babyweinen · Lokal"
       },
       "steps": {
-        "name": "Schritte"
+        "name": "Schritte · Lokal"
       },
       "doorbell": {
-        "name": "Türklingel"
+        "name": "Türklingel · Lokal"
       },
       "knocking": {
-        "name": "Klopfen"
+        "name": "Klopfen · Lokal"
       },
       "glass_break": {
-        "name": "Splittern und Glasbruch"
+        "name": "Splittern und Glasbruch · Lokal"
       },
       "car_horn": {
-        "name": "Autohupe"
+        "name": "Autohupe · Lokal"
       },
       "engine_start": {
-        "name": "Motorstart"
+        "name": "Motorstart · Lokal"
       },
       "smoke_alarm": {
-        "name": "Rauchmelderton"
+        "name": "Rauchmelderton · Lokal"
       },
       "siren": {
-        "name": "Sirene (Tonwechsel)"
+        "name": "Sirene (Tonwechsel) · Lokal"
       },
       "external_power": {
-        "name": "Externe Versorgung"
+        "name": "Externe Versorgung · Kamera"
       },
       "solar_panel": {
-        "name": "Solarpanel angeschlossen"
+        "name": "Solarpanel angeschlossen · Kamera"
       },
       "battery_charging": {
-        "name": "Akku lädt"
+        "name": "Akku lädt · Kamera"
       },
       "stream_active": {
-        "name": "Dauerstream aktiv"
+        "name": "Dauerstream aktiv · Lokal"
+      },
+      "people_combined": {
+        "name": "Person · Kamera + lokal"
       }
     },
     "number": {
       "ai_people": {
-        "name": "KI-Personen-Empfindlichkeit"
+        "name": "KI-Personen-Empfindlichkeit · Kamera"
       },
       "ai_vehicle": {
-        "name": "KI-Fahrzeug-Empfindlichkeit"
+        "name": "KI-Fahrzeug-Empfindlichkeit · Kamera"
       },
       "ai_dog_cat": {
-        "name": "KI-Haustier-Empfindlichkeit"
+        "name": "KI-Haustier-Empfindlichkeit · Kamera"
       },
       "ai_animal": {
-        "name": "KI-Tier-Empfindlichkeit"
+        "name": "KI-Tier-Empfindlichkeit · Kamera"
       },
       "ai_face": {
-        "name": "KI-Gesichtsempfindlichkeit"
+        "name": "KI-Gesichtsempfindlichkeit · Kamera"
       },
       "sensitivity": {
-        "name": "PIR-Empfindlichkeit"
+        "name": "PIR-Empfindlichkeit · Kamera"
       },
       "people_interval": {
-        "name": "Intervall der Personenprüfung"
+        "name": "Intervall der Personenprüfung · Lokal"
       },
       "ai_other": {
-        "name": "KI-Empfindlichkeit {kind}"
+        "name": "KI-Empfindlichkeit {kind} · Kamera"
       },
       "battery_reserve": {
-        "name": "Akku-Untergrenze"
+        "name": "Akku-Untergrenze · Lokal"
       }
     },
     "switch": {
       "pir": {
-        "name": "PIR-Sensor"
+        "name": "PIR-Sensor · Kamera"
       },
       "ir_lights": {
-        "name": "Infrarotlicht im Nachtmodus"
+        "name": "Infrarotlicht im Nachtmodus · Kamera"
       },
       "power_led": {
-        "name": "Status-LED"
+        "name": "Status-LED · Kamera"
       }
     },
     "button": {
       "scan_people": {
-        "name": "Personen jetzt prüfen"
+        "name": "Personen jetzt prüfen · Lokal"
       }
     },
     "sensor": {
       "detected_objects": {
-        "name": "Erkannte Objekte"
+        "name": "Erkannte Objekte · Lokal"
       },
       "camera_perspective": {
-        "name": "Kameraperspektive",
+        "name": "Kameraperspektive · Lokal",
         "state": {
           "matching": "Passend",
           "check_required": "Prüfung nötig",
@@ -231,22 +234,22 @@
         }
       },
       "plan_markers": {
-        "name": "Grundrissmarker"
+        "name": "Grundrissmarker · Lokal"
       },
       "object_positions": {
-        "name": "Objektpositionen"
+        "name": "Objektpositionen · Lokal"
       },
       "people_count": {
-        "name": "Personen im Bild"
+        "name": "Personen im Bild · Lokal"
       },
       "audio_level": {
-        "name": "Audiopegel"
+        "name": "Audiopegel · Lokal"
       },
       "battery": {
-        "name": "Akku"
+        "name": "Akku · Kamera"
       },
       "power_input": {
-        "name": "Stromquelle",
+        "name": "Stromquelle · Kamera",
         "state": {
           "battery": "Akku",
           "adapter": "Netzteil",
@@ -256,7 +259,7 @@
         }
       },
       "charge_state": {
-        "name": "Ladestatus",
+        "name": "Ladestatus · Kamera",
         "state": {
           "state": "Ladestatus",
           "charging": "Lädt",
@@ -266,7 +269,7 @@
         }
       },
       "live_status": {
-        "name": "Status des Dauerstreams",
+        "name": "Status des Dauerstreams · Lokal",
         "state": {
           "status": "Status des Dauerstreams",
           "mode": "Dauerstream",
@@ -286,30 +289,30 @@
     },
     "camera": {
       "main": {
-        "name": "Hochauflösung"
+        "name": "Hochauflösung · Kamera"
       },
       "sub": {
-        "name": "Standardauflösung"
+        "name": "Standardauflösung · Kamera"
       },
       "battery_feed": {
-        "name": "Akku-Livebild"
+        "name": "Akku-Livebild · Kamera"
       }
     },
     "select": {
       "main_bit_rate": {
-        "name": "Hochauflösung Bitrate"
+        "name": "Hochauflösung Bitrate · Kamera"
       },
       "main_frame_rate": {
-        "name": "Hochauflösung Bildrate"
+        "name": "Hochauflösung Bildrate · Kamera"
       },
       "sub_bit_rate": {
-        "name": "Standardauflösung Bitrate"
+        "name": "Standardauflösung Bitrate · Kamera"
       },
       "sub_frame_rate": {
-        "name": "Standardauflösung Bildrate"
+        "name": "Standardauflösung Bildrate · Kamera"
       },
       "live_mode": {
-        "name": "Dauerstream",
+        "name": "Dauerstream · Lokal",
         "state": {
           "disabled": "Aus",
           "external_only": "Nur mit externer Versorgung",
@@ -318,7 +321,7 @@
         }
       },
       "scan_mode": {
-        "name": "Prüfmodus",
+        "name": "Prüfmodus · Lokal",
         "state": {
           "automatic": "Automatisch",
           "manual": "Manuell"
@@ -327,7 +330,7 @@
     },
     "image": {
       "room_plan": {
-        "name": "Grundriss"
+        "name": "Grundriss · Lokal"
       }
     }
   },

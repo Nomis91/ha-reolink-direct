@@ -2,6 +2,7 @@
 from homeassistant.components.binary_sensor import BinarySensorEntity, BinarySensorDeviceClass
 from . import CameraEntity
 from .vision_entity import VisionResult
+from .origin import presence_origin
 
 AI_TYPES = {"people", "vehicle", "dog_cat", "face", "animal"}
 
@@ -57,6 +58,7 @@ class Detection(CameraEntity, BinarySensorEntity):
             attributes["event_received"] = self.channel in self.coordinator.last_alarm
             if self.kind == "people":
                 native = self.coordinator.event_value(self.channel, self.kind)
+                attributes["active_source"] = presence_origin(native, self.local_presence)
                 attributes["camera_event"] = native
                 attributes["local_presence"] = self.local_presence
                 if self.local_presence and not native:

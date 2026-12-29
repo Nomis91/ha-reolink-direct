@@ -173,17 +173,24 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
         module = ModuleType("camera_test.binary_sensor")
         module.__package__ = "camera_test"
         stubs = {
-            "camera_test": SimpleNamespace(CameraEntity=type("CameraEntity", (), {})),
+            "camera_test": SimpleNamespace(CameraEntity=type("CameraEntity", (), {
+                "extra_state_attributes": {"calculation_source": "combined"},
+            })),
+            "camera_test.origin": ModuleType("camera_test.origin"),
             "camera_test.vision_entity": SimpleNamespace(VisionResult=type("VisionResult", (), {})),
             "homeassistant.components.binary_sensor": SimpleNamespace(
                 BinarySensorEntity=type("BinarySensorEntity", (), {}),
                 BinarySensorDeviceClass=SimpleNamespace(MOTION="motion", OCCUPANCY="occupancy"),
             ),
         }
+        origin = path.with_name("origin.py")
+        exec(compile(origin.read_text("utf8"), str(origin), "exec"), stubs["camera_test.origin"].__dict__)
         with patch.dict(sys.modules, stubs):
             exec(compile(path.read_text("utf8"), str(path), "exec"), module.__dict__)
         coordinator = self.first.coordinator
         coordinator.direct_events = True
+        coordinator.alarm_source = {}
+        coordinator.last_alarm = {}
         coordinator.async_update_listeners = Mock()
         coordinator.scanners = {0: self.first, 1: self.second}
         coordinator.event_value = Mock(return_value=False)
@@ -194,6 +201,8 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
             self.first.configure(seconds)
             await self.first.scan()
             self.assertTrue(sensor.is_on)
+            self.assertEqual(sensor.extra_state_attributes["active_source"], "local")
+            self.assertEqual(sensor.extra_state_attributes["calculation_source"], "combined")
             delay, expire = self.timer.call_args_list[-2].args[1:]
             self.assertEqual(delay, max(120, seconds + 45))
             sensor.channel = 1

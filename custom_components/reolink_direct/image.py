@@ -38,12 +38,13 @@ class Plan(CameraEntity, ImageEntity):
     def extra_state_attributes(self):
         cfg = self.room.config
         if not cfg:
-            return {"calibrated": False}
+            return {**super().extra_state_attributes, "calibrated": False}
         hits = self.room.results
         zones = {z["name"]: [h["type"] for h in hits if z["name"] in h["zones"]]
                  for z in cfg["zones"]} if hits is not None else None
         relative = cfg.get("relative", False)
-        return {"calibrated": True, "room": cfg["name"], "coordinate_unit": "%" if relative else "m",
+        return {**super().extra_state_attributes, "calibrated": True, "room": cfg["name"],
+                "coordinate_unit": "%" if relative else "m",
                 "width_m": None if relative else cfg["width"], "depth_m": None if relative else cfg["depth"],
                 "positions": hits, "zones": zones}
 

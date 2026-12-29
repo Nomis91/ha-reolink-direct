@@ -1,5 +1,11 @@
 # Reolink Direct · User guide
 
+## Entity sources
+
+**Camera** identifies camera events, streams and settings. **Local** means Home Assistant processes the value. **Camera + local** means either source can trigger the person sensor. **Wyoming** marks keyword detection. The speech server determines whether transcription runs locally or in the cloud. The integration currently performs no direct cloud inference. Custom entity names take precedence.
+
+Use the `calculation_source` attribute in automations (`camera`, `local`, `combined` or `wyoming`). On combined person sensors, `active_source` indicates which source is detecting a person right now. It reads `combined` when both agree on presence and is empty when neither reports a person.
+
 [Project home](../README.md) · [German installation guide](installation.md) · [Report an issue](https://github.com/Nomis91/ha-reolink-direct/issues)
 
 Reolink Direct is a community integration for Home Assistant. It connects to cameras over your local network using Baichuan. Controls depend on the features and values reported by the camera, its firmware, the channel and your account permissions.

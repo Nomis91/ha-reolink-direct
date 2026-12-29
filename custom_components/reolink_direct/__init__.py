@@ -23,6 +23,7 @@ def connect(data):
 
 
 from .events import AlarmIndex
+from .origin import origin_for
 from .timeline import Timeline
 
 
@@ -143,10 +144,13 @@ class CameraEntity(CoordinatorEntity):
         self.channel = channel
         entry = coordinator.config_entry
         self._attr_unique_id = f"{entry.unique_id}_{channel}_{key}"
+        origin = origin_for(key.lower(), coordinator.direct_events)
+        self._attr_extra_state_attributes = {"calculation_source": origin}
         if name is None:
-            self._attr_translation_key = key.lower()
+            self._attr_translation_key = "people_combined" if origin == "combined" else key.lower()
         else:
-            self._attr_name = name
+            label = "Kamera" if coordinator.hass.config.language.startswith("de") else "Camera"
+            self._attr_name = f"{name} · {label}"
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.unique_id)}, manufacturer="Reolink",
             name=entry.title, model=self.host.model, sw_version=self.host.sw_version,

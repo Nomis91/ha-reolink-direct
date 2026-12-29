@@ -126,7 +126,7 @@ class PerspectiveStatus(CameraEntity, SensorEntity):
 
     @property
     def extra_state_attributes(self):
-        return {"monitoring": self.room.check.reference is not None}
+        return {**super().extra_state_attributes, "monitoring": self.room.check.reference is not None}
 
 
 class ObjectPositions(VisionResult, SensorEntity):
@@ -208,6 +208,7 @@ class PlanMarkers(CameraEntity, SensorEntity):
         if self.cancel:
             self.cancel()
         self._attr_extra_state_attributes, delay = attributes(self.scanner, datetime.now(timezone.utc))
+        self._attr_extra_state_attributes["calculation_source"] = "local"
         self._attr_native_value = len(self._attr_extra_state_attributes["markers"])
         self.cancel = async_call_later(self.hass, delay, self.refresh) if delay else None
         self.async_write_ha_state()
@@ -234,6 +235,7 @@ class PowerReading(CameraEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         if self.index is not None:
-            return {}
+            return super().extra_state_attributes
         live = self.coordinator.battery_live[self.channel]
-        return {"mode": live.mode, "reserve": live.limit, "consecutive_failures": live.failures}
+        return {**super().extra_state_attributes, "mode": live.mode, "reserve": live.limit,
+                "consecutive_failures": live.failures}

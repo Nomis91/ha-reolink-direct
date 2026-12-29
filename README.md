@@ -72,6 +72,6 @@ Im Repository mit `git config --local core.hooksPath .githooks` den lokalen Git-
 
 ## Projekt
 
-Dies ist eine inoffizielle Community-Integration. Reolink ist eine Marke des jeweiligen Rechteinhabers. Die Integration ist als Vorabversion verfügbar. Eine allgemeine Modellfreigabe und eine bestätigte Mindestversion von Home Assistant stehen aus.
+Dies ist eine inoffizielle Community-Integration. Reolink ist eine Marke des jeweiligen Rechteinhabers. Die [aktuelle stabile Version](https://github.com/Nomis91/ha-reolink-direct/releases/latest) enthält die [Quellenkennzeichnung für Entitäten](docs/panel.md#woher-kommt-der-wert). Eine allgemeine Modellfreigabe und eine bestätigte Mindestversion von Home Assistant stehen aus.
 
 [Fehler melden](https://github.com/Nomis91/ha-reolink-direct/issues) · [MIT-Lizenz](LICENSE) · [Deutsches Logo](logo-de.svg) · [English logo](logo-en.svg)

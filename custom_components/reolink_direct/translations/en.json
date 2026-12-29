@@ -98,132 +98,135 @@
   "entity": {
     "binary_sensor": {
       "people": {
-        "name": "Person"
+        "name": "Person · Camera"
       },
       "vehicle": {
-        "name": "Vehicle"
+        "name": "Vehicle · Camera"
       },
       "dog_cat": {
-        "name": "Pet"
+        "name": "Pet · Camera"
       },
       "animal": {
-        "name": "Animal"
+        "name": "Animal · Camera"
       },
       "face": {
-        "name": "Face"
+        "name": "Face · Camera"
       },
       "motion": {
-        "name": "Motion"
+        "name": "Motion · Camera"
       },
       "local_person": {
-        "name": "Person in image"
+        "name": "Person in image · Local"
       },
       "noise": {
-        "name": "Sound"
+        "name": "Sound · Local"
       },
       "call": {
-        "name": "Loud call (level)"
+        "name": "Loud call (level) · Local"
       },
       "keyword": {
-        "name": "Keyword {word}"
+        "name": "Keyword {word} · Wyoming"
       },
       "dog_bark": {
-        "name": "Dog barking"
+        "name": "Dog barking · Local"
       },
       "cat_meow": {
-        "name": "Cat meowing"
+        "name": "Cat meowing · Local"
       },
       "baby_cry": {
-        "name": "Baby crying"
+        "name": "Baby crying · Local"
       },
       "steps": {
-        "name": "Footsteps"
+        "name": "Footsteps · Local"
       },
       "doorbell": {
-        "name": "Doorbell"
+        "name": "Doorbell · Local"
       },
       "knocking": {
-        "name": "Knocking"
+        "name": "Knocking · Local"
       },
       "glass_break": {
-        "name": "Shattering and glass breakage"
+        "name": "Shattering and glass breakage · Local"
       },
       "car_horn": {
-        "name": "Car horn"
+        "name": "Car horn · Local"
       },
       "engine_start": {
-        "name": "Engine starting"
+        "name": "Engine starting · Local"
       },
       "smoke_alarm": {
-        "name": "Smoke alarm sound"
+        "name": "Smoke alarm sound · Local"
       },
       "siren": {
-        "name": "Siren (pitch changes)"
+        "name": "Siren (pitch changes) · Local"
       },
       "external_power": {
-        "name": "External power"
+        "name": "External power · Camera"
       },
       "solar_panel": {
-        "name": "Solar panel connected"
+        "name": "Solar panel connected · Camera"
       },
       "battery_charging": {
-        "name": "Battery charging"
+        "name": "Battery charging · Camera"
       },
       "stream_active": {
-        "name": "Continuous video active"
+        "name": "Continuous video active · Local"
+      },
+      "people_combined": {
+        "name": "Person · Camera + local"
       }
     },
     "number": {
       "ai_people": {
-        "name": "AI person sensitivity"
+        "name": "AI person sensitivity · Camera"
       },
       "ai_vehicle": {
-        "name": "AI vehicle sensitivity"
+        "name": "AI vehicle sensitivity · Camera"
       },
       "ai_dog_cat": {
-        "name": "AI pet sensitivity"
+        "name": "AI pet sensitivity · Camera"
       },
       "ai_animal": {
-        "name": "AI animal sensitivity"
+        "name": "AI animal sensitivity · Camera"
       },
       "ai_face": {
-        "name": "AI face sensitivity"
+        "name": "AI face sensitivity · Camera"
       },
       "sensitivity": {
-        "name": "PIR sensitivity"
+        "name": "PIR sensitivity · Camera"
       },
       "people_interval": {
-        "name": "Person detection interval"
+        "name": "Person detection interval · Local"
       },
       "ai_other": {
-        "name": "AI sensitivity for {kind}"
+        "name": "AI sensitivity for {kind} · Camera"
       },
       "battery_reserve": {
-        "name": "Battery cutoff"
+        "name": "Battery cutoff · Local"
       }
     },
     "switch": {
       "pir": {
-        "name": "PIR enabled"
+        "name": "PIR enabled · Camera"
       },
       "ir_lights": {
-        "name": "Infrared lights in night mode"
+        "name": "Infrared lights in night mode · Camera"
       },
       "power_led": {
-        "name": "Status LED"
+        "name": "Status LED · Camera"
       }
     },
     "button": {
       "scan_people": {
-        "name": "Check for people now"
+        "name": "Check for people now · Local"
       }
     },
     "sensor": {
       "detected_objects": {
-        "name": "Detected objects"
+        "name": "Detected objects · Local"
       },
       "camera_perspective": {
-        "name": "Camera perspective",
+        "name": "Camera perspective · Local",
         "state": {
           "matching": "Matching",
           "check_required": "Check required",
@@ -231,22 +234,22 @@
         }
       },
       "plan_markers": {
-        "name": "Floor plan markers"
+        "name": "Floor plan markers · Local"
       },
       "object_positions": {
-        "name": "Object positions"
+        "name": "Object positions · Local"
       },
       "people_count": {
-        "name": "People in image"
+        "name": "People in image · Local"
       },
       "audio_level": {
-        "name": "Audio level"
+        "name": "Audio level · Local"
       },
       "battery": {
-        "name": "Battery"
+        "name": "Battery · Camera"
       },
       "power_input": {
-        "name": "Power source",
+        "name": "Power source · Camera",
         "state": {
           "battery": "Battery",
           "adapter": "Power adapter",
@@ -256,7 +259,7 @@
         }
       },
       "charge_state": {
-        "name": "Charge state",
+        "name": "Charge state · Camera",
         "state": {
           "state": "Charge state",
           "charging": "Charging",
@@ -266,7 +269,7 @@
         }
       },
       "live_status": {
-        "name": "Continuous video status",
+        "name": "Continuous video status · Local",
         "state": {
           "status": "Continuous video status",
           "mode": "Continuous video",
@@ -286,30 +289,30 @@
     },
     "camera": {
       "main": {
-        "name": "High resolution"
+        "name": "High resolution · Camera"
       },
       "sub": {
-        "name": "Standard resolution"
+        "name": "Standard resolution · Camera"
       },
       "battery_feed": {
-        "name": "Battery live view"
+        "name": "Battery live view · Camera"
       }
     },
     "select": {
       "main_bit_rate": {
-        "name": "High resolution bit rate"
+        "name": "High resolution bit rate · Camera"
       },
       "main_frame_rate": {
-        "name": "High resolution frame rate"
+        "name": "High resolution frame rate · Camera"
       },
       "sub_bit_rate": {
-        "name": "Standard resolution bit rate"
+        "name": "Standard resolution bit rate · Camera"
       },
       "sub_frame_rate": {
-        "name": "Standard resolution frame rate"
+        "name": "Standard resolution frame rate · Camera"
       },
       "live_mode": {
-        "name": "Continuous video",
+        "name": "Continuous video · Local",
         "state": {
           "disabled": "Off",
           "external_only": "External power only",
@@ -318,7 +321,7 @@
         }
       },
       "scan_mode": {
-        "name": "Scan mode",
+        "name": "Scan mode · Local",
         "state": {
           "automatic": "Automatic",
           "manual": "Manual"
@@ -327,7 +330,7 @@
     },
     "image": {
       "room_plan": {
-        "name": "Floor plan"
+        "name": "Floor plan · Local"
       }
     }
   },

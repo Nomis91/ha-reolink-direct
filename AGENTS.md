@@ -17,6 +17,10 @@ Bei jeder zukünftigen Änderung den Skill `$ui-ux-pro-max` einbeziehen. Vor all
 
 ## Erkenntnisse
 
+- **Entitätsquellen** · Neue Entitäten in `origin.py` und in beiden Sprachen nach dem Ursprung des Werts kennzeichnen. Bei gemischter Personenerkennung die mögliche Quelle vom aktuellen Auslöser unterscheiden. Beleg 2026-12-29 – Nutzerwunsch und `tests/test_entity_origin.py`.
+
+- **ECC** · Bei jeder Analyse und Entwicklung in Reolink Direct `ecc-conventions` anwenden. Für neue Funktionen und Fehlerbehebungen mit `tdd-workflow` zuerst das erwartete Verhalten als Test festhalten. Vor jedem Commit `review` und `verification-loop` verwenden. Den Git-Hook aktiv lassen. Bei Änderungen an Anmeldung, Berechtigungen oder privaten Daten zusätzlich `security-review` nutzen. Die Home-Assistant- und UI-Vorgaben gelten weiterhin. Beleg 2026-12-29 – Nutzerwunsch zur Verwendung von ECC.
+
 - **HA-Kompatibilität** · Auf Home Assistant mit musllinux x86_64 fehlte das ONNX-Runtime-Rad. Für Geräusche NumPy verwenden und neue Binärabhängigkeiten vor dem Update auf die Zielplattform prüfen. Beleg 2026-12-29 – HA-Startprotokoll und tests/test_sounds.py.
 
 - **Geräuschklassen** · Audio lokal aus dem bestehenden 16-kHz-Stream auswerten. Bei der Erkennung von Babyweinen auch mit Katzenmiauen gegenprüfen. Beleg 2026-12-29 – ESC-50-Vergleich und tests/test_sounds.py.
