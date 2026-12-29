@@ -355,6 +355,11 @@ async def room_command(hass, connection, msg):
     if action == "levels":
         monitor = entry.runtime_data.monitors.get(channel)
         result = monitor.history.snapshot(monotonic()) if monitor else None
+        if monitor and (live := monitor.battery_feed) is not None and not monitor.allowed:
+            reason = live.status if live.status != "running" else "checking"
+            if channel not in entry.runtime_data.direct_audio:
+                reason = "unsupported"
+            result = {"current": None, "peaks": [], "pause": "live_" + reason}
         connection.send_result(msg["id"], result)
         return
     if action == "settings":
@@ -460,5 +465,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=02003", require_admin=True,
+        module_url=url + "?v=02004", require_admin=True,
     )

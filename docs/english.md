@@ -87,6 +87,8 @@ Rules exclude local counts, positions, floor plan markers and local alarm confir
 
 ## Camera microphone without RTSP
 
+For battery cameras, built-in microphone analysis follows the continuous video power mode and reserve. Enable analysis and save. The level chart reports pauses and analysis resumes with video. An external audio source and manual playback operate independently.
+
 In **Audio**, select **Listen live** to use the local Baichuan microphone on supported cameras. Stop listening when done. To feed the detectors, select the built-in microphone, enable audio analysis and save. Continuous analysis keeps a battery camera awake. The two functions share a single camera connection. External analysis sources remain separate.
 
 ## Audio level chart

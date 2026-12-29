@@ -8,7 +8,7 @@
 
 Für den Pegelverlauf und die Melder die eigene Quelle **Eigenes Mikrofon (Baichuan)** wählen, die Analyse einschalten und speichern. Live-Wiedergabe und Analyse nutzen einen gemeinsamen Eingang. Eine gespeicherte externe Tonquelle hat für die Analyse Vorrang. Beim Mithören wird das Mikrofon der ausgewählten Kamera verwendet.
 
-**Akku:** Der dauerhafte Empfang verhindert den normalen Ruhezustand. Zum kurzen Prüfen nur den Live-Ton starten und danach stoppen. Die Integration aktiviert die Analyse beim Update nicht von selbst.
+**Akku:** Wähle unter **Kamera → Akku-Livebild** den Strommodus und die Akkugrenze. Aktiviere unter **Audio → Tonquelle und Analyse** das eigene Mikrofon und die Audioanalyse und speichere. Die Analyse läuft mit dem freigegebenen Dauerbild. Bei ausgeschaltetem Dauerbild, fehlender Versorgung, unterschrittener Akkugrenze oder fehlenden Messwerten pausiert sie und zeigt den Grund im Pegeldiagramm. Sobald das Bild zurückkehrt, beginnt die Analyse automatisch wieder. Eine andere Tonquelle arbeitet unabhängig. Zum kurzen Prüfen genügt **Live-Ton starten**.
 
 ## Pegelverlauf lesen
 

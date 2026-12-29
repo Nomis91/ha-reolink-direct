@@ -17,6 +17,8 @@ Bei jeder zukünftigen Änderung den Skill `$ui-ux-pro-max` einbeziehen. Vor all
 
 ## Erkenntnisse
 
+- **Audioanalyse** · Bei Akkukameras folgt die aktivierte Analyse des eigenen Mikrofons dem freigegebenen Dauerbild einschließlich Stromquelle, Ladezustand und Reserve. Nutzerwunsch 2026-12-29, audio.py und power.py.
+
 - **Home-Assistant-Entwicklung** · Für jede Analyse und Entwicklung den [Home Assistant Integration Skill](https://github.com/denysdovhan/home-assistant-developer/blob/main/skills/home-assistant-integration/SKILL.md) samt relevanter Referenzen verwenden. Nutzerwunsch 2026-12-29.
 - **Argus-Ton** · Bei aktivem Dauerbild AAC aus demselben Baichuan-Stream beziehen. Direktes Mithören und Daueranalyse getrennt prüfen. Beleg 2026-12-29 – power.py und tests/test_microphone.py.
 

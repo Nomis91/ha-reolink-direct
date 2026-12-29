@@ -850,8 +850,9 @@ export class CameraSettings {
       metric.append(this.t(key),node("strong",fmt(value)));
       output.append(metric);
     }
-    const message=live?"micPlaying":!enabled?"chartDisabled":issue || (!Number.isFinite(current)?"chartOffline":"chartLegend");
-    note.textContent=this.t(message);
+    const message=live?"micPlaying":!enabled?"chartDisabled":issue || samples?.pause || (!Number.isFinite(current)?"chartOffline":"chartLegend");
+    const paused=samples?.pause && !live && enabled && !issue;
+    note.textContent=paused?(this.language==="de"?"Audioanalyse pausiert · ":"Analysis paused · ")+this.t(message):this.t(message);
     canvas.setAttribute("aria-label",[this.t("chartTitle"),this.t("levelValue"),fmt(current),this.t("chartMax"),fmt(peak),note.textContent].join(" · "));
     canvas.hidden=!enabled || !Number.isFinite(peak);
     this.meter.axis.hidden=canvas.hidden;
@@ -900,7 +901,11 @@ export class CameraSettings {
     this.renderLevel();
     const config=this.strings.options.step.init;
     this.deviceControls();
-    this.root.prepend(node("p",this.data.direct_mic?this.t("micNote"):config.description));
+    const batteryHint=this.language==="de"
+      ?"Die Audioanalyse folgt dem Dauerbild unter Kamera. Sie pausiert bei fehlender Stromfreigabe oder niedrigem Akku und startet mit dem Livebild wieder. Zum kurzen Mithören genügt Live-Ton starten."
+      :"Audio analysis follows the continuous video setting under Camera. It pauses when power or battery limits block video and resumes with the feed. Use Listen live for brief playback.";
+    this.root.prepend(node("p",this.data.direct_mic && this.data.battery && !this.data.audio.audio_source
+      ?batteryHint:this.data.direct_mic?this.t("micNote"):config.description));
     this.fields=new Map();
     for(const [section,keys] of Object.entries(groups)){
       const card=this.section(section,section==="sound" || Boolean(this.audio.listen && this.audio[keys[0]]));

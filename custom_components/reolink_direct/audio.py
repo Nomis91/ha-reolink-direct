@@ -34,6 +34,40 @@ class Monitor:
         self.speech = None
         self.speech_ok = False
 
+    @property
+    def battery_feed(self):
+        if self.entry.options.get("audio_source"):
+            return None
+        return getattr(self.entry.runtime_data, "battery_live", {}).get(self.channel)
+
+    @property
+    def allowed(self):
+        live = self.battery_feed
+        return live is None or (live.active and self.channel in self.entry.runtime_data.direct_audio)
+
+    def sync_power(self):
+        """Start monitoring only after the battery watchdog accepts a fresh frame."""
+        if not self.allowed:
+            if self.task and not self.task.done():
+                self.task.cancel()
+            if self.speech:
+                self.speech.cancel()
+            self.speech_ok = False
+            if self.level is not None:
+                self.update(None)
+            return
+        if self.listeners and self.task is None:
+            self.task = self.entry.runtime_data.hass.async_create_background_task(
+                self.run(), "Reolink Direct audio"
+            )
+            self.task.add_done_callback(self._finished)
+
+    def _finished(self, task):
+        if self.task is task:
+            self.task = None
+            if task.cancelled() and self.listeners and self.allowed:
+                self.sync_power()
+
     def update(self, level):
         self.level = level
         if level is None:
@@ -153,12 +187,14 @@ class Monitor:
     async def run(self):
         while True:
             try:
+                if not self.allowed:
+                    return
                 await self.read_stream()
             except Exception:
                 self.speech_ok = False
                 self.update(None)
                 _LOGGER.debug("Kein Kamera-Audio auf Kanal %s", self.channel)
-                await asyncio.sleep(60)
+                await asyncio.sleep(5 if self.battery_feed else 60)
 
     async def stop(self):
         for task in (self.task, self.speech):
@@ -178,10 +214,7 @@ class AudioEntity(CameraEntity):
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
         self.monitor.listeners[self.key] = self
-        if self.monitor.task is None:
-            self.monitor.task = self.hass.async_create_background_task(
-                self.monitor.run(), "Reolink Direct audio"
-            )
+        self.monitor.sync_power()
 
     async def async_will_remove_from_hass(self):
         self.monitor.listeners.pop(self.key, None)

@@ -115,6 +115,9 @@ class BatteryLive:
 
     def publish(self, status):
         self.status = status
+        monitor = getattr(self.coordinator, "monitors", {}).get(self.channel)
+        if monitor and monitor.battery_feed is self:
+            monitor.sync_power()
         if not self.closed:
             self.coordinator.async_update_listeners()
 
