@@ -77,6 +77,5 @@ class ReauthTest(unittest.IsolatedAsyncioTestCase):
             self.connect.assert_called_with({**self.entry.data, **credentials})
             self.flow.async_update_reload_and_abort.assert_called_with(
                 self.entry, data_updates=credentials, reason="reauth_successful",
-                reload_even_if_entry_is_unchanged=True,
             )
         self.assertEqual(self.host.logout.await_count, 2)
