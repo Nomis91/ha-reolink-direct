@@ -1671,7 +1671,7 @@ class ReolinkRooms extends HTMLElement {
       }
       clearTimeout(this.tileTimer);
       try{
-        const {ArchiveWall}=await import("/reolink_direct_static/archive.js?v=02500");
+        const {ArchiveWall}=await import("/reolink_direct_static/archive.js?v=02501");
         if(el("archivePanel").open && this.generalOpen && this.isConnected && !this.wall){
           this.wall=new ArchiveWall(this,el("archiveBody"));
         }

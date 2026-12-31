@@ -22,6 +22,8 @@ Masks follow image coordinates. Check them after zooming, panning or changing th
 
 **SD index** marks camera event times. Cameras without that capability use **Recording flag** markers at the file start. These flags describe the entire clip. Scheduled recordings alone never imply motion. Timeouts and query failures are shown separately. Recent local observations supplement camera metadata.
 
+Without a detailed index, **HA history** adds transitions to detected for the channel's motion, person, animal and vehicle sensors. The timestamp is when Home Assistant saw the change. These markers survive restarts for the recorder retention period. Excluded sensors, purged records and offline periods leave gaps. Combined person sensors require a confirmed camera event. No separate database is created.
+
 Open **General → Camera overview → Recordings & synchronized view** as an administrator. Select cameras before starting. Frequent capture can wake battery cameras.
 
 - **Live snapshots** – The browser requests frames in parallel every 2, 5, 10 or 30 seconds. Set a delay of at least one interval for slower cameras. Timestamps reflect reception in Home Assistant. Pause continues buffering up to 60 seconds in memory. Stop or leave the view to clear the buffer. Missing or stale frames are hidden.

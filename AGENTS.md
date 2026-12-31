@@ -19,6 +19,8 @@ Bei jeder zukünftigen Änderung den Skill `$ui-ux-pro-max` einbeziehen. Vor all
 
 - **Aufnahmeereignisse** · Bei reolink-aio 0.23.4 vor der Detailsuche `replay_trigger` prüfen. Dateimarkierungen gelten für den gesamten Clip. Bei der eigenständigen Argus 3 Pro ohne Webhook den Katalog ohne wiederholtes Push-Abo abfragen. Beleg 2026-12-31 – Geräteprotokoll, tests/test_archive.py und tests/test_camera_events.py.
 
+- **Archiv ohne Detailindex** · Bei `replayVersion=5` lieferten drei Kameras mit Daueraufnahme Dateien ohne Ereignismarkierungen. Für die Zeitachse die Wechsel der zugehörigen Kamera-Binärsensoren aus dem HA-Verlauf getrennt ausweisen. Beleg 2026-12-31 – Haupt- und Nebenstream im Gerätetest und tests/test_recorded_events.py.
+
 - **Synchronansicht** · Aufnahmen über eine gemeinsame Zeitachse abgleichen, fehlende Bilder als Lücke anzeigen und Browserdateien lokal verarbeiten. Beleg 2026-12-31 – Nutzerwunsch zur gepufferten Mehrkameraansicht und tests/dashboard.cjs.
 
 - **Entitätsquellen** · Neue Entitäten in `origin.py` und in beiden Sprachen nach dem Ursprung des Werts kennzeichnen. Bei gemischter Personenerkennung die mögliche Quelle vom aktuellen Auslöser unterscheiden. Beleg 2026-12-29 – Nutzerwunsch und `tests/test_entity_origin.py`.

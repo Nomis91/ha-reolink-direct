@@ -1,6 +1,7 @@
 {
   "domain": "reolink_direct",
   "name": "Reolink Direct",
+  "after_dependencies": ["recorder"],
   "codeowners": [
     "@Nomis91"
   ],
@@ -23,5 +24,5 @@
     "numpy>=2.0.0",
     "reolink-aio>=0.23.4"
   ],
-  "version": "0.25.0"
+  "version": "0.25.1"
 }

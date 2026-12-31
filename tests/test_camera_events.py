@@ -98,6 +98,20 @@ class EventsTest(unittest.TestCase):
 
 
 class NativeIndexTests(unittest.IsolatedAsyncioTestCase):
+    async def test_initial_argus_index_establishes_idle_without_replaying_old_files(self):
+        from unittest.mock import AsyncMock
+        scope = {}
+        exec((ROOT / "events.py").read_text("utf8"), scope)
+        host = SimpleNamespace(camera_model=lambda _: "Argus 3 Pro", supported=lambda *_:False,
+                               ai_supported_types=lambda _: ["animal"])
+        owner = SimpleNamespace(direct_events=True, last_alarm={}, host=host, store_alarm=Mock())
+        scope["read_index"] = AsyncMock(return_value=({"dog_cat": 4500}, "files", 1))
+        index = scope["AlarmIndex"](owner)
+        index.watchers[0] = Mock()
+        await index.check(0)
+        scope["read_index"].assert_awaited_once_with(host, 0, 86400, file_only=True)
+        owner.store_alarm.assert_called_once_with(0, {"motion":False,"animal":False}, "recording_index")
+
     async def test_argus_skips_push_subscription_and_refreshes_directly(self):
         from unittest.mock import AsyncMock
         scope = {}

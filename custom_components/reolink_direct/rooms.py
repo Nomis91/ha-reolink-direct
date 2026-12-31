@@ -15,6 +15,7 @@ from homeassistant.util import dt as dt_util
 from . import DOMAIN
 from .archive import read_archive
 from .protection import protected_preview, protection, save_protection
+from .recorded_events import add_recorded_events
 from .load_test import LoadTest
 from .plan import channel_plan, update_plan
 from .tripwire import channel_line, update_line
@@ -264,6 +265,9 @@ async def room_command(hass, connection, msg):
                             msg.get("clip_seconds", 0), ffmpeg.get_ffmpeg_manager(hass).binary,
                             dt_util.now().tzinfo, entry.runtime_data.timeline.read(channel),
                         )
+            # Release the camera lock before touching the optional Home Assistant recorder.
+            if action == "archive" and not msg.get("clip_seconds"):
+                await add_recorded_events(hass, entry, channel, msg["archive_start"], result)
         except Exception as exc:
             code = "clip_too_large" if isinstance(exc, ValueError) and str(exc) == "clip_too_large" else "media_failed"
             connection.send_error(msg["id"], code, code)
@@ -509,5 +513,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=02500", require_admin=True,
+        module_url=url + "?v=02501", require_admin=True,
     )

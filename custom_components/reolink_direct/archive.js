@@ -5,7 +5,9 @@ const words={
   animal:["Tier","Animal"],motion:["Bewegung","Motion"],index:["SD-Index","SD index"],camera:["Kamera","Camera"],
   analysis:["Lokale Analyse","Local analysis"],lead:["Vorlauf","Pre-roll"],
   file_flags:["Dateimarkierung · Dateibeginn","Recording flag · file start"],
-  unsupported:["Nur Dateimarkierungen unterstützt","File flags only"],
+  recorder:["HA-Verlauf","HA history"],mixed:["Dateimarkierungen und HA-Verlauf","File flags and HA history"],
+  historyFailed:["Verlauf nicht erreichbar","History unavailable"],
+  unsupported:["Kein SD-Detailindex","No detailed SD index"],
   timeout:["Index-Zeitlimit · Dateimarkierungen","Index timed out · file flags"],
   failed:["Indexfehler · Dateimarkierungen","Index failed · file flags"],
   partial:["Detailindex nicht verfügbar","Detailed index unavailable"],noEvents:["Keine passenden Ereignisse","No matching events"],
@@ -213,7 +215,7 @@ export class ArchiveWall{
       }
     }
     for(const [id,keys] of Object.entries({eventCam:this.rows.map(r=>r.camera.key),
-      eventKind:["people","vehicle","animal","motion"],eventSource:["index","file_flags","camera","local"]})){
+      eventKind:["people","vehicle","animal","motion"],eventSource:["index","file_flags","recorder","camera","local"]})){
       const select=this.el(id), old=select.value;
       select.replaceChildren(new Option(this.t("all"),""));
       for(const key of keys)select.add(new Option(id==="eventCam"?this.rows.find(r=>r.camera.key===key).camera.name:
@@ -351,7 +353,11 @@ export class ArchiveWall{
           row.files=data.files;
           row.events=data.events||[];
           row.info.textContent=data.truncated?this.t("clipped"):String(row.files.length);
-          if(data.has_index===false)row.info.textContent+=" · "+this.t(data.index_status||"partial");
+          if(data.has_index===false){
+            const info=data.index_status==="unsupported" && data.index_source?data.index_source:data.index_status;
+            row.info.textContent+=" · "+this.t(info||"partial");
+            if(data.history_status==="failed")row.info.textContent+=" · "+this.t("historyFailed");
+          }
         }catch{if(generation===this.generation)row.status.textContent=this.t("problem");return}
       }
       row.status.textContent=this.t(row.files.length?"ready":"empty");

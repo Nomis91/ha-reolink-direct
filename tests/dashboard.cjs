@@ -209,7 +209,8 @@ async function checkWall(){
       calls.push({action,...args});
       if(action==="wall_frame")return {time:Date.now()/1000,jpeg:"AA=="};
       if(args.clip_seconds)return {mp4:"AAAA"};
-      return {files:[[at,at+30]],events:[[at+5,"people","camera"],[at+9,"animal","local"]]};
+      return {files:[[at,at+30]],has_index:false,index_status:"unsupported",index_source:"recorder",
+        events:[[at+5,"people","camera"],[at+9,"animal","local"],[at+15,"motion","recorder"]]};
     }};
   const wall=new ArchiveWall(panel,root);
   const el=wall.el;
@@ -227,7 +228,11 @@ async function checkWall(){
   await wall.start();
   assert(calls.length===2 && calls.every(c=>c.key==="a") && calls[1].clip_seconds===10,"no cloud file on wire");
   assert(row.url.startsWith("blob:") && wall.rows[0].begin===row.begin,"shared clock");
-  assert(el("marks").children.length===2,"event buttons");
+  assert(el("marks").children.length===3,"event buttons");
+  el("eventSource").value="recorder";
+  el("eventSource").onchange();
+  assert(el("marks").children.length===1 && el("marks").textContent.includes("HA-Verlauf"),"recorder filter");
+  el("eventSource").value="";
   el("eventKind").value="animal";
   el("eventKind").onchange();
   assert(el("marks").children.length===1,"kind filter");

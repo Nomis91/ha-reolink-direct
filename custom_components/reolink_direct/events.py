@@ -134,11 +134,11 @@ class AlarmIndex:
             began = monotonic()
             try:
                 # Establish idle from genuine older recordings after restart.
-                initial = channel in self.watchers and channel not in self.automatic
+                initial = self.uses_recordings(channel) and channel not in self.diagnostic and not diagnostic
                 supports_index = owner.host.supported(None, "replay_trigger")
                 file_only = not supports_index or began < self.retry_after.get(channel, 0)
                 recent, method, count = await read_index(
-                    owner.host, channel, 3600 if diagnostic or initial else 75,
+                    owner.host, channel, 86400 if initial and file_only else 3600 if diagnostic or initial else 75,
                     file_only=file_only,
                 )
                 if method == "files" and not file_only:
@@ -165,6 +165,8 @@ class AlarmIndex:
     def apply(self, channel, recent, elapsed):
         owner = self.owner
         keys = {"motion", *owner.host.ai_supported_types(channel)}
+        if "dog_cat" in recent and "dog_cat" not in keys and "animal" in keys:
+            recent = {**recent, "animal": recent["dog_cat"]}
         if not recent or not any(k in keys for k in recent):
             return
         now = monotonic()
