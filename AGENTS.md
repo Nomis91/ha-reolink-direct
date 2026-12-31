@@ -25,7 +25,7 @@ Bei jeder zukünftigen Änderung den Skill `$ui-ux-pro-max` einbeziehen. Vor all
 
 - **Archiv ohne Detailindex** · Bei `replayVersion=5` lieferten drei Kameras mit Daueraufnahme Dateien ohne Ereignismarkierungen. Für die Zeitachse die Wechsel der zugehörigen Kamera-Binärsensoren aus dem HA-Verlauf getrennt ausweisen. Beleg 2026-12-31 – Haupt- und Nebenstream im Gerätetest und tests/test_recorded_events.py.
 
-- **Synchronansicht** · Aufnahmen über eine gemeinsame Zeitachse abgleichen, fehlende Bilder als Lücke anzeigen und Browserdateien lokal verarbeiten. Beleg 2026-12-31 – Nutzerwunsch zur gepufferten Mehrkameraansicht und tests/dashboard.cjs.
+- **Synchronansicht** · Die Abrufdauer gehört zum sichtbaren Bild. Beim gemeinsamen Sprung darf eine Lücke auf einer anderen Spur den Abschnitt nicht vor dem Treffer beenden. Browserdateien bleiben lokal. Beleg 2026-12-31 – Issues #9 und #10, tests/dashboard.cjs.
 
 - **Entitätsquellen** · Neue Entitäten in `origin.py` und in beiden Sprachen nach dem Ursprung des Werts kennzeichnen. Bei gemischter Personenerkennung die mögliche Quelle vom aktuellen Auslöser unterscheiden. Beleg 2026-12-29 – Nutzerwunsch und `tests/test_entity_origin.py`.
 

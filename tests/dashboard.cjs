@@ -147,6 +147,8 @@ async function exercise(){
   console.log(await run("("+checkWallLayout.toString()+")("+JSON.stringify(panelCss)+")"));
   await run("import('"+mod("settings.js")+"').then(module=>{window.Settings=module.CameraSettings;return true})");
   console.log(await run("("+checkWall.toString()+")()"));
+  console.log(await run("("+checkWallTiming.toString()+")()"));
+  console.log(await run("("+checkEventTracks.toString()+")()"));
   console.log(await run("("+exercise.toString()+")()"));
   for(const [w,h,language,full] of [[375,812,"de",false],[812,375,"en",true],[320,700,"en",false],[1120,830,"de",false]]){
     await size(w,h);
@@ -254,6 +256,15 @@ function checkWallLayout(panelCss){
     for(const mode of ["live","archive"]){
       el("mode").value=mode;
       wall.localize();
+      wall.archiveReady=mode==="archive";
+      wall.active=wall.rows;
+      wall.from=100;wall.until=3700;
+      for(const row of wall.active){
+        row.files=[[100,1700]];
+        row.events=[[1000,"people","camera"]];
+        row.hasEventData=true;
+      }
+      wall.renderEvents();
       for(const section of root.querySelectorAll("details"))section.open=true;
       const check=(ok,name)=>{if(!ok)throw Error([name,mode,width,language].join(" "));};
       check(root.scrollWidth<=root.clientWidth+1,"wall overflow");
@@ -263,7 +274,11 @@ function checkWallLayout(panelCss){
       for(const id of mode==="live"?["mode","interval","delay"]:["mode","quality","buffer","rate","eventSource"]){
         check(el(id).clientWidth>=100 && el(id).clientHeight>=42,id);
       }
-      if(mode==="archive")check(el("startTime").clientWidth>=230,"date field");
+      if(mode==="archive"){
+        check(el("startTime").clientWidth>=230,"date field");
+        const strips=root.querySelectorAll(".arcStrip");
+        check(strips.length===7 && [...strips].every(s=>s.clientWidth>=200 && s.clientHeight>=44),"event tracks");
+      }
     }
   }
   wall.rows[0].box.click();
@@ -334,4 +349,158 @@ async function checkWall(){
   assert(wall.rows.every(r=>!r.frames.length && !r.file.files.length),"buffer and input released");
   root.remove();
   return "Synchronized wall, cloud privacy, recording gaps, local buffering and cleanup OK";
+}
+
+async function checkWallTiming(){
+  const assert=(ok,key)=>{if(!ok)throw Error(key)};
+  const root=document.body.appendChild(document.createElement("div"));
+  const epoch=Date.now(), originalNow=Date.now, originalInterval=window.setInterval;
+  const requests={fast:[],slow:[]};
+  let ms=0,tick;
+  const panel={generalOpen:true,language:"en",scheduleOverview(){},
+    cameras:Object.keys(requests).map(key=>({key,name:key})),
+    api:(_,args)=>new Promise(resolve=>requests[args.key].push(()=>resolve({time:Date.now()/1000,jpeg:"AA=="})))};
+  const wall=new window.archiveModule.ArchiveWall(panel,root);
+  const [fast,slow]=wall.rows;
+  const flush=()=>new Promise(resolve=>setTimeout(resolve,0));
+  const advance=duration=>{
+    for(let i=0;i<duration;i+=200){
+      ms+=200;
+      const before=wall.position;
+      tick();
+      assert(wall.position>before && wall.delay<=5,"live clock stalled or exceeded delay cap");
+    }
+  };
+  const sample=()=>{
+    clearTimeout(wall.capture);
+    wall.sample(wall.generation);
+  };
+  try{
+    Date.now=()=>epoch+ms;
+    Object.defineProperty(performance,"now",{configurable:true,value:()=>ms});
+    window.setInterval=fn=>{tick=fn};
+    wall.el("adaptive").checked=true;
+    wall.el("interval").value="2";
+    await wall.start();
+    for(let i=0;i<14;i++){
+      if(i)sample();
+      advance(i===0?200:400);
+      requests.fast.shift()();
+      await flush();
+      advance(i===0?1800:1600);
+      if(i===1){
+        assert(fast.shown===fast.frames[0] && fast.info.textContent.includes("200 ms") &&
+          fast.info.textContent.includes("3.8 s"),"timings must describe the displayed buffered frame");
+      }
+    }
+    assert(requests.slow.length===1 && fast.frames.length===14 && fast.shown,"one slow request must not block fast tiles");
+    requests.slow.shift()();
+    await flush();
+    assert(slow.samples[0]===28,"simulated 28 s round trip");
+    advance(4000);
+    assert(wall.delay>3 && wall.el("note").textContent.includes("Frame spread"),"adjust delay and show spread");
+    for(let i=0;i<9;i++){
+      sample();
+      advance(200);
+      for(const queue of Object.values(requests))queue.shift()();
+      await flush();
+      advance(1800);
+    }
+    assert(wall.delay<3 && Math.abs(Date.now()/1000-wall.position-wall.delay)<.01,"recover the actual live edge");
+    wall.el("seek").value="58";
+    wall.el("seek").oninput();
+    const pausedAt=wall.position;
+    const age=fast.info.textContent;
+    ms+=1000;
+    tick();
+    assert(wall.position===pausedAt && fast.info.textContent!==age,"age advances on pause but the frame stays put");
+    wall.toggle();advance(200);
+    assert(wall.position<wall.end-1 && wall.position>pausedAt,"resume from scrubbed position");
+    wall.follow();
+    assert(wall.position===wall.end,"follow the live edge");
+    sample();
+    wall.el("adaptive").checked=false;
+    await wall.start();
+    assert(requests.fast.length===2 && wall.delay===5,"restart independent of obsolete requests");
+    requests.fast.shift()();
+    await flush();
+    sample();
+    assert(!fast.frames.length && requests.fast.length===1,"ignore late response and keep current lock");
+  }finally{
+    wall.close();root.remove();
+    Date.now=originalNow;window.setInterval=originalInterval;delete performance.now;
+  }
+  return "Buffered frame timings, 28 s latency, recovery and restart OK";
+}
+
+async function checkEventTracks(){
+  const assert=(ok,key)=>{if(!ok)throw Error(key)};
+  const root=document.body.appendChild(document.createElement("div"));
+  root.id="archiveBody";root.style.width="264px";
+  const at=Math.floor(Date.now()/1000)-7200,calls=[];
+  const data={
+    a:{files:[[at,at+60],[at+60,at+83],[at+86,at+100],[at+101,at+102],[at+102,at+103],[at+107,at+110]],
+      has_index:false,index_status:"unsupported"},
+    b:{files:[[at,at+95]],has_index:true,events:[[at+61,"vehicle","index"],[at+85,"animal","camera"],
+      [at+85,"people","local"],[at+105,"people","recorder"]]},
+    c:{files:[],has_index:true,events:[]},d:null
+  };
+  const panel={generalOpen:true,language:"en",scheduleOverview(){},
+    cameras:Object.keys(data).map(key=>({key,name:"Camera "+key})),
+    api:async(_,args)=>{
+      if(args.clip_seconds){calls.push(args);return {mp4:"AAAA"}}
+      if(!data[args.key])throw Error("offline");
+      return data[args.key];
+    }};
+  const wall=new window.archiveModule.ArchiveWall(panel,root),el=wall.el;
+  try{
+    el("mode").value="archive";el("mode").onchange();
+    el("startTime").value=window.archiveModule.localInput(at*1000);
+    await wall.start();
+    el("eventTrack").open=true;
+    const tracks=el("tracks");
+    assert(tracks?.children.length===4 && tracks.querySelectorAll(".arcTick").length===4,"hour timeline per camera");
+    assert(tracks.children[0].textContent.includes("No event data") &&
+      tracks.children[2].textContent.includes("Recording gap") &&
+      tracks.children[3].textContent.includes("unreachable") && !tracks.children[3].textContent.includes("Recording gap"),
+      "distinguish missing metadata, recording gaps and search failures");
+    assert(root.scrollWidth<=root.clientWidth+1,"narrow event tracks");
+    const filter=(id,value)=>{el(id).value=value;el(id).onchange()};
+    filter("eventCam","a");
+    assert(!tracks.querySelector(".arcTick") && !el("marks").children.length,"filter by camera");
+    filter("eventCam","b");filter("eventKind","vehicle");filter("eventSource","index");filter("lead","4");
+    assert(tracks.querySelectorAll(".arcTick").length===1 && el("marks").children.length===1,"combined filters");
+    calls.length=0;
+    tracks.querySelector("button:not(:disabled)").click();
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert(calls.length===2 && calls.every(c=>c.archive_start===at+60 && c.archive_start+c.clip_seconds>at+61),
+      "a neighbouring file must not cut off the event");
+    filter("eventKind","people");filter("eventSource","local");
+    calls.length=0;
+    el("marks").firstChild.click();
+    assert(calls.length===2 && calls.every(c=>c.archive_start===at+81),"full four second pre-roll on all tracks");
+    assert(wall.end===at+86,"another camera's gap must not truncate playback before the event");
+    filter("eventSource","");filter("lead","0");
+    const strip=tracks.querySelector(".arcStrip");
+    strip.dispatchEvent(new MouseEvent("click",{detail:1,clientX:strip.getBoundingClientRect().right-1}));
+    assert(wall.position===at+105,"click near the right edge opens the nearest matching event");
+    filter("eventSource","recorder");
+    assert(el("marks").textContent.includes("Recording gap"),"event without recording");
+    filter("lead","4");
+    el("marks").firstChild.click();
+    assert(wall.position<=at+105 && wall.end>at+105,"multiple short files before an event in a gap");
+    panel.language="de";wall.localize();
+    assert(tracks.children.length===1 && el("eventCam").value==="b","retain camera filter on language change");
+    filter("eventCam","");
+    assert(tracks.textContent.includes("Keine Ereignisdaten") && el("marks").textContent.includes("Aufnahmelücke"),"translated gaps");
+    filter("eventCam","b");wall.rows[1].box.click();
+    await wall.start();
+    assert(!el("eventCam").value && tracks.children.length===3,"clear inactive camera filter on next search");
+    wall.rows[0].box.click();wall.rows[2].box.click();
+    await wall.start();
+    assert(el("note").textContent.includes("nicht erreichbar"),"failed search must not claim there are no recordings");
+    wall.stop();
+    assert(!tracks.children.length,"release timeline");
+  }finally{wall.close();root.remove()}
+  return "Filtered timeline, synchronized pre-roll, file boundaries and distinct gaps OK";
 }

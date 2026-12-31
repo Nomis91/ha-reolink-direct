@@ -140,9 +140,17 @@ Der Vorschlag verwendet den größeren Wert aus der langsamsten Runde und der Su
 
 ### Automatischer Puffer und Ereignisse
 
-Unter **Aufnahmen & Synchronansicht → Live-Bilder** begrenzt die Live-Verzögerung im Automatikmodus die gemeinsame Verzögerung. Die letzten fünf Abrufzeiten je Kamera und das Bildintervall bestimmen den Zielwert. Abruf ist die Zeit der Anfrage bis zur Antwort im Browser. Das Bildalter beginnt beim Empfang in Home Assistant. Die letzte Zahl beschreibt den Abstand zur gemeinsamen Uhr. Fehlende Bilder bleiben leer.
+Unter **Aufnahmen & Synchronansicht → Live-Bilder** wählst du die Kameras und das Bildintervall. Mit **Verzögerung automatisch anpassen** gilt der gewählte Wert als Obergrenze (0, 5, 10, 20 oder 30 Sekunden). Sonst ist die Verzögerung fest. Starte die Ansicht nach einer Änderung erneut. Die Automatik berücksichtigt den längsten der letzten fünf erfolgreichen Abrufe je Kamera und das Bildintervall. Sie verschiebt die gemeinsame Uhr schrittweise. Während eine Kamera noch antwortet, laufen die anderen weiter.
 
-Unter **Aufnahmen → Ereignisse** filterst du nach Kamera, Typ und Quelle. Wähle 0, 2 oder 4 Sekunden Vorlauf und tippe auf eine Zeitmarke. Alle Kacheln springen gemeinsam. Der SD-Index ist modellabhängig. Das lokale Protokoll enthält höchstens 200 Einträge pro Kanal seit dem Start. Die erste Seite zeigt bis zu 500 Ereignisse je Kanal. Ohne Index können lokale Meldungen vorliegen. Eine leere Ereignisliste kann auch fehlende Metadaten bedeuten.
+- **Abruf** misst die Zeit von der Anfrage im Browser bis zur Antwort für das angezeigte Bild. Fehlt das Bild, siehst du die Dauer des letzten erfolgreichen Abrufs.
+- **Bildalter** zählt ab dem Empfang in Home Assistant und läuft auch bei Pause weiter. Die Zeit neben der Uhrzeit in der Kachel zeigt den Abstand zur gemeinsamen Wiedergabezeit.
+- **Bildversatz** ist der Abstand zwischen dem ältesten und dem neuesten sichtbaren Bild. Er erscheint ab zwei Bildern. Die Zeiten geben den Empfang wieder. Kamerainterne Verzögerungen und abweichende Systemuhren können die Messung beeinflussen.
+
+Wähle unter **Aufnahmen** die Startzeit und **1 Stunde suchen**. Unter **Ereignisse** hat jede ausgewählte Kamera eine Spur mit derselben Zeitskala. Filtere nach Kamera, Bewegung, Person, Tier oder Fahrzeug und nach Quelle (SD-Index, Dateimarkierung, HA-Verlauf, Kamera oder lokale Analyse). Filter ändern nur die Trefferansicht. Die ausgewählten Kameras bleiben synchron.
+
+Wähle **0, 2 oder 4 Sekunden Vorlauf** und tippe auf die Spur. Die zeitlich nächste Markierung öffnet sich auf allen Kameras. Mit der Tastatur öffnest du den ersten Treffer der Spur. Über die Liste kannst du jeden Treffer einzeln auswählen, auch bei gleicher Uhrzeit. Am Beginn des Suchfensters oder an einer Dateigrenze kann der Vorlauf kürzer ausfallen. Starte die Wiedergabe mit **Abspielen**.
+
+Farbflächen zeigen Aufnahmen, Schraffur zeigt Aufnahmelücken und gelbe Striche markieren Ereignisse. **Keine Ereignisdaten** bedeutet, dass keine Ereignisinformationen vorliegen. Eine Aufnahme kann trotzdem vorhanden sein. Bei einem Abruffehler oder einer gekürzten Liste bleibt die Abdeckung im übrigen Bereich ungewiss. Dateimarkierungen beziehen sich auf den Clipbeginn. Der SD-Index ist modellabhängig. Das lokale Protokoll enthält höchstens 200 Einträge pro Kanal seit dem Start. Die Ansicht zeigt bis zu 500 Ereignisse je Kanal.
 
 **Allgemein → Kameraübersicht → Verbindungsstatus** zeigt den letzten erfolgreichen Kontakt, die Fehlerphase und den nächsten bekannten Versuch in der Ortszeit des Browsers. Wenn keine Kamera geladen ist, öffnet sich der Status direkt. **Status aktualisieren** liest gespeicherte Daten, ohne die Kamera zu wecken. Lade die Seite nach der Rückkehr neu, falls die Kameraauswahl noch fehlt.
 

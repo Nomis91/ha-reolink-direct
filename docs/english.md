@@ -200,9 +200,17 @@ The suggested interval uses the greater of the slowest round and the sum of peak
 
 ### Adaptive buffering and events
 
-In live mode enable automatic delay and select a maximum. The last five requests per camera and the capture interval determine the common delay. Fetch measures the round trip in the browser. Frame age starts at Home Assistant reception. The offset is relative to the shared clock.
+In **Live snapshots**, choose cameras and a capture interval. Enable **Adjust delay automatically** to use the selected delay as a maximum (0, 5, 10, 20 or 30 seconds). Otherwise the delay is fixed. Restart the view after changing a setting. The shared clock adjusts gradually based on the capture interval and the longest of the last five successful requests per camera. Other tiles keep updating while a slow camera responds.
 
-In Recordings open Events, filter by camera, type and source and choose 0, 2 or 4 seconds of pre-roll. Select a timestamp to move all tiles together. SD event metadata depends on the camera. The local log holds 200 entries per channel since startup. Up to 500 markers are shown per channel. Missing metadata and missing recordings are distinct.
+- **Fetch** measures the browser round trip for the displayed frame. When the frame is missing, the tile shows the last successful fetch time.
+- **Frame age** starts when Home Assistant receives the frame and keeps increasing during a pause. The offset next to the tile timestamp is relative to the shared playback clock.
+- **Frame spread** is the difference between the oldest and newest visible frames. It appears when at least two frames are visible. These are reception times. Internal camera delays and differences between system clocks can affect the measurements.
+
+In **Recordings**, select a start time and **Search 1 hour**. Under **Events**, each selected camera has a track on the same time scale. Filter by camera, type (motion, person, animal or vehicle) and source (SD index, recording flag, HA history, camera or local analysis). Filters only change the results shown. All selected cameras stay synchronized.
+
+Choose **0, 2 or 4 seconds of pre-roll** and tap a track to open the nearest marker on all cameras. Keyboard activation opens the first marker on the track. Use the list to select individual events, including simultaneous ones. The start of the search window or a file boundary may shorten pre-roll. Press **Play** to begin playback.
+
+Solid areas indicate recordings, stripes indicate recording gaps and yellow ticks mark events. **No event data** means that event information is missing. Video may still be available. Coverage is uncertain outside the returned files if a search failed or results were truncated. Recording flags point to the start of the file. The SD index depends on the model. The local log holds up to 200 entries per channel since startup. The view shows up to 500 events per channel.
 
 **General → Camera overview → Connection status** shows the last successful contact, failure stage and next known attempt in your browser’s local time. If no cameras load, the status opens automatically. **Refresh status** reads cached data without waking the camera. Reload the page after recovery if the camera selector is still missing.
 
