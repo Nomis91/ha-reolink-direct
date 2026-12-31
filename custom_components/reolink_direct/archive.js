@@ -4,7 +4,11 @@ const words={
   marker:["Ereignisse","Events"],all:["Alle","All"],people:["Person","Person"],vehicle:["Fahrzeug","Vehicle"],
   animal:["Tier","Animal"],motion:["Bewegung","Motion"],index:["SD-Index","SD index"],camera:["Kamera","Camera"],
   analysis:["Lokale Analyse","Local analysis"],lead:["Vorlauf","Pre-roll"],
-  partial:["Ereignisindex fehlt","Event index missing"],noEvents:["Keine passenden Ereignisse","No matching events"],
+  file_flags:["Dateimarkierung · Dateibeginn","Recording flag · file start"],
+  unsupported:["Nur Dateimarkierungen unterstützt","File flags only"],
+  timeout:["Index-Zeitlimit · Dateimarkierungen","Index timed out · file flags"],
+  failed:["Indexfehler · Dateimarkierungen","Index failed · file flags"],
+  partial:["Detailindex nicht verfügbar","Detailed index unavailable"],noEvents:["Keine passenden Ereignisse","No matching events"],
   gap:["Aufnahmelücke","Recording gap"],
   live:["Live-Bilder","Live snapshots"],archive:["Aufnahmen","Recordings"],
   source:["Quelle","Source"],start:["Starten","Start"],stop:["Stoppen","Stop"],
@@ -21,8 +25,8 @@ const words={
   battery:["Akku","Battery"],pick:["Mindestens eine Kamera auswählen","Select at least one camera"],
   liveHint:["Zeitgleiche Bildanfragen, kein durchgehendes Video. Die Zeit zeigt den Empfang in Home Assistant. Häufige Abrufe wecken Akkukameras.",
     "Simultaneous snapshot requests, not continuous video. Timestamps show reception in Home Assistant. Frequent requests wake battery cameras."],
-  archiveHint:["Kamera / SD-Karte: Eine Aufnahme auswählen, um alle Kameras ab derselben Uhrzeit zu laden. Lücken bleiben leer. Die Kamerauhren müssen übereinstimmen.",
-    "Camera / SD card: Select a recording to load all views from the same time. Gaps stay blank. Keep camera clocks aligned."],
+  archiveHint:["Originalaufnahmen von SD-Karte und Cloud sind unmaskiert. Wähle eine Aufnahme für alle Kameras. Dateimarkierungen gelten für den gesamten Clip, die Uhrzeit zeigt seinen Beginn.",
+    "Original SD and cloud recordings are unmasked. Select a recording for all cameras. File flags apply to the whole clip. Their time is the file start."],
   cloud:["Reolink Cloud öffnen ↗","Open Reolink Cloud ↗"],
   file:["Cloud-Clip auswählen","Select cloud clip"],remove:["Datei entfernen","Remove file"],
   origin:["Clipbeginn","Clip start"],local:["Kamera","Camera"],
@@ -209,7 +213,7 @@ export class ArchiveWall{
       }
     }
     for(const [id,keys] of Object.entries({eventCam:this.rows.map(r=>r.camera.key),
-      eventKind:["people","vehicle","animal","motion"],eventSource:["index","camera","local"]})){
+      eventKind:["people","vehicle","animal","motion"],eventSource:["index","file_flags","camera","local"]})){
       const select=this.el(id), old=select.value;
       select.replaceChildren(new Option(this.t("all"),""));
       for(const key of keys)select.add(new Option(id==="eventCam"?this.rows.find(r=>r.camera.key===key).camera.name:
@@ -347,7 +351,7 @@ export class ArchiveWall{
           row.files=data.files;
           row.events=data.events||[];
           row.info.textContent=data.truncated?this.t("clipped"):String(row.files.length);
-          if(data.has_index===false)row.info.textContent+=" · "+this.t("partial");
+          if(data.has_index===false)row.info.textContent+=" · "+this.t(data.index_status||"partial");
         }catch{if(generation===this.generation)row.status.textContent=this.t("problem");return}
       }
       row.status.textContent=this.t(row.files.length?"ready":"empty");

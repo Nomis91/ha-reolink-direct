@@ -23,6 +23,7 @@ Vor einem Fehlerbericht Zugangsdaten, IP-Adressen, vollständige UIDs, Webhook-U
 - **Verbindung fehlgeschlagen** – IP, UID, Transport und Firmware prüfen. Auch eine abweichende UID oder ein fehlender Kamerakanal führt zu diesem Fehler.
 - **Bild vorhanden, Video fehlt** – RTSP-Unterstützung und Port prüfen. Für die allein betriebene Argus 3 Pro ist kein nativer RTSP-Stream dokumentiert. [Reolink FAQ](https://support.reolink.com/articles/9686537602201-FAQs-Argus-3-Pro-Argus-3-2K/)
 - **Ereignisse fehlen** – Erkennung in der App, lokale HA-URL, Erreichbarkeit des Webhooks und Firmware prüfen.
+- **Argus 3 Pro ohne Hub und Webhook** – Die Integration prüft den Aufnahmekatalog automatisch im Abstand von etwa zehn Sekunden. Aktiviere die Ereignisaufnahme auf der Speicherkarte und prüfe die Wiedergaberechte. Erst wenn die Kamera die Datei mit dem passenden Auslöser meldet, kann Home Assistant diesen übernehmen. Ein Rahmen im Livebild der App allein genügt dafür nicht. Bei Verbindungsproblemen verlängern sich die Abstände bis auf zwei Minuten.
 - **Fehler beim Laden** – Unter Einstellungen → System → Protokolle nach reolink_direct suchen. Bei [Fehlermeldungen](https://github.com/Nomis91/ha-reolink-direct/issues) Modell, Firmware, HA-Version, Transport, reproduzierbare Schritte und bereinigten Logauszug angeben.
 
 ## Aktualisieren und Entfernen

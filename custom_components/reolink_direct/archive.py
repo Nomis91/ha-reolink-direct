@@ -25,19 +25,36 @@ def markers(history, stamp, finish):
     return [list(point) for point in sorted(found)]
 
 
-async def camera_events(host, channel, start, end, zone, stream):
+async def camera_events(host, channel, start, end, zone, stream, files):
+    """Only firmware with replayVersion bit 1 implements the alarm search (272/273)."""
     from reolink_aio.typings import VOD_trigger
     from reolink_aio.exceptions import ReolinkError
 
-    try:
-        async with asyncio.timeout(7):
-            _, groups = await host.baichuan.search_vod_type(channel, start, end, stream)
-            return [(int(item.start_time.replace(tzinfo=zone).timestamp()), kind, "index")
-                    for flag, kind in (("PERSON", "people"), ("ANIMAL", "animal"),
-                                       ("MOTION", "motion"), ("VEHICLE", "vehicle"))
-                    for item in groups.get(getattr(VOD_trigger, flag, None), ())]
-    except (TimeoutError, ReolinkError, OSError, AttributeError, NotImplementedError, ValueError):
-        return None
+    flags = (("PERSON", "people"), ("ANIMAL", "animal"),
+             ("MOTION", "motion"), ("VEHICLE", "vehicle"))
+    status = "unsupported"
+    if host.supported(None, "replay_trigger"):
+        try:
+            async with asyncio.timeout(7):
+                _, groups = await host.baichuan.search_vod_type(channel, start, end, stream)
+                return "exact", [(int(item.start_time.replace(tzinfo=zone).timestamp()), kind, "index")
+                                 for flag, kind in flags
+                                 for item in groups.get(getattr(VOD_trigger, flag, None), ())]
+        except (TimeoutError, ReolinkError, OSError, AttributeError, NotImplementedError, ValueError) as err:
+            status = "timeout" if isinstance(err, TimeoutError) or "Timeout" in type(err).__name__ else "failed"
+
+    # These flags describe the entire file. Never infer an event from a timer recording.
+    points = []
+    for item in files:
+        try:
+            triggers = item.triggers
+        except (AttributeError, TypeError, IndexError, ValueError, ReolinkError):
+            continue
+        if triggers:
+            at = int(item.start_time.replace(tzinfo=zone).timestamp())
+            points.extend((at, kind, "file_flags") for flag, kind in flags
+                          if triggers & getattr(VOD_trigger, flag, VOD_trigger.NONE))
+    return status, points
 
 
 async def read_archive(host, channel, stamp, stream, seconds, binary, fallback_zone, history=None):
@@ -59,10 +76,15 @@ async def read_archive(host, channel, stamp, stream, seconds, binary, fallback_z
                 right = int(item.end_time.replace(tzinfo=zone).timestamp())
                 if left < finish and right > max(stamp, left):
                     ranges.add((max(left, stamp), min(right, finish)))
-            index = await camera_events(host, channel, start, end, zone, stream) if history is not None else None
+            status, index = ("not_requested", [])
+            if history is not None:
+                status, index = await camera_events(host, channel, start, end, zone, stream, files)
             points = {tuple(p) for p in markers(history or (), stamp, finish)}
-            points.update(p for p in index or () if stamp <= p[0] < finish)
-            return {"events": sorted(points)[:500], "has_index": index is not None,
+            points.update(p for p in index if stamp <= p[0] < finish)
+            return {"events": sorted(points)[:500], "has_index": status == "exact", "index_status": status,
+                    "index_source": "index" if status == "exact" else "file_flags" if index else None,
+                    "replay_version": host.baichuan.api_version("replayVersion")
+                    if hasattr(host.baichuan, "api_version") else None,
                     "files": [list(pair) for pair in sorted(ranges)[:500]], "until": finish,
                     "truncated": len(ranges) > 500 or len(points) > 500}
 

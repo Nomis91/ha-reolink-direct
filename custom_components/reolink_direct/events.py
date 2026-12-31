@@ -29,7 +29,7 @@ async def read_index(host, channel, seconds, *, file_only=False):
             try:
                 async with asyncio.timeout(7):
                     _, groups = await host.baichuan.search_vod_type(channel, start, now)
-            except (ReolinkError, NotImplementedError, AttributeError, TimeoutError):
+            except (ReolinkError, NotImplementedError, AttributeError, TimeoutError, ValueError, OSError):
                 file_only = True
             else:
                 for flag, kind in TRIGGERS.items():
@@ -55,7 +55,7 @@ class AlarmIndex:
         self.last = {}
         self.locks = {}
         self.seen = {}
-        self.files_only = set()
+        self.retry_after = {}
         self.diagnostic = {}
         self.watchers = {}
         self.automatic = {}
@@ -66,14 +66,19 @@ class AlarmIndex:
         result = self.automatic.get(channel, {})
         return {"running": task is not None and not task.done(), **result}
 
+    def uses_recordings(self, channel):
+        """A standalone Argus 3 Pro without webhooks cannot acknowledge push command 31."""
+        host = self.owner.host
+        model = str(host.camera_model(channel) or host.model or "").lower()
+        return self.owner.direct_events and "argus 3 pro" in model
+
     def start(self, entry):
         """Use a separate schedule only on standalone Argus 3 Pro without webhooks."""
         host = self.owner.host
         if not self.owner.direct_events:
             return
         for channel in host.channels:
-            model = (host.camera_model(channel) or host.model or "").lower()
-            if "argus 3 pro" in model and channel not in self.watchers:
+            if self.uses_recordings(channel) and channel not in self.watchers:
                 self.watchers[channel] = entry.async_create_background_task(
                     self.owner.hass, self.watch(channel), f"Argus events {channel}"
                 )
@@ -105,6 +110,8 @@ class AlarmIndex:
                 "error": error,
                 "index": None if failed else result.get("index"),
                 "count": None if failed else result.get("count"),
+                "query_ms": None if failed else result.get("query_ms"),
+                "replay_trigger": None if failed else result.get("replay_trigger"),
                 "seconds_ago": {} if failed else result.get("seconds_ago", {}),
             }
             await asyncio.sleep(max(1, interval - (monotonic() - started)))
@@ -116,24 +123,26 @@ class AlarmIndex:
             return {"status": "push"}
         lock = self.locks.setdefault(channel, asyncio.Lock())
         interval = 9 if channel in self.watchers else 15
-        if lock.locked() or monotonic() - self.last.get(channel, -1000) < interval:
+        if not diagnostic and (lock.locked() or monotonic() - self.last.get(channel, -1000) < interval):
             return self.diagnostic.get(channel, {"status": "busy"})
         async with lock:
             self.last[channel] = monotonic()
             previous = owner.last_alarm.get(channel)
-            # A sleeping camera can miss the initial subscription at startup.
-            if channel not in self.watchers or owner.last_request is None or monotonic() - owner.last_request >= 60:
+            # Other battery models may accept a direct subscription after wake-up.
+            if not self.uses_recordings(channel):
                 await owner.request_events()
             began = monotonic()
             try:
                 # Establish idle from genuine older recordings after restart.
                 initial = channel in self.watchers and channel not in self.automatic
+                supports_index = owner.host.supported(None, "replay_trigger")
+                file_only = not supports_index or began < self.retry_after.get(channel, 0)
                 recent, method, count = await read_index(
                     owner.host, channel, 3600 if diagnostic or initial else 75,
-                    file_only=channel in self.files_only,
+                    file_only=file_only,
                 )
-                if method == "files":
-                    self.files_only.add(channel)
+                if method == "files" and not file_only:
+                    self.retry_after[channel] = monotonic() + 300
             except Exception as exc:
                 if timeline := getattr(owner, "timeline", None):
                     timeline.gap(channel, "recording_index", exc)
@@ -141,7 +150,8 @@ class AlarmIndex:
             else:
                 if timeline := getattr(owner, "timeline", None):
                     timeline.report(channel, {}, "recording_index")
-                result = {"status": "ok", "seconds_ago": recent, "index": method, "count": count}
+                result = {"status": "ok", "seconds_ago": recent, "index": method, "count": count,
+                          "replay_trigger": bool(supports_index), "query_ms": round(1000 * (monotonic()-began))}
                 current = owner.last_alarm.get(channel)
                 if current is previous or (current and any(current[1].values())):
                     self.apply(channel, recent, monotonic() - began)

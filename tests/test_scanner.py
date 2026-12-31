@@ -180,7 +180,7 @@ class ScanTest(unittest.IsolatedAsyncioTestCase):
             "camera_test.vision_entity": SimpleNamespace(VisionResult=type("VisionResult", (), {})),
             "homeassistant.components.binary_sensor": SimpleNamespace(
                 BinarySensorEntity=type("BinarySensorEntity", (), {}),
-                BinarySensorDeviceClass=SimpleNamespace(MOTION="motion", OCCUPANCY="occupancy"),
+                BinarySensorDeviceClass=SimpleNamespace(MOTION="motion", OCCUPANCY="occupancy", PROBLEM="problem"),
             ),
         }
         origin = path.with_name("origin.py")

@@ -16,6 +16,11 @@ async def async_setup_entry(hass, entry, async_add_entities):
     from .audio import Level
 
     coordinator = entry.runtime_data
+    async_add_entities(
+        entity(coordinator, channel, key, None)
+        for channel in coordinator.storage_monitors
+        for entity, key in ((LastRecording, "last_recording"), (StorageFree, "storage_free"))
+    )
     from .power import SOURCES, STATES
     async_add_entities(
         PowerReading(coordinator, ch, key, index, options)
@@ -54,6 +59,24 @@ async def async_setup_entry(hass, entry, async_add_entities):
         Battery(coordinator, channel, "battery", None)
         for channel in coordinator.host.channels if coordinator.host.supported(channel, "battery")
     )
+
+
+class LastRecording(CameraEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    @property
+    def native_value(self):
+        return self.coordinator.storage_monitors[self.channel].last_recording
+
+
+class StorageFree(CameraEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.DATA_SIZE
+    _attr_native_unit_of_measurement = "MB"
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    @property
+    def native_value(self):
+        return self.coordinator.storage_monitors[self.channel].storage_free
 
 
 class Battery(CameraEntity, SensorEntity):

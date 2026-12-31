@@ -10,6 +10,10 @@ AI_TYPES = {"people", "vehicle", "dog_cat", "face", "animal"}
 async def async_setup_entry(hass, entry, async_add_entities):
     coordinator = entry.runtime_data
     async_add_entities(
+        RecordingOverdue(coordinator, channel, "recording_overdue", None)
+        for channel in coordinator.storage_monitors
+    )
+    async_add_entities(
         PowerFlag(coordinator, ch, key, None)
         for ch in coordinator.battery_live
         for key in ("battery_charging", "external_power", "solar_panel", "stream_active")
@@ -34,6 +38,14 @@ async def async_setup_entry(hass, entry, async_add_entities):
         for kind in coordinator.host.ai_supported_types(channel):
             entities.append(Detection(coordinator, channel, kind, None if kind in AI_TYPES else kind))
     async_add_entities(entities)
+
+
+class RecordingOverdue(CameraEntity, BinarySensorEntity):
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+
+    @property
+    def is_on(self):
+        return self.coordinator.storage_monitors[self.channel].overdue
 
 
 class Detection(CameraEntity, BinarySensorEntity):
@@ -67,7 +79,7 @@ class Detection(CameraEntity, BinarySensorEntity):
 
     async def async_update(self):
         if self.coordinator.direct_events:
-            await self.coordinator.request_events()
+            await self.coordinator.alarm_index.check(self.channel)
         await super().async_update()
 
     @property

@@ -1,5 +1,6 @@
 """Identify the producer of a value independently of the connection protocol."""
 LOCAL = {
+    "recording_overdue",
     "local_person", "people_count", "people_interval", "scan_people", "scan_mode",
     "detected_objects", "object_positions", "plan_markers", "camera_perspective",
     "room_plan", "live_status", "live_mode", "stream_active", "battery_reserve",

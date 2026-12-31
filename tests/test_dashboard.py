@@ -19,7 +19,10 @@ with patch.dict(sys.modules, {
     "homeassistant.components": SimpleNamespace(websocket_api=ws),
     "homeassistant.helpers": SimpleNamespace(entity_registry=registry),
     "homeassistant.auth.permissions.const": SimpleNamespace(POLICY_CONTROL="control", POLICY_READ="read"),
-    "card_test.rooms": SimpleNamespace(preview=lambda jpeg, limit: ("thumbnail", (640, 480))),
+    "card_test.protection": SimpleNamespace(
+        protected_preview=AsyncMock(return_value=("thumbnail", (640,480))),
+        protection=lambda entry, ch: {"revision":""},
+        configured_masks=lambda entry, ch: entry.options.get("masks", [])),
 }):
     from card_test import card_motion, dashboard
 
@@ -31,7 +34,7 @@ class CardTest(unittest.IsolatedAsyncioTestCase):
             set_ptz_command=AsyncMock(), set_ptz_guard=AsyncMock(), ptz_presets=lambda ch: {"Desk": 3},
             rtsp_enabled=True, ai_supported_types=lambda ch: ["people"], ai_detected=lambda kind, ch: True,
         )
-        self.entry = SimpleNamespace(state=SimpleNamespace(value="loaded"), data={}, title="Door", unique_id="private")
+        self.entry = SimpleNamespace(state=SimpleNamespace(value="loaded"), data={}, options={}, title="Door", unique_id="private")
         self.co = self.entry.runtime_data = SimpleNamespace(
             host=self.host, config_entry=self.entry, battery_live={}, last_update_success=True)
         self.scanner = SimpleNamespace(coordinator=self.co, channel=0, closed=False)
@@ -73,6 +76,12 @@ class CardTest(unittest.IsolatedAsyncioTestCase):
         self.host.supported = lambda ch, cap: False
         self.assertEqual((await self.command("status"))["controls"], {})
         self.assertEqual(await self.command("start", handle="a", command="Left"), "unsupported")
+
+    async def test_protected_cards_do_not_autoplay_unmasked_streams(self):
+        self.entry.options["masks"] = [[0, 0, 500, 500]]
+        status = await self.command("status")
+        self.assertTrue(status["masked"])
+        self.assertIsNone(status["live"])
 
     async def test_exclusion_and_camera_class_do_not_invent_coordinates(self):
         region = {"enabled": True, "points": [[0,0],[.5,0],[.5,1],[0,1]], "classes":[0]}
@@ -126,8 +135,8 @@ class CardTest(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(mover.owner)
 
     async def test_in_flight_move_invalidates_result(self):
-        async def shift(fn,*args):
+        async def shift(*args):
             self.scanner.card_motion.generation += 1
-            return fn(*args)
-        self.hass.async_add_executor_job.side_effect = shift
-        self.assertEqual(await self.command("frame"), "moved")
+            return "thumbnail", (640, 480)
+        with patch.object(dashboard, "protected_preview", side_effect=shift):
+            self.assertEqual(await self.command("frame"), "moved")

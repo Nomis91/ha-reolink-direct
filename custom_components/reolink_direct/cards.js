@@ -7,7 +7,8 @@ const copy={
   marks:["Erkennungsrahmen im Einzelbild","Detection boxes on snapshots"],
   scores:["Modellwert anzeigen","Show confidence"], channel:["Kanal","Channel"],
   main:["Hauptstream","Main stream"], sub:["Nebenstream","Substream"],
-  still:["Einzelbild","Snapshot"], live:["Livebild","Live view"], ptz:["Steuerung","Controls"],
+  still:["Einzelbild","Snapshot"], live:["Live · unmaskiert","Live · unmasked"], ptz:["Steuerung","Controls"],
+  masked:["Bildmasken aktiv · nur Einzelbilder","Masks enabled · snapshots only"],
   open:["Vergrößern","Enlarge"], close:["Schließen","Close"], refresh:["Neues Bild","Refresh"],
   wait:["Bild wird geladen …","Loading image…"], analyse:["Bild wird ausgewertet …","Analysing image…"],
   waiting:["Verbindung wird aufgebaut …","Connecting…"], denied:["Kein Zugriff auf diese Kamera.","Camera access denied."],
@@ -231,6 +232,9 @@ class VideoCard extends HTMLElement {
     this.bar.replaceChildren();
     for(const [mode,symbol] of [["still","image-outline"],["live","play-circle-outline"]]){
       const b=button(t(h,mode),symbol,()=>this.open(mode,true),true);
+      if(mode==="live" && i?.masked){
+        b.disabled=true;b.title=t(h,"masked");b.setAttribute("aria-label",b.title);
+      }
       b.setAttribute("aria-pressed",String(mode===this.mode));
       this.bar.append(b);
     }
@@ -250,6 +254,9 @@ class VideoCard extends HTMLElement {
       const info=await this.call("status");
       if(id!==this.generation)return;
       this.info=info;this.layout();
+      if(mode==="live" && info.masked){
+        this.mode="still";this.layout();mode="still";
+      }
       if(mode==="live"){
         if(!info.live){this.note(info.battery?"blocked":"unsupported");this.watch(id);return;}
         const state=this.h.states[info.live];
@@ -298,6 +305,7 @@ class VideoCard extends HTMLElement {
         };
         if(remaining<=0){expire();return;}
         this.paint(canvas,data);
+        if(info.masked)this.note("masked");
         this.expiry=setTimeout(expire,remaining);
       }
       this.watch(id);
@@ -313,6 +321,7 @@ class VideoCard extends HTMLElement {
       try{
         const current=await this.call("status");
         if(id!==this.generation)return;
+        if(current.masked!==this.info.masked){this.open("still");return;}
         if(JSON.stringify(current.controls)!==JSON.stringify(this.info.controls)){
           this.stop();this.info=current;this.layout();
         }

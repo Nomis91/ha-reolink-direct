@@ -107,6 +107,8 @@ class CameraCoordinator(DataUpdateCoordinator):
 
     async def request_events(self):
         """Request native Baichuan events on the existing local connection."""
+        if all(self.alarm_index.uses_recordings(ch) for ch in self.host.channels):
+            return
         if self.last_request is not None and monotonic() - self.last_request < 15:
             return
         self.last_request = monotonic()
@@ -198,6 +200,8 @@ async def async_setup_entry(hass, entry):
                     entry.entry_id, lambda ch=channel: coordinator.receive_alarm(ch),
                     cmd_id=33, channel=channel,
                 )
+            # Share the wake-up lock with snapshots, archive searches and SD monitoring.
+            coordinator.alarm_index.locks = coordinator.playback_locks
             await coordinator.request_events()
         else:
             await host.baichuan.subscribe_events(webhook.async_generate_url(hass, hook, prefer_external=False))
@@ -237,10 +241,20 @@ async def async_setup_entry(hass, entry):
             if host.supported(channel, "battery")
         }
         coordinator.audio_settings = dict(entry.options)
+        from .protection import protection
+        from .storage_monitor import StorageMonitor
+
+        coordinator.storage_monitors = {}
+        for channel in coordinator.scanners:
+            monitor = StorageMonitor(coordinator, channel)
+            monitor.configure(protection(entry, channel))
+            coordinator.storage_monitors[channel] = monitor
         entry.runtime_data = coordinator
         entry.async_on_unload(entry.add_update_listener(reload_audio))
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
         coordinator.alarm_index.start(entry)
+        for monitor in coordinator.storage_monitors.values():
+            monitor.start(entry)
         for live in coordinator.battery_live.values():
             live.start()
     except CredentialsInvalidError as err:
@@ -265,6 +279,7 @@ async def reload_audio(hass, entry):
         opts.pop("scan_intervals", None)
         opts.pop("scan_modes", None)
         opts.pop("battery_live", None)
+        opts.pop("protection", None)
     if before != current:
         await hass.config_entries.async_reload(entry.entry_id)
 
@@ -278,6 +293,8 @@ async def async_unload_entry(hass, entry):
     for live in entry.runtime_data.battery_live.values():
         await live.close()
     await entry.runtime_data.alarm_index.stop()
+    for monitor in entry.runtime_data.storage_monitors.values():
+        await monitor.stop()
     for scanner in entry.runtime_data.scanners.values():
         await scanner.stop()
     for mic in entry.runtime_data.direct_audio.values():

@@ -98,6 +98,22 @@ class EventsTest(unittest.TestCase):
 
 
 class NativeIndexTests(unittest.IsolatedAsyncioTestCase):
+    async def test_argus_skips_push_subscription_and_refreshes_directly(self):
+        from unittest.mock import AsyncMock
+        scope = {}
+        exec((ROOT / "events.py").read_text("utf8"), scope)
+        host = SimpleNamespace(camera_model=lambda _: "Reolink Argus 3 Pro",
+                               supported=lambda *_: False, ai_supported_types=lambda _: ["people"])
+        owner = SimpleNamespace(direct_events=True, last_alarm={}, host=host, store_alarm=Mock(),
+                                request_events=AsyncMock(side_effect=TimeoutError))
+        scope["read_index"] = AsyncMock(return_value=({"people": 2}, "files", 1))
+        index = scope["AlarmIndex"](owner)
+        result = await index.check(0, diagnostic=True)
+        owner.request_events.assert_not_awaited()
+        scope["read_index"].assert_awaited_once_with(host, 0, 3600, file_only=True)
+        self.assertEqual(result["status"], "ok")
+        owner.store_alarm.assert_called_once()
+
     async def test_wake_retries_subscription_and_keeps_direct_clear(self):
         from unittest.mock import AsyncMock
 

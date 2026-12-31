@@ -138,10 +138,12 @@ async function exercise(){
   await size(375,812);
   await run("(async()=>{await import('"+mod("cards.js")+"');await import('"+mod("nextfloor.js")+"');window.PlanLink=(await import('"+mod("plan_editor.js")+"')).PlanLink;window.project=(await import('"+plan+"')).project;return true})()");
   await run("import('"+mod("archive.js")+"').then(module=>{window.archiveModule=module;return true})");
+  await run("import('"+mod("settings.js")+"').then(module=>{window.Settings=module.CameraSettings;return true})");
   console.log(await run("("+checkWall.toString()+")()"));
   console.log(await run("("+exercise.toString()+")()"));
   for(const [w,h,language,full] of [[375,812,"de",false],[812,375,"en",true],[320,700,"en",false],[1120,830,"de",false]]){
     await size(w,h);
+    console.log(await run("("+checkProtection.toString()+")("+JSON.stringify(language)+")"));
     await run("document.documentElement.style.cssText="+JSON.stringify(w===320||w===812?"background:#252728;--card-background-color:#202325;--secondary-background-color:#333639;--divider-color:#586067":"background:white"));
     await run("document.body.style.setProperty('--primary-text-color','"+(w===320||w===812?"#fff":"#172c3c")+"');document.body.style.setProperty('--secondary-text-color','"+(w===320||w===812?"#b8c2c9":"#556575")+"')");
     const ok=await run("(async()=>{const {first,plan,h,wait}=test;const h2={...h,language:'"+language+"'};first.hass=h2;plan.hass=h2;await wait(180);if(!!first.full!=="+full+")first.toggle();await wait();return [document.documentElement.scrollWidth,first.dlg.scrollWidth,first.dlg.clientWidth,first.dlg.matches(':modal'),first.stage.clientHeight]})()");
@@ -150,6 +152,50 @@ async function exercise(){
   }
   completed=true;
 })().catch(err=>{console.error(String(err).slice(0,480));process.exitCode=1;}).finally(()=>chrome.kill());
+
+async function checkProtection(language){
+  const host=document.createElement("section");
+  document.body.append(host);
+  host.style.cssText="--surface:#fff;--line:#eee;--ink:#123;--field:#555";
+  const de=language==="de", calls=[];
+  const source=document.createElement("canvas");
+  source.width=640;source.height=360;
+  const panel={language,camera:{key:"a"},api:async(action,args)=>{
+    calls.push({action,...args});
+    if(action==="mask_preview")return source.toDataURL("image/jpeg").split(",")[1];
+    if(action==="save_protection")return {protection:{...args.protection,revision:"2"},storage:{}};
+    throw Error("unexpected request");
+  }};
+  const s=new window.Settings(panel,host);
+  s.data={controls:[],protection:{mode:"off",continuous:15,event:1440,masks:[],revision:"1"},storage:{}};
+  s.ui[language]={};s.render();
+  for(const key of ["storage","masks"])s.cards.get(key).open=true;
+  const root=host.shadowRoot, find=sel=>root.querySelector(sel);
+  const mask=s.cards.get("masks"), storage=s.cards.get("storage");
+  if(!mask.textContent.includes(de?"Lokale Bildmasken":"Local image masks")||calls.length)throw Error("mask labels / automatic capture");
+  await mask.querySelector("button.loadMask").onclick();
+  const canvas=find("canvas.maskCanvas"), r=canvas.getBoundingClientRect();
+  if(!r.width || Math.abs(r.width/r.height-640/360)>.05)throw Error("preview aspect");
+  for(const [type,x,y] of [["pointerdown",.75,.8],["pointerup",.25,.2]]){
+    canvas.dispatchEvent(new PointerEvent(type,{pointerId:1,clientX:r.left+x*r.width,clientY:r.top+y*r.height}));
+  }
+  if(!s.dirty)throw Error("changed draft");
+  await mask.querySelector(".saveMask").onclick();
+  if(!calls[1].protection.masks[0].every((v,i)=>Math.abs(v-[250,200,750,800][i])<10))throw Error("scaled mask");
+  if(calls[1].key!=="a"||!panel.camera.masked)throw Error("channel");
+  const mode=storage.querySelector("select");
+  mode.value="event";mode.dispatchEvent(new Event("change"));
+  await storage.querySelector(".saveStorage").onclick();
+  if(calls[2].protection.mode!=="event"||calls[2].protection.masks.length!==1||calls[2].protection.revision!=="2")throw Error("preserve mask");
+  if(host.scrollWidth>host.clientWidth+1){
+    const right=host.getBoundingClientRect().right;
+    throw Error("settings overflow "+host.scrollWidth+"/"+host.clientWidth+" "+
+      [...root.querySelectorAll("*")].filter(el=>el.getBoundingClientRect().right>right+1)
+        .map(el=>el.nodeName+"."+el.className+" "+el.getBoundingClientRect().width).slice(0,12));
+  }
+  host.remove();
+  return "storage + mask: "+language+" "+window.innerWidth;
+}
 
 async function checkWall(){
   const {ArchiveWall,localInput,segment,findFrame,fileTime}=window.archiveModule;

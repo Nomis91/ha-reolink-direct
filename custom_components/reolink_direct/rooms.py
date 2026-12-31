@@ -2,8 +2,6 @@
 import asyncio
 from time import monotonic
 from uuid import uuid4
-from base64 import b64encode
-from io import BytesIO
 from pathlib import Path
 
 import voluptuous as vol
@@ -16,6 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
 from .archive import read_archive
+from .protection import protected_preview, protection, save_protection
 from .load_test import LoadTest
 from .plan import channel_plan, update_plan
 from .tripwire import channel_line, update_line
@@ -73,16 +72,6 @@ def validate(config):
         if zone["name"].casefold() in names:
             raise ValueError("Bereichsnamen müssen eindeutig sein.")
         names.add(zone["name"].casefold())
-
-
-def preview(data, width=1280):
-    from PIL import Image
-    with Image.open(BytesIO(data)) as im:
-        resolution = im.size
-        im.thumbnail((width, width * 3 // 4))
-        buffer = BytesIO()
-        im.convert("RGB").save(buffer, "JPEG", quality=88)
-        return b64encode(buffer.getvalue()).decode("ascii"), resolution
 
 
 class Room:
@@ -154,7 +143,10 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "wall_frame", "archive", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status", "save_plan"]),
+    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "wall_frame", "archive", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status", "save_plan",
+                                    "save_protection", "mask_preview", "storage_status", "storage_refresh"]),
+    vol.Optional("protection"): dict,
+    vol.Optional("masks"): vol.All(list, vol.Length(max=16)),
     vol.Optional("plan"): vol.Any(None, dict),
     vol.Optional("line"): vol.Any(None, dict),
     vol.Optional("check_view"): bool,
@@ -234,6 +226,7 @@ async def room_command(hass, connection, msg):
             "classes": CLASSES, "profiles": profiles(),
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
                          "live_entity": live_entity(e, ch, sc),
+                         "masked": bool(protection(e, ch).get("masks")),
                          "plan": channel_plan(e, ch),
                          "plan_entity": registry.async_get_entity_id("sensor", DOMAIN, f"{e.unique_id}_{ch}_plan_markers"),
                          "enabled_scan": bool(sc.interval), "battery_scan": ch in e.runtime_data.battery_live,
@@ -260,7 +253,7 @@ async def room_command(hass, connection, msg):
                     captured = dt_util.utcnow().timestamp()
                     if not frame:
                         raise ValueError("no_frame")
-                    jpeg, _ = await hass.async_add_executor_job(preview, frame, 480)
+                    jpeg, _ = await protected_preview(hass, entry, channel, frame, 480)
                     result = {"jpeg": jpeg, "time": captured, "elapsed": round(captured-requested, 3)}
                 else:
                     if "archive_start" not in msg:
@@ -399,8 +392,20 @@ async def room_command(hass, connection, msg):
             result["sound_model"] = monitor.model_status
         connection.send_result(msg["id"], result)
         return
-    if action == "settings":
-        connection.send_result(msg["id"], settings.snapshot(hass, entry, channel))
+    if action in ("settings", "save_protection", "storage_status", "storage_refresh"):
+        monitor = entry.runtime_data.storage_monitors[channel]
+        if action == "save_protection":
+            try:
+                updated = save_protection(hass, entry, channel, msg.get("protection", {}))
+                monitor.configure(updated)
+            except ValueError as exc:
+                connection.send_error(msg["id"], str(exc), str(exc))
+                return
+        elif action == "storage_refresh":
+            await monitor.refresh()
+        result = settings.snapshot(hass, entry, channel) if action == "settings" else {}
+        connection.send_result(msg["id"], {**result, "protection": protection(entry, channel),
+                                           "storage": monitor.status()})
         return
     if action == "save_audio":
         if "audio" not in msg or "previous" not in msg:
@@ -424,7 +429,7 @@ async def room_command(hass, connection, msg):
                 read_events=read_events if source != "local" else None,
             )
             width = 720 if msg.get("thumbnail") else 1280
-            picture, resolution = await hass.async_add_executor_job(preview, jpeg, width)
+            picture, resolution = await protected_preview(hass, entry, channel, jpeg, width)
             rules = channel_rules(entry, channel)
             extra = {}
             if not msg.get("thumbnail") and source != "camera":
@@ -436,12 +441,14 @@ async def room_command(hass, connection, msg):
                 "performance": scanner.performance.status() if source != "camera" else None,
             })
             return
-        if action in ("picture", "frame", "auto"):
+        if action in ("picture", "frame", "auto", "mask_preview"):
+            if action == "mask_preview" and "masks" not in msg:
+                raise ValueError("invalid_masks")
             frame = await scanner.snapshot()
             if not frame:
                 raise ValueError("Kein Kamerabild empfangen.")
-            result, (w,h) = await hass.async_add_executor_job(preview, frame)
-            if action == "picture":
+            result, (w,h) = await protected_preview(hass, entry, channel, frame, 1280, msg.get("masks"))
+            if action in ("picture", "mask_preview"):
                 connection.send_result(msg["id"], result)
                 return
             points = await hass.async_add_executor_job(suggest, frame) if action == "auto" else []
@@ -498,9 +505,9 @@ async def setup_panel(hass):
     ])
     websocket_api.async_register_command(hass, room_command)
     websocket_api.async_register_command(hass, card_command)
-    frontend.add_extra_js_url(hass, "/reolink_direct_static/cards.js?v=02000")
+    frontend.add_extra_js_url(hass, "/reolink_direct_static/cards.js?v=02500")
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=02400", require_admin=True,
+        module_url=url + "?v=02500", require_admin=True,
     )

@@ -83,6 +83,8 @@ function cameraGroup(key){
 }
 
 const nativeLabels={
+  storage:["Speicher und Aufnahmeprüfung","Storage and recording checks"],
+  masks:["Lokale Bildmasken","Local image masks"],
   probe_battery:["Akku-Livebild testen","Test battery video"],
   probe_battery_result:["Letzte Videoprüfung","Last video check"],
   live_untested:["Noch nicht geprüft","Not yet tested"],
@@ -268,6 +270,15 @@ const style = `
   :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .icon{width:21px;height:21px;flex:none;color:var(--accent)}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(445px,100%),1fr));gap:16px;align-items:start}
+  .guard{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:8px 0 12px;overflow-wrap:anywhere}
+  .guard p{margin:0}.guard a{color:var(--accent)}
+  .guard label,.guard .maskRow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;min-width:0}
+  .guard .maskRow{padding:8px 0;border-bottom:1px solid var(--line);font-size:.875rem}
+  .guard .coords,.guard dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+  .guard .coords label{display:grid;grid-template-columns:minmax(0,1fr)}
+  .guard .coords input[type=number]{width:100%;max-width:100%}
+  .guard dt{color:var(--muted)}.guard dd{text-align:end;margin:0;font-variant-numeric:tabular-nums}
+  .maskCanvas{width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:8px}
   details,.soundChart{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:6px 20px}
   summary{display:flex;align-items:center;gap:12px;min-height:54px;list-style:none;cursor:pointer;font-size:1.04rem;
     font-weight:600;line-height:1.35;overflow-wrap:anywhere}
@@ -384,7 +395,7 @@ export class CameraSettings {
   }
 
   get language(){return this.panel.language;}
-  get dirty(){return this.edits.size>0 || this.audioDirty;}
+  get dirty(){return this.edits.size>0 || this.audioDirty || !!this.protectionDirty;}
   t(key){
     if(Object.hasOwn(nativeLabels,key))return nativeLabels[key][this.language==="de"?0:1];
     return labels[this.language][key] ?? this.ui[this.language]?.options.error[key] ?? labels.en[key] ?? key;
@@ -397,6 +408,8 @@ export class CameraSettings {
     this.samples=null;
     const token=++this.request;
     this.data=null;
+    this.protectionDraft=null;
+    this.protectionDirty=false;
     this.query="";
     this.panel.updateGuide?.();
     this.message=null;
@@ -531,8 +544,166 @@ export class CameraSettings {
     return this.t(key);
   }
 
+  protectionControls(){
+    const data=this.data;
+    const draft=this.protectionDraft??=structuredClone(data.protection);
+    const de=this.language==="de", label=(a,b)=>de?a:b;
+    const camera=this.panel.camera,key=camera.key;
+    const current=()=>this.data===data && this.panel.camera?.key===key;
+    const changed=()=>{this.protectionDirty=JSON.stringify(draft)!==JSON.stringify(data.protection);};
+    const section=(id,hint,anchor)=>{
+      const card=this.section(id,false);
+      const body=node("div",undefined,"guard");
+      const info=node("p",hint),help=node("a",label("Anleitung","Guide"));
+      help.href="https://github.com/Nomis91/ha-reolink-direct/blob/main/docs/"+(de?"panel":"english")+".md#"+anchor;
+      help.target="_blank";help.rel="noopener noreferrer";info.append(" ",help);
+      card.append(body);body.append(info);
+      this.searchRows.push({card,row:body,label:(this.t(id)+" "+hint).toLocaleLowerCase(this.language)});
+      return body;
+    };
+    const storage=section("storage",label(
+      "Die Warnung vergleicht die Zeit seit der letzten Aufnahme mit dem gewählten Grenzwert. Auf Akku weckt die Prüfung die Kamera.",
+      "A warning compares time since the last recording with the selected limit. Checks wake battery cameras."),"storage");
+    const masks=section("masks",label(
+      "Rechtecke im Bild ziehen oder Werte in Prozent eintragen. Lokale Masken schützen Einzelbilder. Erkennung, Originalstreams und Archiv bleiben unverändert.",
+      "Drag rectangles or enter percentages. Local masks cover snapshots. Detection, original streams and recordings remain unchanged."),"masks");
+    const status=()=>{const el=node("small");el.setAttribute("role","status");return el;};
+    const storageStatus=status(),maskStatus=status();
+    const readings=node("dl");
+    const display=()=>{
+      const values=data.storage, unknown=label("Unbekannt","Unknown");
+      const date=v=>v?new Date(v).toLocaleString(this.language):unknown;
+      readings.replaceChildren();
+      for(const [name,value] of [
+        [label("Letzte Aufnahme","Last recording"),date(values.last_recording)],
+        [label("Frei am Gerät","Free on device"),values.storage_free==null?unknown:values.storage_free.toLocaleString(this.language)+" MB"],
+        [label("Aufnahme überfällig","Recording overdue"),values.mode==="off"?label("Warnung aus","Warning off"):
+          values.recording_overdue==null?unknown:values.recording_overdue?label("Ja","Yes"):label("Nein","No")],
+        [label("Geprüft","Checked"),date(values.checked_at)]
+      ])readings.append(node("dt",name),node("dd",value));
+    };
+    display();
+    const refresh=button(label("Jetzt prüfen","Check now"),async()=>{
+      refresh.disabled=true;storageStatus.textContent=this.t("loading");
+      try{
+        const result=await this.panel.api("storage_refresh",{key});
+        if(!current())return;
+        data.storage=result.storage;display();storageStatus.textContent="";
+      }catch{storageStatus.textContent=this.t("loadFailed");}
+      finally{refresh.disabled=false;}
+    });
+    const mode=choices({off:label("Aus","Off"),continuous:label("Daueraufnahme","Continuous"),event:label("Ereignisaufnahme","Event recording")},draft.mode);
+    mode.onchange=()=>{draft.mode=mode.value;changed();storageStatus.textContent=this.t("pending");};
+    const modeLabel=node("label",label("Warnung für","Warn for"));modeLabel.append(mode);
+    storage.append(readings,refresh,modeLabel);
+    const limits=[];
+    for(const [field,title] of [["continuous",label("Daueraufnahme (min)","Continuous (min)")],["event",label("Ereignisaufnahme (min)","Events (min)")]]){
+      const input=node("input"),wrap=node("label",title);
+      Object.assign(input,{type:"number",min:1,max:10080,step:1,required:true,value:draft[field]});
+      input.oninput=()=>{draft[field]=input.valueAsNumber;changed();storageStatus.textContent=this.t("pending");};
+      wrap.append(input);storage.append(wrap);limits.push(input);
+    }
+
+    const canvas=node("canvas",undefined,"maskCanvas"),ctx=canvas.getContext("2d");
+    canvas.hidden=true;canvas.setAttribute("aria-label",this.t("masks"));
+    let image=null,drag=null,loadId=0;
+    const paint=rect=>{
+      if(!image)return;
+      ctx.drawImage(image,0,0);
+      for(const box of [...draft.masks,...(rect?[rect]:[])]){
+        const [x,y,r,b]=box.map((n,i)=>n*(i%2?canvas.height:canvas.width)/1000);
+        ctx.fillStyle="#000";ctx.fillRect(x,y,r-x,b-y);
+        ctx.lineWidth=3;ctx.strokeStyle="#65d2ff";ctx.strokeRect(x,y,r-x,b-y);
+      }
+    };
+    const load=button(label("Vorschau laden","Load preview"),async()=>{
+      const id=++loadId;load.disabled=true;canvas.hidden=true;image=null;
+      maskStatus.textContent=this.t("loading");
+      try{
+        const jpeg=await this.panel.api("mask_preview",{key,masks:draft.masks.map(r=>[...r])});
+        const img=new Image();img.src="data:image/jpeg;base64,"+jpeg;await img.decode();
+        if(id!==loadId||!current())return;
+        image=img;canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+        paint();canvas.hidden=false;maskStatus.textContent="";
+      }catch{maskStatus.textContent=this.t("loadFailed");}
+      finally{load.disabled=false;}
+    });
+    load.className="loadMask";
+    const list=node("div"),fields=node("div",undefined,"coords");
+    const coords=[label("Links","Left"),label("Oben","Top"),label("Rechts","Right"),label("Unten","Bottom")].map((title,i)=>{
+      const wrap=node("label",title+" %"),input=node("input");
+      Object.assign(input,{type:"number",step:0.1,min:0,max:100,required:true,value:[10,10,40,40][i]});
+      wrap.append(input);fields.append(wrap);return input;
+    });
+    const renderList=()=>{
+      list.replaceChildren(node("strong",this.t("masks")+" · "+draft.masks.length+" / 16"));
+      draft.masks.forEach((rect,i)=>{
+        const row=node("div",undefined,"maskRow");
+        const remove=button(label("Entfernen","Remove"),()=>{
+          draft.masks.splice(i,1);changed();renderList();paint();
+          maskStatus.textContent=label("Entfernte Bereiche werden erst nach dem Speichern und Neuladen sichtbar.","Removed areas become visible after saving and reloading.");
+        });
+        remove.setAttribute("aria-label",remove.textContent+" "+(i+1));
+        row.append(node("span",(i+1)+". "+rect.map(n=>(n/10).toLocaleString(this.language)+" %").join(" · ")),remove);
+        list.append(row);
+      });
+    };
+    const add=rect=>{
+      if(rect[0]>=rect[2]||rect[1]>=rect[3]||draft.masks.length>=16){
+        maskStatus.textContent=this.t("invalid");paint();return;
+      }
+      draft.masks.push(rect);changed();paint();renderList();maskStatus.textContent=this.t("pending");
+    };
+    const point=e=>{
+      const r=canvas.getBoundingClientRect();
+      return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(n=>Math.max(0,Math.min(1000,Math.round(n*1000))));
+    };
+    const box=e=>{
+      const [x,y]=point(e),[a,b]=drag.start;
+      return [Math.min(x,a),Math.min(y,b),Math.max(x,a),Math.max(y,b)];
+    };
+    canvas.onpointerdown=e=>{
+      if(drag||!image||e.button!==0)return;
+      drag={id:e.pointerId,start:point(e)};
+      if(canvas.hasPointerCapture(e.pointerId)||e.isTrusted)canvas.setPointerCapture(e.pointerId);
+    };
+    canvas.onpointermove=e=>{if(drag?.id===e.pointerId)paint(box(e));};
+    canvas.onpointerup=e=>{if(drag?.id===e.pointerId){add(box(e));drag=null;}};
+    canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null;paint();};
+    renderList();
+    const addButton=button(label("Bereich hinzufügen","Add area"),()=>{
+      if(coords.every(v=>v.reportValidity()))add(coords.map(v=>Math.round(v.valueAsNumber*10)));
+    });
+    masks.append(load,canvas,fields,addButton,list);
+    const save=async isMask=>{
+      if(this.saving||!current()||(!isMask&&!limits.every(v=>v.reportValidity())))return;
+      this.saving=true;this.sync();
+      const output=isMask?maskStatus:storageStatus;
+      output.textContent=this.t("saving");
+      const values={...data.protection};
+      for(const name of isMask?["masks"]:["mode","continuous","event"])values[name]=structuredClone(draft[name]);
+      try{
+        const saved=await this.panel.api("save_protection",{key,protection:values});
+        if(!current())return;
+        data.protection=saved.protection;draft.revision=saved.protection.revision;
+        camera.masked=!!saved.protection.masks.length;
+        data.storage=saved.storage;display();changed();output.textContent=this.t("applied");
+        if(isMask){
+          ++loadId;image=null;canvas.hidden=true;canvas.width=1;
+          this.panel.invalidatePreviews?.(key);
+        }
+      }catch(error){output.textContent=this.t(error?.code==="conflict"?"conflict":"failed");}
+      finally{this.saving=false;this.sync();}
+    };
+    const saveStorage=button(label("Warnung speichern","Save warning"),()=>save(false));
+    const saveMask=button(label("Masken speichern","Save masks"),()=>save(true));
+    saveStorage.className="primary saveStorage";saveMask.className="primary saveMask";
+    storage.append(saveStorage,storageStatus);masks.append(saveMask,maskStatus);
+  }
+
   renderCamera(){
     const model=this.data.controls.find(item=>item.key==="model")?.value;
+    if(this.view==="device" && this.data.protection)this.protectionControls();
     this.deviceControls();
     this.toolbar=node("div",undefined,"toolbar");
     const heading=node("h2",model || this.t("camera"),"model");

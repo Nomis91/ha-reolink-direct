@@ -203,7 +203,7 @@ const EVENT_CLASSES={
 
 const NATIVE_AI={"people": ["Person", "Person"], "vehicle": ["Fahrzeug", "Vehicle"], "dog_cat": ["Hund oder Katze", "Dog or cat"], "animal": ["Tier", "Animal"], "face": ["Gesicht", "Face"], "package": ["Paket", "Package"], "non_motor": ["Zweirad", "Two-wheeler"], "cry": ["Babygeschrei", "Baby crying"], "pet": ["Haustier", "Pet"], "person": ["Person", "Person"], "car": ["Fahrzeug", "Vehicle"], "other": ["Sonstige", "Other"]};
 const PANEL_TEXT = {
-  openLive: {de:"Livebild öffnen",en:"Open live view"},
+  openLive: {de:"Originalstream ohne Bildmasken öffnen",en:"Open unmasked original stream"},
   liveUnavailable: {de:"Livebild derzeit nicht verfügbar",en:"Live view currently unavailable"},
   overviewHint: {de:"Bild antippen für das Livebild. Die Vorschau weckt auch Akkukameras.",en:"Tap an image for live video. Previews can wake battery cameras."},
   reportedAI: {"de":"Kamera meldet","en":"Camera reports"},
@@ -993,6 +993,19 @@ class ReolinkRooms extends HTMLElement {
     this.clearPreview();
   }
 
+  invalidatePreviews(key){
+    if(this.camera?.key!==key)return;
+    this.clearPreview();
+    this.photo=null;
+    this.paint();
+    const tile=this.overviewRows?.find(row=>row.cameraKey===key)?.tile;
+    if(tile){
+      tile.lang="";
+      const canvas=tile.querySelector("canvas");
+      if(canvas){canvas.width=1;canvas.hidden=true;}
+    }
+  }
+
   clearPreview(){
     const el=this.el;
     clearTimeout(this.previewTimer);
@@ -1658,7 +1671,7 @@ class ReolinkRooms extends HTMLElement {
       }
       clearTimeout(this.tileTimer);
       try{
-        const {ArchiveWall}=await import("/reolink_direct_static/archive.js?v=02400");
+        const {ArchiveWall}=await import("/reolink_direct_static/archive.js?v=02500");
         if(el("archivePanel").open && this.generalOpen && this.isConnected && !this.wall){
           this.wall=new ArchiveWall(this,el("archiveBody"));
         }
@@ -1894,7 +1907,7 @@ class ReolinkRooms extends HTMLElement {
         // Keep the room editor accessible even if the settings module fails.
         if(el("configHost").attachShadow){
           try{
-            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=02100");
+            const {CameraSettings}=await import("/reolink_direct_static/settings.js?v=02500");
             this.settings=new CameraSettings(this,el("configHost"));
           }catch(error){
             console.error("Reolink Direct settings module failed",error);
@@ -2212,6 +2225,7 @@ class ReolinkRooms extends HTMLElement {
       notice.textContent=this.t("liveUnavailable");
       return;
     }
+    if(cam.masked && !window.confirm(this.language==="de"?"Originalstream ohne lokale Bildmasken öffnen?":"Open the original stream without local masks?"))return;
     notice.textContent="";
     this.dispatchEvent(new CustomEvent("hass-more-info",{
       bubbles:true,composed:true,detail:{entityId:entity}
@@ -2236,6 +2250,7 @@ class ReolinkRooms extends HTMLElement {
     const notice=document.createElement("small");
     notice.setAttribute("role","status");
     button.setAttribute("aria-label",this.t("openLive")+" · "+cam.name);
+    button.title=this.t("openLive");
     button.onclick=()=>this.openLive(cam,notice);
     button.append(canvas,play,caption,legend);
     const tile=document.createElement("div");
@@ -2257,7 +2272,7 @@ class ReolinkRooms extends HTMLElement {
         const summary=this.paintDetections(canvas,data.boxes,data.native,"both",true);
         const status=Array.isArray(data.boxes)?"previewNone":"previewNoAI";
         legend.textContent=summary || this.t(status);
-        caption.textContent=received.toLocaleTimeString(this.language);
+        caption.textContent=received.toLocaleTimeString(this.language)+(this.language==="de"?" · Live unmaskiert":" · Live unmasked");
         button.setAttribute("aria-label",[this.t("openLive"),cam.name,caption.textContent,legend.textContent].join(" · "));
         canvas.hidden=false;
       }catch{

@@ -1,6 +1,26 @@
 # Reolink Direct · User guide
 
+<a name="storage"></a>
+## Storage and recording checks
+
+Select **Camera → Storage and recording checks → Check now**. The two camera sensors show the last known recording end in the main stream and free space in MB across the device. Multiple channels on a recorder share storage. Full media may still support loop recording.
+
+Choose **Continuous** or **Event recording**, set independent limits from 1 to 10,080 minutes and select **Save warning**. Defaults are 15 and 1,440 minutes. Allow for quiet periods on event cameras. Use the local **Recording overdue** problem sensor switching to `on` to trigger notifications. A successful empty search covering the limit with confirmed storage also raises the warning. Missing permissions, unsupported queries and failures leave the affected values unknown.
+
+Warnings default to off. Cameras without batteries check every one to five minutes. Battery cameras check every 15 minutes with warnings enabled and only on demand otherwise. Allow up to one check interval for a warning. Searches cover at least an hour or the active limit if longer. An empty initial search is extended to 24 hours. The last recording remains unknown without a confirmed timestamp. A disabled warning is unknown.
+
+<a name="masks"></a>
+## Local image masks
+
+Open **Camera → Local image masks → Load preview**. Drag a rectangle or enter left, top, right and bottom as percentages from the top left and select **Add area**. Use up to 16 rectangles per camera. Select **Save masks** and reload the preview to verify. Use **Remove** and save again to delete a mask. Existing areas stay covered in draft previews until saved.
+
+Home Assistant blacks out the pixels before sending snapshots to the panel, synchronized wall, dashboard video card and camera still-image endpoint. If masking fails the frame is withheld. The video card switches to stills. Original streams including RTSP and the HA player, recordings, cloud clips and the Reolink app remain unmasked. Restrict access separately. Previously delivered images in other browsers cannot be recalled.
+
+Masks follow image coordinates. Check them after zooming, panning or changing the crop. Detection and location data remain active. Use exclusion areas under **Detection** to suppress local matches.
+
 ## Recordings and synchronized view
+
+**SD index** marks camera event times. Cameras without that capability use **Recording flag** markers at the file start. These flags describe the entire clip. Scheduled recordings alone never imply motion. Timeouts and query failures are shown separately. Recent local observations supplement camera metadata.
 
 Open **General → Camera overview → Recordings & synchronized view** as an administrator. Select cameras before starting. Frequent capture can wake battery cameras.
 

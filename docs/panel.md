@@ -1,6 +1,28 @@
 # Panel bedienen
 
+<a name="storage"></a>
+## Speicher und Aufnahmeprüfung
+
+Wähle die Kamera und öffne **Kamera → Speicher und Aufnahmeprüfung**. **Jetzt prüfen** liest den Aufnahmekatalog des Hauptstreams und den Speicherstatus aus. Der Zeitpunkt ist das Ende der letzten gefundenen Aufnahme. Freier Speicher in MB gilt für das ganze Gerät, auch wenn ein Rekorder mehrere Kanäle hat. Beide Sensoren haben die Quelle **Kamera**. Ein voller Ringspeicher kann weiterhin aufzeichnen.
+
+1. Wähle **Daueraufnahme** oder **Ereignisaufnahme**. Die beiden Grenzwerte bleiben unabhängig erhalten. Voreingestellt sind 15 Minuten und 1.440 Minuten. Möglich sind jeweils 1 bis 10.080 Minuten.
+2. Klicke **Warnung speichern**. Der lokale Problemsensor **Aufnahme überfällig** meldet eine Überschreitung oder ein erfolgreich durchsuchtes leeres Zeitfenster bei bestätigtem Speicher. Für eine Push-Nachricht kannst du den Wechsel auf `on` als Auslöser nutzen. Achte bei Ereignisaufnahme auf längere Ruhezeiten ohne Auslöser.
+3. **Aus** deaktiviert die Warnung und ist die Voreinstellung. Am Netz betriebene Modelle ohne Akku prüfen alle ein bis fünf Minuten. Akkumodelle prüfen alle 15 Minuten bei aktiver Warnung, sonst nur auf Anforderung. Die Meldung kann sich um ein Prüfintervall verzögern.
+
+Gesucht wird mindestens eine Stunde zurück, bei längerer aktiver Schwelle über deren Dauer. Ohne bekannten Zeitpunkt wird eine leere Suche auf 24 Stunden erweitert. Gibt es keinen bestätigten Zeitpunkt, bleibt die letzte Aufnahme unbekannt. Fehlende Rechte, nicht unterstützte Abfragen oder ein Verbindungsfehler ergeben für den betroffenen Messwert **Unbekannt**. Auch eine deaktivierte Warnung ergibt keinen Entwarnungswert.
+
+<a name="masks"></a>
+## Lokale Bildmasken
+
+Unter **Kamera → Lokale Bildmasken** auf **Vorschau laden** tippen und ein Rechteck ziehen. Alternativ die vier Kanten als Prozentwerte ab der linken oberen Ecke eintragen und **Bereich hinzufügen** wählen. Bis zu 16 Rechtecke sind pro Kamera möglich. **Masken speichern** anwählen und die Vorschau zum Prüfen neu laden. Zum Löschen **Entfernen** wählen und erneut speichern. Bereits gespeicherte Flächen bleiben bis dahin auch in der Vorschau schwarz.
+
+Home Assistant schwärzt die Bereiche vor der Ausgabe der Einzelbilder an Panel, Synchronansicht, Videokarte und die Bildabfrage der Kameraentität. Bei einem Maskierungsfehler wird das Bild gesperrt. Die Videokarte wechselt bei aktiven Masken auf Einzelbilder. Originalstreams über RTSP oder den HA-Player, Aufzeichnungen, Cloud-Dateien und die Reolink-App bleiben ungeschützt. Die Maske ersetzt keine Zugriffsbeschränkung. Bereits geladene Bilder in anderen Browsern werden nicht zurückgerufen.
+
+Die Rechtecke bleiben an ihrer Bildposition. Nach Zoomen, Schwenken oder einem anderen Bildausschnitt die Position prüfen. Erkennung und Positionsdaten bleiben aktiv. Um lokale Treffer zu unterdrücken, zusätzlich die Ausschlussbereiche im Tab **Erkennung** einrichten.
+
 ## Aufnahmen und Synchronansicht
+
+**SD-Index** zeigt Ereigniszeiten der Kamera. Bei Kameras ohne diese Funktion nutzt das Panel die Auslöser in den Dateiinformationen. **Dateimarkierung** kennzeichnet den gesamten Clip und springt zum Dateibeginn. Eine reine Zeitplanaufnahme erzeugt keinen Bewegungstreffer. Ein Zeitlimit oder Abfragefehler wird getrennt ausgewiesen. Lokale Meldungen ergänzen die Liste.
 
 Öffne **Allgemein → Kameraübersicht → Aufnahmen & Synchronansicht**. Wähle die Kameras über die Häkchen aus. Erst **Starten** oder **1 Stunde suchen** fordert die Bilder in dieser Ansicht an. Auch Akkukameras sind vorausgewählt. Entferne das Häkchen vor dem Start, wenn sie schlafen sollen.
 

@@ -97,6 +97,9 @@
   },
   "entity": {
     "binary_sensor": {
+      "recording_overdue": {
+        "name": "Aufnahme überfällig · Lokal"
+      },
       "people": {
         "name": "Person · Kamera"
       },
@@ -222,6 +225,12 @@
       }
     },
     "sensor": {
+      "last_recording": {
+        "name": "Letzte Aufnahme · Kamera"
+      },
+      "storage_free": {
+        "name": "Freier Gerätespeicher · Kamera"
+      },
       "detected_objects": {
         "name": "Erkannte Objekte · Lokal"
       },

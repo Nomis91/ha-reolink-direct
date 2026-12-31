@@ -10,7 +10,7 @@ from . import DOMAIN
 from .card_motion import Movement, controls
 from .exclusions import channel_rules, filter_boxes, viewpoint
 from .recognition import OBJECTS, native_status
-from .rooms import preview
+from .protection import configured_masks, protected_preview, protection
 
 
 def permitted(user, entity, policy):
@@ -39,11 +39,12 @@ def channels(hass, user, wanted=None):
                 if not hasattr(scanner, "card_motion"):
                     scanner.card_motion = Movement(co.host, ch)
                 motion = scanner.card_motion
+                masked = bool(configured_masks(entry, ch))
                 info = {
                     "entity": entity, "name": entry.title, "channel": ch, "stream": stream,
-                    "live": live_entity, "battery": battery is not None,
+                    "live": None if masked else live_entity, "masked": masked, "battery": battery is not None,
                     "controls": controls(co.host, ch) if permitted(user, entity, POLICY_CONTROL) else {},
-                    "revision": [motion.generation, viewpoint(co.host, ch, (1, 1))],
+                    "revision": [motion.generation, viewpoint(co.host, ch, (1, 1)), protection(entry, ch)["revision"]],
                     "moving": motion.moving, "group": motion.group,
                 }
                 yield info, scanner
@@ -63,11 +64,11 @@ async def frame(hass, scanner, info, annotated):
     jpeg, boxes, data = await scanner.annotated_frame(
         local=annotated, read_events=events, stream=info["stream"]
     )
-    picture, resolution = await hass.async_add_executor_job(preview, jpeg, 1280)
+    picture, resolution = await protected_preview(hass, co.config_entry, ch, jpeg, 1280)
     if scanner.closed:
         raise ValueError("offline")
     age = monotonic() - data["received"]
-    current = [scanner.card_motion.generation, viewpoint(co.host, ch, (1, 1))]
+    current = [scanner.card_motion.generation, viewpoint(co.host, ch, (1, 1)), protection(co.config_entry, ch)["revision"]]
     if current != info["revision"] or scanner.card_motion.moving or info["moving"]:
         raise ValueError("moved")
     filtered = filter_boxes(boxes, channel_rules(co.config_entry, ch)["regions"])

@@ -102,7 +102,9 @@ class DirectCamera(CameraEntity, Camera):
             return await self.host.get_rtsp_stream_source(self.channel, stream=self.quality)
 
     async def async_camera_image(self, width=None, height=None):
-        return await self.coordinator.scanners[self.channel].snapshot(self.quality)
+        from .protection import protected_image
+        jpeg = await self.coordinator.scanners[self.channel].snapshot(self.quality)
+        return await protected_image(self.hass, self.coordinator.config_entry, self.channel, jpeg)
 
 
 class BatteryFeed(CameraEntity, Camera):
@@ -124,4 +126,6 @@ class BatteryFeed(CameraEntity, Camera):
         return self.live.active
 
     async def async_camera_image(self, width=None, height=None):
-        return self.live.frame if self.live.active else None
+        from .protection import protected_image
+        frame = self.live.frame if self.live.active else None
+        return await protected_image(self.hass, self.coordinator.config_entry, self.channel, frame)
