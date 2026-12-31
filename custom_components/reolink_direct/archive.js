@@ -14,6 +14,7 @@ const words={
   gap:["Aufnahmelücke","Recording gap"],
   live:["Live-Bilder","Live snapshots"],archive:["Aufnahmen","Recordings"],
   source:["Quelle","Source"],start:["Starten","Start"],stop:["Stoppen","Stop"],
+  cameras:["Kameras","Cameras"],
   time:["Ab Zeitpunkt · Ortszeit des Browsers","From · browser local time"],
   interval:["Bildintervall","Capture interval"],delay:["Live-Verzögerung","Live delay"],
   buffer:["Videopuffer","Video buffer"],quality:["Qualität","Quality"],
@@ -79,20 +80,52 @@ export class ArchiveWall{
   mount(){
     this.root.innerHTML=`
       <style>
-        #archiveBody{margin-block:14px;min-width:0}
-        #archiveBody :is(.bar,.sources){display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-block:12px}
-        #archiveBody label{display:flex;align-items:center;gap:6px;max-width:100%;overflow-wrap:anywhere}
-        #archiveBody .bar label{display:grid;grid-template-columns:minmax(0,1fr);font-size:.86rem;color:var(--muted)}
+        #archiveBody{container-type:inline-size;margin-block:0 12px;min-width:0}
         #archiveBody *{box-sizing:border-box;min-width:0}
-        #archiveBody :is(input,select,button){overflow-wrap:anywhere;white-space:normal}
-        #archiveBody input[type=file]{width:100%}
-        #archiveBody .sources label{flex-wrap:wrap}
-        #archiveBody .sources input[type=checkbox]{flex-shrink:0}
+        #archiveBody label{display:flex;align-items:center;gap:8px;max-width:100%;overflow-wrap:break-word}
+        #archiveBody .arcFields{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin-block:12px}
+        #archiveBody>.arcFields:first-of-type{margin-top:0}
+        #archiveBody .arcFields label{flex:1 1 9rem;display:grid;grid-template-columns:minmax(0,1fr);
+          gap:5px;font-size:.875rem;line-height:1.4;color:var(--muted)}
+        #archiveBody .arcFields .arcWide{flex-basis:17rem}
+        #archiveBody .arcFields :is(input,select){width:100%;font-size:1rem;margin:0}
+        #archiveBody .arcActions{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 16rem}
+        #archiveBody #start{flex:1 1 auto}
+        #archiveBody button{overflow-wrap:break-word;white-space:normal}
         #archiveBody :is(select,input,button,a){min-height:44px;min-width:0;max-width:100%}
         #archiveBody input[type=checkbox]{width:19px;min-height:19px;flex-shrink:0;accent-color:var(--accent)}
-        #archiveBody .sources label{min-height:44px;padding-inline:10px;background:var(--wash);border-radius:10px}
+        #archiveBody #archiveHint{display:block;margin-block:8px}
+        #archiveBody summary{min-height:44px;line-height:1.5;padding-block:10px}
+        #archiveBody #cameraCount{margin-inline-start:8px;color:var(--muted);font-variant-numeric:tabular-nums}
+        #archiveBody .sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));
+          gap:8px;margin-block:4px 16px}
+        #archiveBody .sources label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;
+          min-height:46px;padding:8px 12px;background:var(--surface);border:1px solid var(--line);
+          border-radius:10px;line-height:1.35;cursor:pointer}
+        #archiveBody .sources label:has(:checked){background:var(--wash)}
+        #archiveBody .sources span{overflow-wrap:anywhere}
+        #archiveBody #imports .arcFields{padding-bottom:12px;border-bottom:1px solid var(--line)}
+        #archiveBody #marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));
+          gap:8px;max-height:220px;overflow:auto;padding:4px}
+        #archiveBody #marks button{text-align:start;overflow-wrap:anywhere}
+        #archiveBody .arcPlayback label{flex:0 1 7rem}
+        #archiveBody :is(#note,#clock):empty{display:none}
         #archiveBody a{display:inline-flex;align-items:center;color:var(--accent)}
-        #archiveBody .bar{align-items:end}
+        @container (max-width:37rem){
+          #archiveBody .arcFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+          #archiveBody :is(.arcWide,.arcActions,.arcMode,#advance,#note,#clock),
+          #archiveBody #imports button,#archiveBody .arcPlayback:has([data-record][hidden]) #play{grid-column:1/-1}
+          #archiveBody .arcFilters{grid-template-columns:minmax(0,1fr)}
+          #archiveBody .arcActions button{padding-inline:10px}
+          #archiveBody .arcActions #stop{flex:1 1 auto}
+          #archiveBody .arcActions #start{flex-grow:2}
+          #archiveBody .sources label{font-size:1rem}
+          #archiveBody input[type=datetime-local]{padding-inline:8px}
+        }
+        @container (max-width:16rem){
+          #archiveBody .arcFields{grid-template-columns:minmax(0,1fr)}
+          #archiveBody .arcActions{display:grid}
+        }
         #archiveBody .gridWall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px}
         #archiveBody article{background:var(--wash);border:1px solid var(--divider-color,#8885);border-radius:13px;overflow:hidden;min-width:0}
         #archiveBody :is(header,footer){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:10px;overflow-wrap:anywhere}
@@ -104,15 +137,17 @@ export class ArchiveWall{
         #archiveBody :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
         #archiveBody .arcPrimary{background:var(--primary-color,#0376ad);color:var(--text-primary-color,#fff)}
       </style>
-      <div class="bar">
-        <label><span data-arc="source"></span><select id="mode"><option value="live" data-arc="live"></option><option value="archive" data-arc="archive"></option></select></label>
+      <div class="arcFields">
+        <label class="arcMode"><span data-arc="source"></span><select id="mode"><option value="live" data-arc="live"></option><option value="archive" data-arc="archive"></option></select></label>
         <label data-live><span data-arc="interval"></span><select id="interval"><option>2</option><option selected>5</option><option>10</option><option>30</option></select></label>
         <label data-live><span data-arc="delay"></span><select id="delay"><option>0</option><option selected>5</option><option>10</option><option>20</option><option>30</option></select></label>
-        <label data-record><span data-arc="time"></span><input type="datetime-local" step="1" id="startTime"></label>
+        <label data-record class="arcWide"><span data-arc="time"></span><input type="datetime-local" step="1" id="startTime"></label>
         <label data-record><span data-arc="quality"></span><select id="quality"><option value="sub" data-arc="sub"></option><option value="main" data-arc="main"></option></select></label>
         <label data-record><span data-arc="buffer"></span><select id="buffer"><option>5</option><option selected>10</option><option>15</option></select></label>
-        <button type="button" class="arcPrimary" id="start"></button>
-        <button type="button" id="stop" data-arc="stop"></button>
+        <div class="arcActions">
+          <button type="button" class="arcPrimary" id="start"></button>
+          <button type="button" id="stop" data-arc="stop"></button>
+        </div>
       </div>
       <label data-live><input type="checkbox" id="adaptive"><span data-arc="autoDelay"></span></label>
       <small id="archiveHint"></small>
@@ -121,8 +156,11 @@ export class ArchiveWall{
         <a href="https://cloud.reolink.com/user/cloud-library/" target="_blank" rel="noopener noreferrer" data-arc="cloud"></a>
         <div id="imports"></div>
       </details>
-      <div class="sources"></div>
-      <div class="bar">
+      <details open>
+        <summary><span data-arc="cameras"></span><span id="cameraCount"></span></summary>
+        <div class="sources"></div>
+      </details>
+      <div class="arcFields arcPlayback">
         <button type="button" id="play"></button>
         <label data-record><span data-arc="speed"></span><select id="rate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
         <button type="button" id="advance"></button>
@@ -132,16 +170,16 @@ export class ArchiveWall{
       <input id="seek" type="range" min="0" max="60" value="0" step="0.1" disabled>
       <details data-record id="eventTrack">
         <summary data-arc="marker"></summary>
-        <div class="bar">
-          <label><span data-arc="camera"></span><select id="eventCam"></select></label>
+        <div class="arcFields arcFilters">
+          <label class="arcWide"><span data-arc="camera"></span><select id="eventCam"></select></label>
           <label><span data-arc="marker"></span><select id="eventKind"></select></label>
-          <label><span data-arc="source"></span><select id="eventSource"></select></label>
+          <label class="arcWide"><span data-arc="source"></span><select id="eventSource"></select></label>
           <label><span data-arc="lead"></span><select id="lead"><option value="0">0 s</option><option value="2" selected>2 s</option><option value="4">4 s</option></select></label>
         </div>
         <small id="eventNote"></small>
-        <div id="marks" class="bar" style="max-height:220px;overflow:auto;align-items:start"></div>
+        <div id="marks"></div>
       </details>
-      <div class="gridWall"></div>
+      <div class="gridWall" id="wallTiles" hidden></div>
       <p data-arc="speedHint"></p>`;
     const el=this.el=id=>this.root.querySelector("#"+id);
     el("startTime").value=localInput(Date.now()-3600000);
@@ -169,12 +207,13 @@ export class ArchiveWall{
     row.box.type="checkbox";
     row.box.checked=true;
     row.box.onchange=()=>this.stop();
-    label.append(row.box,camera.name+(camera.battery_scan?" · "+this.t("battery"):""));
+    row.name=document.createElement("span");
+    label.append(row.box,row.name);
     this.root.querySelector(".sources").append(label);
     const group=document.createElement("div");
-    group.className="bar";
-    group.innerHTML=`<label><strong></strong><input type="file" accept="video/mp4,video/webm"></label>
-      <label><span data-arc="origin"></span><input type="datetime-local" step="1"></label>
+    group.className="arcFields";
+    group.innerHTML=`<label class="arcWide"><strong></strong><input type="file" accept="video/mp4,video/webm"></label>
+      <label class="arcWide"><span data-arc="origin"></span><input type="datetime-local" step="1"></label>
       <button type="button" data-arc="remove"></button>`;
     group.querySelector("strong").textContent=camera.name;
     [row.file,row.origin]=group.querySelectorAll("input");
@@ -184,6 +223,7 @@ export class ArchiveWall{
       row.origin.value=stamp || this.el("startTime").value;
       if(stamp && this.rows.every(r=>r===row || !r.file.files.length))this.el("startTime").value=stamp;
       row.box.checked=true;
+      this.selectionCount();
       row.tile.hidden=false;
     };
     row.origin.onchange=()=>this.stop();
@@ -204,7 +244,12 @@ export class ArchiveWall{
     this.root.querySelector(".gridWall").append(row.tile);
   }
   get live(){return this.el("mode").value==="live"}
+  selectionCount(){
+    this.el("cameraCount").textContent=this.rows.filter(row=>row.box.checked).length+" / "+this.rows.length;
+  }
   localize(){
+    for(const row of this.rows)row.name.textContent=row.camera.name+(row.camera.battery_scan?" · "+this.t("battery"):"");
+    this.selectionCount();
     for(const node of this.root.querySelectorAll("[data-arc]"))node.textContent=this.t(node.dataset.arc);
     for(const node of this.root.querySelectorAll("[data-record]"))node.hidden=this.live;
     for(const node of this.root.querySelectorAll("[data-live]"))node.hidden=!this.live;
@@ -255,6 +300,7 @@ export class ArchiveWall{
     el("eventNote").textContent=points.length?String(points.length):this.t("noEvents");
   }
   buttons(){
+    this.el("wallTiles").hidden=!this.running;
     this.el("play").textContent=this.t(this.playing?"pause":"play");
     this.el("play").disabled=this.el("seek").disabled;
     this.el("advance").disabled=this.el("seek").disabled;
@@ -286,6 +332,7 @@ export class ArchiveWall{
   }
   stop(){
     ++this.generation;
+    this.selectionCount();
     this.running=false;
     clearTimeout(this.capture);
     this.pause();

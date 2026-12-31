@@ -138,6 +138,8 @@ async function exercise(){
   await size(375,812);
   await run("(async()=>{await import('"+mod("cards.js")+"');await import('"+mod("nextfloor.js")+"');window.PlanLink=(await import('"+mod("plan_editor.js")+"')).PlanLink;window.project=(await import('"+plan+"')).project;return true})()");
   await run("import('"+mod("archive.js")+"').then(module=>{window.archiveModule=module;return true})");
+  const panelCss=read("rooms.js").match(/<style>([\s\S]*?)<\/style>/)[1];
+  console.log(await run("("+checkWallLayout.toString()+")("+JSON.stringify(panelCss)+")"));
   await run("import('"+mod("settings.js")+"').then(module=>{window.Settings=module.CameraSettings;return true})");
   console.log(await run("("+checkWall.toString()+")()"));
   console.log(await run("("+exercise.toString()+")()"));
@@ -197,6 +199,42 @@ async function checkProtection(language){
   return "storage + mask: "+language+" "+window.innerWidth;
 }
 
+function checkWallLayout(panelCss){
+  // The host panel gives every label flex:1. An isolated wall cannot reproduce that collision.
+  const host=document.createElement("section");
+  const shadow=host.attachShadow({mode:"open"});
+  shadow.innerHTML='<style>'+panelCss+'</style><div id="archiveBody"></div>';
+  document.body.append(host);
+  const root=shadow.getElementById("archiveBody");
+  const panel={language:"de",scheduleOverview(){},cameras:Array.from({length:7},(_,i)=>({
+    key:String(i),name:"Reolink Kamera "+(i+1)+" · Eingang Nordwest",battery_scan:i===0
+  }))};
+  const wall=new window.archiveModule.ArchiveWall(panel,root);
+  const el=wall.el;
+  for(const [width,language] of [[264,"de"],[320,"en"],[360,"de"],[540,"de"],[980,"en"]]){
+    host.style.width=width+"px";
+    panel.language=language;
+    for(const mode of ["live","archive"]){
+      el("mode").value=mode;
+      wall.localize();
+      for(const section of root.querySelectorAll("details"))section.open=true;
+      const check=(ok,name)=>{if(!ok)throw Error([name,mode,width,language].join(" "));};
+      check(root.scrollWidth<=root.clientWidth+1,"wall overflow");
+      for(const box of root.querySelectorAll(".sources label")){
+        check(box.clientWidth>=200 && box.clientHeight>=44 && box.clientHeight<100,"camera label");
+      }
+      for(const id of mode==="live"?["mode","interval","delay"]:["mode","quality","buffer","rate","eventSource"]){
+        check(el(id).clientWidth>=100 && el(id).clientHeight>=42,id);
+      }
+      if(mode==="archive")check(el("startTime").clientWidth>=230,"date field");
+    }
+  }
+  wall.rows[0].box.click();
+  if(!el("cameraCount").textContent.includes("6 / 7"))throw Error("selection count");
+  wall.close();host.remove();
+  return "Embedded archive and live controls with seven cameras OK";
+}
+
 async function checkWall(){
   const {ArchiveWall,localInput,segment,findFrame,fileTime}=window.archiveModule;
   const assert=(ok,key)=>{if(!ok)throw Error(key)};
@@ -214,6 +252,7 @@ async function checkWall(){
     }};
   const wall=new ArchiveWall(panel,root);
   const el=wall.el;
+  assert(root.querySelector(".gridWall").hidden,"no empty camera tiles on entry");
   assert(!calls.length && wall.rows.length===2,"no automatic capture");
   assert(!segment([[1,4]],4,7) && segment([[5,10]],3,7).join()==="5,7","gap");
   assert(!findFrame([{time:8}],7,5) && !findFrame([{time:8}],19,5),"no future/stale frame");
@@ -226,6 +265,7 @@ async function checkWall(){
   row.file.files=transfer.files;
   row.file.onchange();
   await wall.start();
+  assert(!root.querySelector(".gridWall").hidden,"show selected camera tiles");
   assert(calls.length===2 && calls.every(c=>c.key==="a") && calls[1].clip_seconds===10,"no cloud file on wire");
   assert(row.url.startsWith("blob:") && wall.rows[0].begin===row.begin,"shared clock");
   assert(el("marks").children.length===3,"event buttons");

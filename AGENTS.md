@@ -17,6 +17,8 @@ Bei jeder zukünftigen Änderung den Skill `$ui-ux-pro-max` einbeziehen. Vor all
 
 ## Erkenntnisse
 
+- **Mobile Synchronansicht** · Das Panel gibt jedem Label `flex:1` und verwendet `.bar` für die Kopfzeile. Die Archivsteuerung braucht eigene Klassen. Beim Layoutvergleich die Panelstile und sieben Kameranamen einbeziehen. Beleg 2026-12-31 – Nutzerbild und tests/dashboard.cjs.
+
 - **Aufnahmeereignisse** · Bei reolink-aio 0.23.4 vor der Detailsuche `replay_trigger` prüfen. Dateimarkierungen gelten für den gesamten Clip. Bei der eigenständigen Argus 3 Pro ohne Webhook den Katalog ohne wiederholtes Push-Abo abfragen. Beleg 2026-12-31 – Geräteprotokoll, tests/test_archive.py und tests/test_camera_events.py.
 
 - **Archiv ohne Detailindex** · Bei `replayVersion=5` lieferten drei Kameras mit Daueraufnahme Dateien ohne Ereignismarkierungen. Für die Zeitachse die Wechsel der zugehörigen Kamera-Binärsensoren aus dem HA-Verlauf getrennt ausweisen. Beleg 2026-12-31 – Haupt- und Nebenstream im Gerätetest und tests/test_recorded_events.py.

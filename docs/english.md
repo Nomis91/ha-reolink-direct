@@ -26,6 +26,8 @@ Without a detailed index, **HA history** adds transitions to detected for the ch
 
 Open **General → Camera overview → Recordings & synchronized view** as an administrator. Select cameras before starting. Frequent capture can wake battery cameras.
 
+On phones, the source and start time each have their own row. Tap **Cameras** to expand or collapse the list. The count shows how many cameras are selected. Collapsing the list keeps your selection and playback unchanged.
+
 - **Live snapshots** – The browser requests frames in parallel every 2, 5, 10 or 30 seconds. Set a delay of at least one interval for slower cameras. Timestamps reflect reception in Home Assistant. Pause continues buffering up to 60 seconds in memory. Stop or leave the view to clear the buffer. Missing or stale frames are hidden.
 - **Camera / SD card** – Select a browser-local start time and search the following hour for up to 500 recordings per camera. Choose a clip from any tile to move all cameras together. Play, pause, scrub or advance by section at 0.5×, 1× or 2×. Keep camera clocks aligned. Playback is muted and requires Baichuan recording support and a compatible browser codec.
 - **Video buffer** – Choose 5, 10 or 15 seconds per camera, limited to 6 MiB per clip. Try Fluent first, then Clear if only the main stream is recorded.
