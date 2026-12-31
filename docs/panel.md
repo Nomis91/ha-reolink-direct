@@ -111,3 +111,11 @@ Das Panel verwendet die Profilsprache und das gewählte Farbschema. Deutsch gilt
 Öffne **Allgemein → Kamera-Lasttest**. Wähle **Nur aktive Prüfungen** für den aktuellen Betrieb oder **Alle auswählen** für die volle Kameragruppe. Bestätige **Lasttest starten**. Auch pausierte Kameras können aufwachen. Drei Runden rufen jeweils bis zu acht Bilder gleichzeitig ab und nutzen die lokale Erkennung. Nach 15 Minuten endet die Messung. Beim Abbrechen dürfen laufende Abrufe und Analysen fertig werden.
 
 Der Vorschlag verwendet den größeren Wert aus der langsamsten Runde und der Summe der längsten Analysen pro Kamera. Hinzu kommen 20 % Reserve und 10 Sekunden Pause, aufgerundet auf zehn Sekunden. Für Akkukameras gilt ein Vorschlag von mindestens 60 Sekunden. Nur vollständige Messungen liefern einen Vorschlag. Stelle den Wert bei Bedarf je Kamera unter **Erkennung** ein. Das Ergebnis bleibt bis zum nächsten Test oder Neustart im Speicher.
+
+### Automatischer Puffer und Ereignisse
+
+Unter **Aufnahmen & Synchronansicht → Live-Bilder** begrenzt die Live-Verzögerung im Automatikmodus die gemeinsame Verzögerung. Die letzten fünf Abrufzeiten je Kamera und das Bildintervall bestimmen den Zielwert. Abruf ist die Zeit der Anfrage bis zur Antwort im Browser. Das Bildalter beginnt beim Empfang in Home Assistant. Die letzte Zahl beschreibt den Abstand zur gemeinsamen Uhr. Fehlende Bilder bleiben leer.
+
+Unter **Aufnahmen → Ereignisse** filterst du nach Kamera, Typ und Quelle. Wähle 0, 2 oder 4 Sekunden Vorlauf und tippe auf eine Zeitmarke. Alle Kacheln springen gemeinsam. Der SD-Index ist modellabhängig. Das lokale Protokoll enthält höchstens 200 Einträge pro Kanal seit dem Start. Die erste Seite zeigt bis zu 500 Ereignisse je Kanal. Ohne Index können lokale Meldungen vorliegen. Eine leere Ereignisliste kann auch fehlende Metadaten bedeuten.
+
+**Kameraübersicht → Verbindungsstatus** zeigt den letzten erfolgreichen Kontakt, Fehlerphase und nächsten bekannten Versuch. Status aktualisieren liest den zwischengespeicherten Zustand. Bei Argus-Modellen folgt auf einen vorübergehenden Verbindungsfehler beim Start ein Versuch nach 18 Sekunden oder früher bei passender Router-Rückkehr. Danach übernimmt Home Assistant die weitere Planung.

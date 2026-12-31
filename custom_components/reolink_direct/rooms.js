@@ -9,6 +9,7 @@ function helpAnchor(heading){
 }
 
 const HELP={
+  linkRefresh:["Status aktualisieren","Refresh status","Zeigt letzten erfolgreichen Kontakt, Fehlerphase und nächsten Versuch. Der Abruf liest nur den gespeicherten Zustand.","Show the last successful contact, failure stage and next retry. Reads cached status only."],
   planLink: ["In anderen Grundrissen anzeigen","Display on other floor plans","Wähle einen Zielplan und eine Etage für die eingemessene Kamera. Der Plan nutzt ausschließlich bestehende Bildprüfungen.","Choose a target plan and floor for the calibrated camera. The plan uses existing scans only."],
   planAnchors: ["Bezugspunkte im Zielplan","Target plan anchors","Markiere A und B an denselben Stellen wie im Kameragrundriss. Zwei weit auseinanderliegende Punkte erhöhen die Genauigkeit.","Place A and B at corresponding floor positions. Widely spaced points improve accuracy."],
   planMarkers: ["Anzeigedauer der Marker","Marker lifetime","Nach einem Bildausfall bleiben letzte Treffer bis zum Zeitlimit als veraltet sichtbar. Ein leeres Bild löscht sie sofort.","A failed scan marks previous detections as stale until expiry. An empty successful scan clears them immediately."],
@@ -1461,6 +1462,11 @@ class ReolinkRooms extends HTMLElement {
           <details class="roomCard" open>
             <summary><span data-label="overviewTitle"></span></summary>
             <div class="overviewStats" id="overviewStats"></div>
+            <details id="linkPanel">
+              <summary id="linkTitle"></summary>
+              <button type="button" id="linkRefresh"></button>
+              <div id="linkRows" role="status"></div>
+            </details>
             <details id="archivePanel">
               <summary id="archiveTitle"></summary>
               <div id="archiveBody"></div>
@@ -1637,6 +1643,13 @@ class ReolinkRooms extends HTMLElement {
     this.localize();
     this.updateBrand();
     const el = this.el;
+    el("linkRefresh").onclick=async()=>{
+      try{this.showLinks((await this.api("list")).connections)}
+      catch{el("linkRows").textContent=this.t("viewError")}
+    };
+    el("linkPanel").ontoggle=()=>{
+      if(el("linkPanel").open)el("linkRefresh").click();
+    };
     el("archivePanel").ontoggle=async()=>{
       if(!el("archivePanel").open){
         this.wall?.close();
@@ -1645,7 +1658,7 @@ class ReolinkRooms extends HTMLElement {
       }
       clearTimeout(this.tileTimer);
       try{
-        const {ArchiveWall}=await import("/reolink_direct_static/archive.js?v=02300");
+        const {ArchiveWall}=await import("/reolink_direct_static/archive.js?v=02400");
         if(el("archivePanel").open && this.generalOpen && this.isConnected && !this.wall){
           this.wall=new ArchiveWall(this,el("archiveBody"));
         }
@@ -1871,6 +1884,7 @@ class ReolinkRooms extends HTMLElement {
     await this.action(async ()=>{
       const data = await this.api("list");
       this.version=data.version;
+      this.showLinks(data.connections);
       this.defaultOrder=data.cameras.map(cam=>({...cam,guide:savedView(cam.guide)}));
       this.classes = data.classes;
       this.objectNames=data.objects;
@@ -1958,6 +1972,9 @@ class ReolinkRooms extends HTMLElement {
   }
 
   localize(){
+    this.el("linkTitle").textContent=this.language==="de"?"Verbindungsstatus":"Connection status";
+    this.el("linkRefresh").textContent=this.language==="de"?"Status aktualisieren":"Refresh status";
+    if(this.links)this.showLinks(this.links);
     this.el("archiveTitle").textContent=this.language==="de"?"Aufnahmen & Synchronansicht":"Recordings & synchronized view";
     this.wall?.localize();
     this.el("bugCaption").textContent=this.language==="de"?"Fehler melden":"Report bug";
@@ -1990,6 +2007,29 @@ class ReolinkRooms extends HTMLElement {
     this.paint();
     if(measurement) this.showMeasurement(...measurement);
     this.renderStatus?.();
+  }
+
+  showLinks(entries=[]){
+    this.links=entries;
+    const de=this.language==="de";
+    const phases=de?{setup:"Verbindungsaufbau",auth:"Anmeldung",poll:"Statusabruf"}:
+      {setup:"Connection",auth:"Login",poll:"Polling"};
+    const date=val=>val?new Date(val).toLocaleString(this.language):"–";
+    const root=this.el("linkRows");
+    root.replaceChildren();
+    for(const entry of entries){
+      const block=document.createElement("p"), title=document.createElement("strong");
+      title.textContent=entry.name;
+      const [phase,reason]=(entry.failure||"").split("_");
+      const status=phase?phases[phase]+" · "+(reason==="timeout"?(de?"Zeitüberschreitung":"Timeout"):(de?"Fehler":"Error")):
+        entry.state==="loaded"?(de?"Verbunden":"Connected"):entry.state;
+      block.append(title," · "+status,document.createElement("br"),
+        (de?"Letzter Erfolg: ":"Last success: ")+date(entry.last_ok));
+      if(phase && phase!=="auth")block.append(document.createElement("br"),
+        (de?"Nächster Versuch: ":"Next attempt: ")+(entry.retry?date(entry.retry):
+          (de?"Home Assistant plant den Neuversuch":"Home Assistant schedules the retry")));
+      root.append(block);
+    }
   }
 
   api(action, extra={}) {

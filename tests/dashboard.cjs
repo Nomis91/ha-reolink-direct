@@ -163,7 +163,7 @@ async function checkWall(){
       calls.push({action,...args});
       if(action==="wall_frame")return {time:Date.now()/1000,jpeg:"AA=="};
       if(args.clip_seconds)return {mp4:"AAAA"};
-      return {files:[[at,at+30]]};
+      return {files:[[at,at+30]],events:[[at+5,"people","camera"],[at+9,"animal","local"]]};
     }};
   const wall=new ArchiveWall(panel,root);
   const el=wall.el;
@@ -181,6 +181,13 @@ async function checkWall(){
   await wall.start();
   assert(calls.length===2 && calls.every(c=>c.key==="a") && calls[1].clip_seconds===10,"no cloud file on wire");
   assert(row.url.startsWith("blob:") && wall.rows[0].begin===row.begin,"shared clock");
+  assert(el("marks").children.length===2,"event buttons");
+  el("eventKind").value="animal";
+  el("eventKind").onchange();
+  assert(el("marks").children.length===1,"kind filter");
+  el("marks").firstChild.click();
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert(calls.at(-1).archive_start===at+7,"two second pre-roll");
   assert(root.scrollWidth<=root.clientWidth+1,"mobile wall "+JSON.stringify([root.clientWidth,root.scrollWidth,
     [...root.querySelectorAll("*")].filter(n=>n.getBoundingClientRect().right>root.getBoundingClientRect().right+1)
       .map(n=>n.tagName+"."+n.id+":"+n.offsetWidth).slice(0,8)]));
@@ -188,9 +195,13 @@ async function checkWall(){
   assert(!row.url && !row.video.hasAttribute("src"),"released");
   el("mode").value="live";
   el("mode").onchange();
+  el("adaptive").checked=true;
   await wall.start();
-  await new Promise(resolve=>setTimeout(resolve,30));
+  await new Promise(resolve=>setTimeout(resolve,260));
   assert(wall.rows.every(r=>r.frames.length===1),"parallel frames");
+  assert(window.archiveModule.delayFor([{samples:[.2,.3,.4]},{samples:[19]}],2,5)===5,"bounded automatic delay");
+  assert(window.archiveModule.delayFor([{samples:[.2,.3,.4]}],2,5)<3,"recover after latency spike");
+  assert(wall.rows.every(r=>r.info.textContent.includes("ms")),"per-camera timing");
   wall.close();
   assert(wall.rows.every(r=>!r.frames.length && !r.file.files.length),"buffer and input released");
   root.remove();

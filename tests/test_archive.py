@@ -9,6 +9,11 @@ archive = run_path(str(Path(__file__).parents[1] / "custom_components/reolink_di
 
 
 class ArchiveTests(unittest.IsolatedAsyncioTestCase):
+    async def test_markers(self):
+        events = archive["markers"]([{"at":"2025-01-01T00:00:02+00:00", "kind":"people",
+            "state":"on","source":"push"}, {"at":"2025-01-01T00:00:03+00:00","kind":"people",
+            "state":"off","source":"push"}], 1735689600, 1735689610)
+        self.assertEqual(events, [[1735689602, "people", "camera"]])
     async def test_local_time_and_gaps(self):
         zone = timezone(timedelta(hours=2))
         start = datetime(2024, 12, 31, 23, 59, 52, tzinfo=zone)

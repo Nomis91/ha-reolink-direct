@@ -25,6 +25,7 @@ def connect(data):
 from .events import AlarmIndex
 from .origin import origin_for
 from .timeline import Timeline
+from .recovery import Connection, initialize
 
 
 class CameraCoordinator(DataUpdateCoordinator):
@@ -32,6 +33,7 @@ class CameraCoordinator(DataUpdateCoordinator):
         super().__init__(hass, _LOGGER, name=entry.title, config_entry=entry,
                          update_interval=timedelta(minutes=5))
         self.host = host
+        self.link = hass.data.setdefault(DOMAIN + "_links", {}).setdefault(entry.entry_id, Connection())
         self.control_lock = asyncio.Lock()
         self.media_gate = asyncio.Semaphore(2)
         self.playback_locks = {}
@@ -131,9 +133,11 @@ class CameraCoordinator(DataUpdateCoordinator):
         except CredentialsInvalidError as err:
             raise ConfigEntryAuthFailed from err
         except (ReolinkError, OSError, TimeoutError) as err:
+            self.link.failed("poll", err, self.update_interval)
             for channel in self.host.channels:
                 self.timeline.gap(channel, "poll", err)
             raise UpdateFailed("Kamera nicht erreichbar") from err
+        self.link.success()
         return self.host
 
 
@@ -166,6 +170,7 @@ async def async_setup(hass, config):
 
 
 async def async_remove_entry(hass, entry):
+    hass.data.get(DOMAIN + "_links", {}).pop(entry.entry_id, None)
     from .rooms import Room
     for channel in entry.data.get("room_channels", []):
         await Room(hass, entry, channel).store.async_remove()
@@ -181,7 +186,8 @@ async def async_setup_entry(hass, entry):
         coordinator.observe_events("webhook")
 
     try:
-        await host.get_host_data()
+        await initialize(hass, entry, host, coordinator.link,
+                         (ReolinkError, OSError, TimeoutError), CredentialsInvalidError)
         coordinator.direct_events = host.is_battery and not host.baichuan.supported(None, "bc_webhook")
         webhook.async_register(hass, DOMAIN, entry.title, hook, receive, local_only=True)
         entry.async_on_unload(lambda: webhook.async_unregister(hass, hook))
@@ -239,10 +245,12 @@ async def async_setup_entry(hass, entry):
             live.start()
     except CredentialsInvalidError as err:
         await host.logout()
+        coordinator.link.failed("auth", err)
         raise ConfigEntryAuthFailed from err
     except (ReolinkError, OSError, TimeoutError) as err:
         await host.logout()
-        raise ConfigEntryNotReady from err
+        coordinator.link.failed("setup", err)
+        raise ConfigEntryNotReady("Camera connection failed. Check Reolink Direct diagnostics.") from err
     except BaseException:
         await host.logout()
         raise

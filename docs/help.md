@@ -1393,3 +1393,8 @@ Displays progress or the last result since Home Assistant started.
 ### Suggested image check intervals
 
 Opens the load test under General. Set the suggested intervals individually for each camera.
+
+<a name="linkrefresh"></a>
+### Refresh status
+
+Open General → Camera overview → Connection status. Refresh reads cached diagnostics without waking the camera. After an Argus connection failure the integration waits up to 18 seconds for a matching router signal before a single retry. Home Assistant schedules further retries. Check local credentials on authentication failure.

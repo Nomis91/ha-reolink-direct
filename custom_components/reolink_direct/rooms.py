@@ -228,6 +228,8 @@ async def room_command(hass, connection, msg):
         integration = await async_get_integration(hass, DOMAIN)
         connection.send_result(msg["id"], {
             "version": integration.version,
+            "connections": [state.report(item) for item in hass.config_entries.async_entries(DOMAIN)
+                            if (state := hass.data.get(DOMAIN + "_links", {}).get(item.entry_id))],
             "objects": OBJECTS,
             "classes": CLASSES, "profiles": profiles(),
             "cameras": [{"key": k, "name": e.title + (f" · {ch+1}" if len(e.runtime_data.scanners)>1 else ""),
@@ -253,12 +255,13 @@ async def room_command(hass, connection, msg):
         try:
             async with asyncio.timeout(45), coordinator.media_gate:
                 if action == "wall_frame":
+                    requested = dt_util.utcnow().timestamp()
                     frame = await scanner.snapshot("sub")
                     captured = dt_util.utcnow().timestamp()
                     if not frame:
                         raise ValueError("no_frame")
                     jpeg, _ = await hass.async_add_executor_job(preview, frame, 480)
-                    result = {"jpeg": jpeg, "time": captured}
+                    result = {"jpeg": jpeg, "time": captured, "elapsed": round(captured-requested, 3)}
                 else:
                     if "archive_start" not in msg:
                         raise ValueError("invalid_range")
@@ -266,7 +269,7 @@ async def room_command(hass, connection, msg):
                         result = await read_archive(
                             scanner.host, channel, msg["archive_start"], msg.get("archive_stream", "sub"),
                             msg.get("clip_seconds", 0), ffmpeg.get_ffmpeg_manager(hass).binary,
-                            dt_util.now().tzinfo,
+                            dt_util.now().tzinfo, entry.runtime_data.timeline.read(channel),
                         )
         except Exception as exc:
             code = "clip_too_large" if isinstance(exc, ValueError) and str(exc) == "clip_too_large" else "media_failed"
@@ -499,5 +502,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=02300", require_admin=True,
+        module_url=url + "?v=02400", require_admin=True,
     )

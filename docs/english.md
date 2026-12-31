@@ -173,3 +173,11 @@ Open Detection, expand Detection status and performance, then refresh. The rolli
 Open **General → Camera load test**. Select **Active checks only** or **Select all**, then confirm **Start load test**. Even paused cameras may wake up. Three rounds use up to eight concurrent snapshots and local inference. The test stops after 15 minutes. Pending captures and analyses may finish after cancellation.
 
 The suggested interval uses the greater of the slowest round and the sum of peak analysis times per camera. It adds 20% headroom and ten seconds, rounded up to ten-second steps. Battery cameras get at least 60 seconds. Only complete results yield suggestions. Apply them individually under **Detection** if desired. Results remain in memory until the next test or restart.
+
+### Adaptive buffering and events
+
+In live mode enable automatic delay and select a maximum. The last five requests per camera and the capture interval determine the common delay. Fetch measures the round trip in the browser. Frame age starts at Home Assistant reception. The offset is relative to the shared clock.
+
+In Recordings open Events, filter by camera, type and source and choose 0, 2 or 4 seconds of pre-roll. Select a timestamp to move all tiles together. SD event metadata depends on the camera. The local log holds 200 entries per channel since startup. Up to 500 markers are shown per channel. Missing metadata and missing recordings are distinct.
+
+Camera overview → Connection status shows cached diagnostics and the next known retry. During startup Argus cameras retry once after 18 seconds or earlier when their router tracker returns. Home Assistant schedules further attempts.

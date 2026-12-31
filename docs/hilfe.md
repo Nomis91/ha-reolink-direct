@@ -1393,3 +1393,8 @@ Zeigt den aktuellen Stand oder das letzte Ergebnis seit dem Start von Home Assis
 ### Zeitvorschläge für die Bildprüfung
 
 Öffnet den Lasttest unter Allgemein. Die vorgeschlagenen Intervalle kannst du pro Kamera übernehmen.
+
+<a name="linkrefresh"></a>
+### Status aktualisieren
+
+Unter Allgemein → Kameraübersicht → Verbindungsstatus siehst du auch fehlgeschlagene Kameras. Ein erneuter Statusabruf weckt die Kamera nicht. Bei einer Argus wartet die Integration beim Verbindungsfehler bis zu 18 Sekunden auf ein passendes Router-Signal und versucht den Aufbau einmal erneut. Weitere Wiederholungen plant Home Assistant. Bei einem Anmeldefehler prüfe das lokale Kamerakonto.

@@ -1,5 +1,11 @@
 // The wall owns its buffers. Files selected in the browser never enter a WS request.
 const words={
+  autoDelay:["Automatisch · Maximum","Automatic · maximum"],lag:["Abruf","Fetch"],age:["Bildalter","Frame age"],
+  marker:["Ereignisse","Events"],all:["Alle","All"],people:["Person","Person"],vehicle:["Fahrzeug","Vehicle"],
+  animal:["Tier","Animal"],motion:["Bewegung","Motion"],index:["SD-Index","SD index"],camera:["Kamera","Camera"],
+  analysis:["Lokale Analyse","Local analysis"],lead:["Vorlauf","Pre-roll"],
+  partial:["Ereignisindex fehlt","Event index missing"],noEvents:["Keine passenden Ereignisse","No matching events"],
+  gap:["Aufnahmelücke","Recording gap"],
   live:["Live-Bilder","Live snapshots"],archive:["Aufnahmen","Recordings"],
   source:["Quelle","Source"],start:["Starten","Start"],stop:["Stoppen","Stop"],
   time:["Ab Zeitpunkt · Ortszeit des Browsers","From · browser local time"],
@@ -32,6 +38,10 @@ const words={
 export function localInput(ms){
   const date=new Date(ms);
   return new Date(ms-date.getTimezoneOffset()*60000).toISOString().slice(0,19);
+}
+export function delayFor(rows,period,limit){
+  const slowest=Math.max(0,...rows.map(row=>Math.max(0,...row.samples.slice(-5))));
+  return Math.min(limit,Math.ceil((slowest+period+.15)*10)/10);
 }
 export function findFrame(frames,time,age){
   const frame=frames.findLast(f=>f.time<=time);
@@ -98,6 +108,7 @@ export class ArchiveWall{
         <button type="button" class="arcPrimary" id="start"></button>
         <button type="button" id="stop" data-arc="stop"></button>
       </div>
+      <label data-live><input type="checkbox" id="adaptive"><span data-arc="autoDelay"></span></label>
       <small id="archiveHint"></small>
       <details data-record><summary>Reolink Cloud</summary>
         <p data-arc="privacy"></p>
@@ -113,6 +124,17 @@ export class ArchiveWall{
         <small id="note" role="status"></small>
       </div>
       <input id="seek" type="range" min="0" max="60" value="0" step="0.1" disabled>
+      <details data-record id="eventTrack">
+        <summary data-arc="marker"></summary>
+        <div class="bar">
+          <label><span data-arc="camera"></span><select id="eventCam"></select></label>
+          <label><span data-arc="marker"></span><select id="eventKind"></select></label>
+          <label><span data-arc="source"></span><select id="eventSource"></select></label>
+          <label><span data-arc="lead"></span><select id="lead"><option value="0">0 s</option><option value="2" selected>2 s</option><option value="4">4 s</option></select></label>
+        </div>
+        <small id="eventNote"></small>
+        <div id="marks" class="bar" style="max-height:220px;overflow:auto;align-items:start"></div>
+      </details>
       <div class="gridWall"></div>
       <p data-arc="speedHint"></p>`;
     const el=this.el=id=>this.root.querySelector("#"+id);
@@ -120,6 +142,8 @@ export class ArchiveWall{
     for(const id of ["mode","quality","interval","delay","buffer","startTime"]){
       el(id).onchange=()=>{this.stop();this.localize()};
     }
+    el("adaptive").onchange=()=>this.stop();
+    for(const id of ["eventCam","eventKind","eventSource","lead"])el(id).onchange=()=>this.renderEvents();
     el("start").onclick=()=>this.start();
     el("stop").onclick=()=>this.stop();
     el("play").onclick=()=>this.toggle();
@@ -184,11 +208,45 @@ export class ArchiveWall{
         opt.textContent=opt.value+" s";
       }
     }
+    for(const [id,keys] of Object.entries({eventCam:this.rows.map(r=>r.camera.key),
+      eventKind:["people","vehicle","animal","motion"],eventSource:["index","camera","local"]})){
+      const select=this.el(id), old=select.value;
+      select.replaceChildren(new Option(this.t("all"),""));
+      for(const key of keys)select.add(new Option(id==="eventCam"?this.rows.find(r=>r.camera.key===key).camera.name:
+        this.t(key==="local"?"analysis":key),key));
+      select.value=old;
+    }
+    if(this.running && !this.live)this.renderEvents();
     this.el("seek").setAttribute("aria-label",this.t("seek"));
     this.el("archiveHint").textContent=this.t(this.live?"liveHint":"archiveHint");
     this.el("start").textContent=this.t(this.live?"start":"search");
     this.el("advance").textContent=this.t(this.live?"liveEdge":"next");
     this.buttons();
+  }
+  renderEvents(){
+    const el=this.el, marks=el("marks");
+    marks.replaceChildren();
+    const points=[];
+    for(const row of this.active||[]){
+      if(el("eventCam").value && el("eventCam").value!==row.camera.key)continue;
+      for(const [at,kind,source] of row.events||[]){
+        if(el("eventKind").value && el("eventKind").value!==kind)continue;
+        if(el("eventSource").value && el("eventSource").value!==source)continue;
+        points.push({at,kind,source,row});
+      }
+    }
+    points.sort((a,b)=>a.at-b.at);
+    for(const {at,kind,source,row} of points){
+      const button=document.createElement("button");
+      button.type="button";
+      const file=row.files.find(([a,b])=>a<=at && at<b);
+      const target=Math.max(this.from,file?.[0]??this.from,at-Number(el("lead").value));
+      button.textContent=[this.clock(at*1000),row.camera.name,this.t(kind),
+        this.t(source==="local"?"analysis":source),file?"":this.t("gap")].filter(Boolean).join(" · ");
+      button.onclick=()=>this.load(target);
+      marks.append(button);
+    }
+    el("eventNote").textContent=points.length?String(points.length):this.t("noEvents");
   }
   buttons(){
     this.el("play").textContent=this.t(this.playing?"pause":"play");
@@ -228,6 +286,9 @@ export class ArchiveWall{
     for(const row of this.rows){
       this.release(row);
       row.frames=[];
+      row.fetched=null;
+      row.samples=[];
+      row.events=[];
       row.shown=null;
       row.info.textContent="";
       row.files=[];
@@ -237,6 +298,8 @@ export class ArchiveWall{
       row.img.hidden=true;
       row.tile.hidden=!row.box.checked;
     }
+    this.el("marks").replaceChildren();
+    this.el("eventNote").textContent="";
     this.el("clock").textContent=this.el("note").textContent="";
     this.el("seek").disabled=true;
     this.buttons();
@@ -265,6 +328,7 @@ export class ArchiveWall{
       return;
     }
     this.stream=this.el("quality").value;
+    this.from=at;
     this.until=at+3600;
     this.el("note").textContent=this.t("busy");
     await Promise.all(this.active.map(async row=>{
@@ -281,7 +345,9 @@ export class ArchiveWall{
           const data=await this.panel.api("archive",{key:row.camera.key,archive_start:at,archive_stream:this.stream});
           if(generation!==this.generation)return;
           row.files=data.files;
+          row.events=data.events||[];
           row.info.textContent=data.truncated?this.t("clipped"):String(row.files.length);
+          if(data.has_index===false)row.info.textContent+=" · "+this.t("partial");
         }catch{if(generation===this.generation)row.status.textContent=this.t("problem");return}
       }
       row.status.textContent=this.t(row.files.length?"ready":"empty");
@@ -292,6 +358,7 @@ export class ArchiveWall{
       }
     }));
     if(generation!==this.generation)return;
+    this.renderEvents();
     const first=this.active.flatMap(r=>r.files.filter(f=>f[0]<this.until && f[1]>at).map(f=>Math.max(at,f[0])));
     if(!first.length){this.el("note").textContent=this.t("empty");return}
     await this.load(Math.min(...first));
@@ -301,12 +368,16 @@ export class ArchiveWall{
     for(const row of this.active){
       if(row.pending)continue;
       row.pending=true;
+      const sent=performance.now();
       if(!row.frames.length)row.status.textContent=this.t("waiting");
       this.panel.api("wall_frame",{key:row.camera.key}).then(data=>{
         if(generation!==this.generation)return;
+        row.fetchMs=Math.round(performance.now()-sent);
+        row.samples=[...row.samples,row.fetchMs/1000].slice(-5);
+        row.fetched=data.time;
         row.frames.push(data);
         row.frames=row.frames.filter(f=>f.time>=data.time-60).slice(-32);
-        row.info.textContent=row.frames.length+" · "+Math.round(data.jpeg.length*.75/1024)+" KiB";
+        row.info.textContent=this.t("lag")+" "+row.fetchMs+" ms";
       }).catch(()=>{if(generation===this.generation)row.info.textContent=this.t("problem")})
         .finally(()=>{row.pending=false});
     }
@@ -387,6 +458,10 @@ export class ArchiveWall{
     this.timer=setInterval(()=>{
       const now=performance.now();
       if(this.live){
+        const limit=Number(this.el("delay").value);
+        const target=this.el("adaptive").checked?delayFor(this.active,this.period,limit):limit;
+        this.delay+=Math.max(-.1,Math.min(.2,target-this.delay));
+        this.el("note").textContent=this.t("delay")+" "+this.delay.toFixed(1)+" s";
         this.end=Date.now()/1000-this.delay;
         this.left=this.end-60;
         this.position=Math.max(this.left,Math.min(this.end,this.position+(now-last)/1000));
@@ -408,13 +483,15 @@ export class ArchiveWall{
     for(const row of this.active){
       if(this.live){
         if(!row.frames.length)continue;
+        if(row.fetched)row.info.textContent=this.t("lag")+" "+row.fetchMs+" ms · "+this.t("age")+" "+
+          Math.max(0,Date.now()/1000-row.fetched).toFixed(1)+" s";
         seek.disabled=false;
         this.buttons();
         const frame=findFrame(row.frames,at,this.period*1.6);
         row.img.hidden=!frame;
         if(frame && frame!==row.shown)row.img.src="data:image/jpeg;base64,"+frame.jpeg;
         row.shown=frame;
-        row.status.textContent=frame?this.clock(frame.time*1000)+" · −"+(at-frame.time).toFixed(1)+" s":this.t("expired");
+        row.status.textContent=frame?this.clock(frame.time*1000)+" · "+"−"+(at-frame.time).toFixed(1)+" s":this.t("expired");
         continue;
       }
       if(!row.url)continue;
