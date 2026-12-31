@@ -137,6 +137,8 @@ async function exercise(){
   const size=(width,height)=>cmd("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
   await size(375,812);
   await run("(async()=>{await import('"+mod("cards.js")+"');await import('"+mod("nextfloor.js")+"');window.PlanLink=(await import('"+mod("plan_editor.js")+"')).PlanLink;window.project=(await import('"+plan+"')).project;return true})()");
+  await run("import('"+mod("archive.js")+"').then(module=>{window.archiveModule=module;return true})");
+  console.log(await run("("+checkWall.toString()+")()"));
   console.log(await run("("+exercise.toString()+")()"));
   for(const [w,h,language,full] of [[375,812,"de",false],[812,375,"en",true],[320,700,"en",false],[1120,830,"de",false]]){
     await size(w,h);
@@ -148,3 +150,49 @@ async function exercise(){
   }
   completed=true;
 })().catch(err=>{console.error(String(err).slice(0,480));process.exitCode=1;}).finally(()=>chrome.kill());
+
+async function checkWall(){
+  const {ArchiveWall,localInput,segment,findFrame,fileTime}=window.archiveModule;
+  const assert=(ok,key)=>{if(!ok)throw Error(key)};
+  const root=document.createElement("div");
+  root.id="archiveBody";
+  document.body.append(root);
+  const at=Math.floor(Date.now()/1000)-300, calls=[];
+  const panel={generalOpen:true,language:"de",cameras:[{key:"a",name:"Door"},{key:"b",name:"Yard"}],
+    scheduleOverview(){},api:async(action,args)=>{
+      calls.push({action,...args});
+      if(action==="wall_frame")return {time:Date.now()/1000,jpeg:"AA=="};
+      if(args.clip_seconds)return {mp4:"AAAA"};
+      return {files:[[at,at+30]]};
+    }};
+  const wall=new ArchiveWall(panel,root);
+  const el=wall.el;
+  assert(!calls.length && wall.rows.length===2,"no automatic capture");
+  assert(!segment([[1,4]],4,7) && segment([[5,10]],3,7).join()==="5,7","gap");
+  assert(!findFrame([{time:8}],7,5) && !findFrame([{time:8}],19,5),"no future/stale frame");
+  assert(fileTime("Reolink_20240412_135900.mp4")==="2024-04-12T13:59:00","cloud time");
+  el("mode").value="archive";
+  el("mode").onchange();
+  el("startTime").value=localInput(at*1000);
+  const row=wall.rows[1],transfer=new DataTransfer();
+  transfer.items.add(new File(["test"],"private-example.mp4",{type:"video/mp4"}));
+  row.file.files=transfer.files;
+  row.file.onchange();
+  await wall.start();
+  assert(calls.length===2 && calls.every(c=>c.key==="a") && calls[1].clip_seconds===10,"no cloud file on wire");
+  assert(row.url.startsWith("blob:") && wall.rows[0].begin===row.begin,"shared clock");
+  assert(root.scrollWidth<=root.clientWidth+1,"mobile wall "+JSON.stringify([root.clientWidth,root.scrollWidth,
+    [...root.querySelectorAll("*")].filter(n=>n.getBoundingClientRect().right>root.getBoundingClientRect().right+1)
+      .map(n=>n.tagName+"."+n.id+":"+n.offsetWidth).slice(0,8)]));
+  wall.stop();
+  assert(!row.url && !row.video.hasAttribute("src"),"released");
+  el("mode").value="live";
+  el("mode").onchange();
+  await wall.start();
+  await new Promise(resolve=>setTimeout(resolve,30));
+  assert(wall.rows.every(r=>r.frames.length===1),"parallel frames");
+  wall.close();
+  assert(wall.rows.every(r=>!r.frames.length && !r.file.files.length),"buffer and input released");
+  root.remove();
+  return "Synchronized wall, cloud privacy, recording gaps, local buffering and cleanup OK";
+}

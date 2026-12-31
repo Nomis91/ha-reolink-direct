@@ -1,5 +1,16 @@
 # Panel bedienen
 
+## Aufnahmen und Synchronansicht
+
+Öffne **Allgemein → Kameraübersicht → Aufnahmen & Synchronansicht**. Wähle die Kameras über die Häkchen aus. Erst **Starten** oder **1 Stunde suchen** fordert die Bilder in dieser Ansicht an. Auch Akkukameras sind vorausgewählt. Entferne das Häkchen vor dem Start, wenn sie schlafen sollen.
+
+- **Live-Bilder** – Alle ausgewählten Kameras liefern parallel Einzelbilder. Stelle das Intervall auf 2, 5, 10 oder 30 Sekunden. Wähle bei langsamen Kameras eine Verzögerung von mindestens einem Intervall. Home Assistant vermerkt die Empfangszeit, die Kacheln zeigen die Abweichung zur gemeinsamen Uhr. Bei Aussetzern blendet die Ansicht veraltete Bilder aus. Mit Pause und Zeitregler kannst du bis zu 60 Sekunden zurückgehen, solange Bilder im Browser vorliegen. Pause puffert weiter. Stopp, Tabwechsel oder Ausblenden der Seite beendet neue Abrufe und leert den Bildpuffer.
+- **Kamera / SD-Karte** – Wähle Datum und Uhrzeit in der Ortszeit des Browsers. Die Suche zeigt pro Kanal bis zu 500 Aufnahmen der folgenden Stunde. Mit der Liste unter einer Kachel springst du für alle Kameras zum gleichen Zeitpunkt. Die Wiedergabe startet nach dem Laden über **Abspielen**. Wähle 0,5×, 1× oder 2× und gehe mit **Nächster Abschnitt** weiter. Bei Lücken bleibt die jeweilige Kachel leer. Prüfe bei Zeitversatz die Kamerauhren und Zeitzonen.
+- **Puffer und Qualität** – 5, 10 oder 15 Sekunden pro Kamera, maximal 6 MiB je Abschnitt. Beginne mit dem flüssigen Nebenstream. Versuche den Hauptstream, wenn nur dort Aufnahmen vorliegen. Modell, Firmware und Kamerakonto müssen die lokale Baichuan-Suche und Wiedergabe erlauben. Der Browser muss den Videocodec unterstützen. Die gemeinsame Wiedergabe ist stumm.
+- **Reolink Cloud** – Öffne die [Cloud-Bibliothek](https://cloud.reolink.com/user/cloud-library/) und lade das Video bei Reolink herunter. Wähle die Datei im aufgeklappten Cloud-Bereich bei der passenden Kamera aus. Prüfe den Clipbeginn, besonders bei Dateinamen ohne Zeitstempel. Wähle ein Suchfenster, das den Clip enthält. Die lokale Datei ersetzt für diese Kachel die SD-Aufnahme, bis du sie entfernst. Anmeldung und Download erfolgen bei Reolink. Die Integration liest das Cloud-Konto nicht automatisch aus. Die Datei bleibt im Browser.
+
+Die Ansicht steht Administratoren zur Verfügung. Zeitliche Übereinstimmung hängt bei Livebildern von Übertragungsdauer und Bildintervall ab, bei Aufnahmen von Kamerauhren, Suchgenauigkeit und Videodecoder.
+
 ## Woher kommt der Wert?
 
 Auf der Geräteseite zeigt der Zusatz am Namen die Quelle. **Kamera** steht für Meldungen, Streams und Einstellungen der Kamera. **Lokal** steht für die Verarbeitung in Home Assistant, etwa bei „Person im Bild“ oder der Geräuscherkennung. **Kamera + lokal** bedeutet, dass jede der beiden Quellen den Personensensor auslösen kann. **Wyoming** kennzeichnet die Worterkennung. Ob der Sprachdienst lokal oder in der Cloud arbeitet, hängt von seiner Einrichtung ab. Die Integration berechnet derzeit keine Werte direkt in der Cloud.

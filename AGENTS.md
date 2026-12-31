@@ -17,6 +17,8 @@ Bei jeder zukünftigen Änderung den Skill `$ui-ux-pro-max` einbeziehen. Vor all
 
 ## Erkenntnisse
 
+- **Synchronansicht** · Aufnahmen über eine gemeinsame Zeitachse abgleichen, fehlende Bilder als Lücke anzeigen und Browserdateien lokal verarbeiten. Beleg 2026-12-31 – Nutzerwunsch zur gepufferten Mehrkameraansicht und tests/dashboard.cjs.
+
 - **Entitätsquellen** · Neue Entitäten in `origin.py` und in beiden Sprachen nach dem Ursprung des Werts kennzeichnen. Bei gemischter Personenerkennung die mögliche Quelle vom aktuellen Auslöser unterscheiden. Beleg 2026-12-29 – Nutzerwunsch und `tests/test_entity_origin.py`.
 
 - **ECC** · Bei jeder Analyse und Entwicklung in Reolink Direct `ecc-conventions` anwenden. Für neue Funktionen und Fehlerbehebungen mit `tdd-workflow` zuerst das erwartete Verhalten als Test festhalten. Vor jedem Commit `review` und `verification-loop` verwenden. Den Git-Hook aktiv lassen. Bei Änderungen an Anmeldung, Berechtigungen oder privaten Daten zusätzlich `security-review` nutzen. Die Home-Assistant- und UI-Vorgaben gelten weiterhin. Beleg 2026-12-29 – Nutzerwunsch zur Verwendung von ECC.

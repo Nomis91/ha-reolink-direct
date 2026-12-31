@@ -15,6 +15,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
 
 from . import DOMAIN
+from .archive import read_archive
 from .load_test import LoadTest
 from .plan import channel_plan, update_plan
 from .tripwire import channel_line, update_line
@@ -153,7 +154,7 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status", "save_plan"]),
+    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "wall_frame", "archive", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status", "save_plan"]),
     vol.Optional("plan"): vol.Any(None, dict),
     vol.Optional("line"): vol.Any(None, dict),
     vol.Optional("check_view"): bool,
@@ -172,6 +173,9 @@ class Room:
     vol.Optional("channels"): [vol.All(str, vol.Length(min=1, max=200))],
     vol.Optional("key"): str,
     vol.Optional("thumbnail"): bool,
+    vol.Optional("archive_start"): vol.All(int, vol.Range(min=1, max=4102444800)),
+    vol.Optional("clip_seconds"): vol.All(int, vol.Range(min=0, max=15)),
+    vol.Optional("archive_stream"): vol.In(["main", "sub"]),
     vol.Optional("source"): vol.In(["both", "local", "camera"]),
     vol.Optional("room"): ROOM,
     vol.Optional("optics"): OPTICS,
@@ -242,6 +246,34 @@ async def room_command(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Kamera nicht geladen.")
         return
     entry, channel, scanner = cameras[msg["key"]]
+    if action in ("archive", "wall_frame"):
+        from homeassistant.components import ffmpeg
+
+        coordinator = entry.runtime_data
+        try:
+            async with asyncio.timeout(45), coordinator.media_gate:
+                if action == "wall_frame":
+                    frame = await scanner.snapshot("sub")
+                    captured = dt_util.utcnow().timestamp()
+                    if not frame:
+                        raise ValueError("no_frame")
+                    jpeg, _ = await hass.async_add_executor_job(preview, frame, 480)
+                    result = {"jpeg": jpeg, "time": captured}
+                else:
+                    if "archive_start" not in msg:
+                        raise ValueError("invalid_range")
+                    async with coordinator.playback_locks.setdefault(channel, asyncio.Lock()):
+                        result = await read_archive(
+                            scanner.host, channel, msg["archive_start"], msg.get("archive_stream", "sub"),
+                            msg.get("clip_seconds", 0), ffmpeg.get_ffmpeg_manager(hass).binary,
+                            dt_util.now().tzinfo,
+                        )
+        except Exception as exc:
+            code = "clip_too_large" if isinstance(exc, ValueError) and str(exc) == "clip_too_large" else "media_failed"
+            connection.send_error(msg["id"], code, code)
+            return
+        connection.send_result(msg["id"], result)
+        return
     if action == "save_plan":
         if "plan" not in msg or msg.get("room_revision") != scanner.room.check.revision:
             connection.send_error(msg["id"], "plan_conflict", "plan_conflict")
@@ -457,7 +489,7 @@ async def setup_panel(hass):
         StaticPathConfig("/reolink_direct_static/analysis.js", str(directory / "analysis.js"), False),
         StaticPathConfig("/reolink_direct_static/spatial.js", str(directory / "spatial.js"), False),
         *[StaticPathConfig(f"/reolink_direct_static/{name}.js", str(directory / f"{name}.js"), False)
-          for name in ("cards", "plan_view", "plan_editor", "nextfloor")],
+          for name in ("cards", "plan_view", "plan_editor", "nextfloor", "archive")],
         StaticPathConfig("/reolink_direct_static/locale", str(directory / "translations"), False),
         StaticPathConfig("/reolink_direct_static/brand", str(directory / "panel_brand"), False),
     ])
@@ -467,5 +499,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=02100", require_admin=True,
+        module_url=url + "?v=02300", require_admin=True,
     )

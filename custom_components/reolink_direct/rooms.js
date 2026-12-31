@@ -951,8 +951,12 @@ class ReolinkRooms extends HTMLElement {
       if(el("previewAuto").checked)this.fetchPreview();
     };
     el("previewMarks").onchange=()=>this.drawPreview();
-    el("cameraOverview").closest?.("details")?.addEventListener("toggle",()=>this.scheduleOverview());
+    el("cameraOverview").closest?.("details")?.addEventListener("toggle",event=>{
+      if(!event.target.open && el("archivePanel").open)el("archivePanel").open=false;
+      this.scheduleOverview();
+    });
     this.onPreviewVisibility=()=>{
+      if(document.hidden)this.wall?.stop();
       this.spatial?.sync();
       this.analysis?.timeline.sync();
       this.scheduleOverview();
@@ -975,6 +979,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   disconnectedCallback(){
+    this.wall?.close();
     this.spatial?.close();
     this.analysis?.timeline.sync();
     clearTimeout(this.tileTimer);
@@ -1456,6 +1461,10 @@ class ReolinkRooms extends HTMLElement {
           <details class="roomCard" open>
             <summary><span data-label="overviewTitle"></span></summary>
             <div class="overviewStats" id="overviewStats"></div>
+            <details id="archivePanel">
+              <summary id="archiveTitle"></summary>
+              <div id="archiveBody"></div>
+            </details>
             <div class="row"><button id="reportBug" type="button" aria-haspopup="dialog"><span id="bugCaption"></span></button></div>
             <div class="filterBar" id="filterBar">
               <input type="search" id="cameraSearch" data-placeholder="searchCams" data-aria-label="searchCams">
@@ -1628,6 +1637,22 @@ class ReolinkRooms extends HTMLElement {
     this.localize();
     this.updateBrand();
     const el = this.el;
+    el("archivePanel").ontoggle=async()=>{
+      if(!el("archivePanel").open){
+        this.wall?.close();
+        this.scheduleOverview();
+        return;
+      }
+      clearTimeout(this.tileTimer);
+      try{
+        const {ArchiveWall}=await import("/reolink_direct_static/archive.js?v=02300");
+        if(el("archivePanel").open && this.generalOpen && this.isConnected && !this.wall){
+          this.wall=new ArchiveWall(this,el("archiveBody"));
+        }
+      }catch{
+        el("archiveBody").textContent=this.language==="de"?"Modul konnte nicht geladen werden.":"Module failed to load.";
+      }
+    };
     el("reportBug").onclick=()=>openReport(this);
     if(el("reportBug").prepend)el("reportBug").prepend(this.icon("bug"));
     el("guideToggle").onclick=()=>{
@@ -1933,6 +1958,8 @@ class ReolinkRooms extends HTMLElement {
   }
 
   localize(){
+    this.el("archiveTitle").textContent=this.language==="de"?"Aufnahmen & Synchronansicht":"Recordings & synchronized view";
+    this.wall?.localize();
     this.el("bugCaption").textContent=this.language==="de"?"Fehler melden":"Report bug";
     this.refreshHelp();
     this.analysis?.localize();
@@ -2205,6 +2232,7 @@ class ReolinkRooms extends HTMLElement {
 
   scheduleOverview(){
     clearTimeout(this.tileTimer);
+    if(this.el("archivePanel")?.open)return;
     const overview=this.el("cameraOverview");
     if(!this.isConnected || document.hidden || !this.generalOpen || !overview.closest("details")?.open)return;
     if(["running","stopping"].includes(this.loadReport?.state)){
@@ -2327,6 +2355,10 @@ class ReolinkRooms extends HTMLElement {
     const cameras=!!this.cameraTabs;
     const general=!!this.generalOpen;
     el("general").hidden=!general;
+    if(!general && el("archivePanel")?.open){
+      el("archivePanel").open=false;
+      this.wall?.stop();
+    }
     if(!general){clearTimeout(this.loadTimer);clearTimeout(this.tileTimer);}
     else if(el("loadPanel").open && !this.loadRequest)this.loadCommand("load_status");
     const showVision=!general && this.currentView==="detection" && !!this.camera;

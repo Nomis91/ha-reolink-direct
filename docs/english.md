@@ -1,5 +1,14 @@
 # Reolink Direct · User guide
 
+## Recordings and synchronized view
+
+Open **General → Camera overview → Recordings & synchronized view** as an administrator. Select cameras before starting. Frequent capture can wake battery cameras.
+
+- **Live snapshots** – The browser requests frames in parallel every 2, 5, 10 or 30 seconds. Set a delay of at least one interval for slower cameras. Timestamps reflect reception in Home Assistant. Pause continues buffering up to 60 seconds in memory. Stop or leave the view to clear the buffer. Missing or stale frames are hidden.
+- **Camera / SD card** – Select a browser-local start time and search the following hour for up to 500 recordings per camera. Choose a clip from any tile to move all cameras together. Play, pause, scrub or advance by section at 0.5×, 1× or 2×. Keep camera clocks aligned. Playback is muted and requires Baichuan recording support and a compatible browser codec.
+- **Video buffer** – Choose 5, 10 or 15 seconds per camera, limited to 6 MiB per clip. Try Fluent first, then Clear if only the main stream is recorded.
+- **Cloud** – Download a clip from the [Reolink Cloud Library](https://cloud.reolink.com/user/cloud-library/). Choose it under its camera, check the start time and search a window containing that clip. It replaces that camera’s SD recording until removed. Files stay in this browser. Sign-in and download take place at Reolink. The integration does not automatically sync the cloud account.
+
 ## Entity sources
 
 **Camera** identifies camera events, streams and settings. **Local** means Home Assistant processes the value. **Camera + local** means either source can trigger the person sensor. **Wyoming** marks keyword detection. The speech server determines whether transcription runs locally or in the cloud. The integration currently performs no direct cloud inference. Custom entity names take precedence.
