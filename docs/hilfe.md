@@ -1397,4 +1397,9 @@ Zeigt den aktuellen Stand oder das letzte Ergebnis seit dem Start von Home Assis
 <a name="linkrefresh"></a>
 ### Status aktualisieren
 
-Unter Allgemein → Kameraübersicht → Verbindungsstatus siehst du auch fehlgeschlagene Kameras. Ein erneuter Statusabruf weckt die Kamera nicht. Bei einer Argus wartet die Integration beim Verbindungsfehler bis zu 18 Sekunden auf ein passendes Router-Signal und versucht den Aufbau einmal erneut. Weitere Wiederholungen plant Home Assistant. Bei einem Anmeldefehler prüfe das lokale Kamerakonto.
+Öffne **Allgemein → Kameraübersicht → Verbindungsstatus**. Wenn keine Kamera geladen ist, erscheint der Status direkt. **Status aktualisieren** weckt die Kamera nicht. Der letzte erfolgreiche Kontakt bleibt über einen Neustart erhalten. Die Integration speichert die Uhrzeit gebündelt, bei einem abrupten Stromausfall kann sie bis zu fünf Minuten zurückliegen.
+
+- **Schlafmodus** ist bei Akkukameras normal. Eine übersprungene Abfrage ändert den letzten Kontakt nicht.
+- **Zeitüberschreitung** zeigt, ob der Verbindungsaufbau, der Statusabruf oder der Ereignisabruf betroffen ist. Beim Start wartet eine Argus bis zu 18 Sekunden auf einen einmaligen Neuversuch. Danach übernimmt Home Assistant. Der Ereignisabruf der eigenständigen Argus 3 Pro verlängert die Pause bei Fehlern auf bis zu zwei Minuten.
+- **Nächster Versuch** zeigt die bekannte Ortszeit des Browsers. Sobald der Router die Kamera über einen `device_tracker` mit passender `ip` als `home` meldet, kann sich ein Versuch pro Ausfall vorziehen. Auch ohne diesen Tracker laufen die geplanten Versuche weiter.
+- **Anmeldung** erfordert die Prüfung der lokalen Kamerazugangsdaten in Home Assistant. Behalte den vorhandenen Eintrag, damit die Entitäts-IDs gleich bleiben. Lade die Seite neu, wenn die Kamera nach der Rückkehr noch in der Auswahl fehlt.

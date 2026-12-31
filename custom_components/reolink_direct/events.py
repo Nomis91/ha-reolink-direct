@@ -9,8 +9,8 @@ TRIGGERS = {"MOTION": "motion", "PERSON": "people", "VEHICLE": "vehicle",
 
 async def read_index(host, channel, seconds, *, file_only=False):
     """Use event metadata, falling back to the older recording type flags."""
+    from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
     from reolink_aio.typings import VOD_trigger
-    from reolink_aio.exceptions import ReolinkError
 
     now = host.time() or datetime.now(host.timezone())
     now = now.replace(tzinfo=None)
@@ -29,6 +29,8 @@ async def read_index(host, channel, seconds, *, file_only=False):
             try:
                 async with asyncio.timeout(7):
                     _, groups = await host.baichuan.search_vod_type(channel, start, now)
+            except CredentialsInvalidError:
+                raise
             except (ReolinkError, NotImplementedError, AttributeError, TimeoutError, ValueError, OSError):
                 file_only = True
             else:
@@ -50,8 +52,9 @@ async def read_index(host, channel, seconds, *, file_only=False):
 class AlarmIndex:
     """Monitor native recording triggers independently of image detection."""
 
-    def __init__(self, owner):
+    def __init__(self, owner, link=None):
         self.owner = owner
+        self.link = link
         self.last = {}
         self.locks = {}
         self.seen = {}
@@ -114,13 +117,27 @@ class AlarmIndex:
                 "replay_trigger": None if failed else result.get("replay_trigger"),
                 "seconds_ago": {} if failed else result.get("seconds_ago", {}),
             }
-            await asyncio.sleep(max(1, interval - (monotonic() - started)))
+            if self.link and (self.link.failure or "").startswith("auth_"):
+                return
+            delay = max(1, interval - (monotonic() - started))
+            if failed and self.link and (self.link.failure or "").startswith("events_"):
+                if await self.link.wait(delay):
+                    self.last.pop(channel, None)
+            else:
+                await asyncio.sleep(delay)
 
 
     async def check(self, channel, *, diagnostic=False):
         owner = self.owner
         if not owner.direct_events:
             return {"status": "push"}
+        if self.link and self.link.failure:
+            if self.link.failure.startswith("auth_"):
+                return {"status": "failed", "error": "CredentialsInvalidError"}
+            if (not diagnostic and channel in self.watchers and self.link.retry
+                    and self.link.failure.startswith("events_")):
+                # A concurrent snapshot must respect the monitor's retry delay.
+                return self.diagnostic.get(channel, {"status": "busy"})
         lock = self.locks.setdefault(channel, asyncio.Lock())
         interval = 9 if channel in self.watchers else 15
         if not diagnostic and (lock.locked() or monotonic() - self.last.get(channel, -1000) < interval):
@@ -144,10 +161,25 @@ class AlarmIndex:
                 if method == "files" and not file_only:
                     self.retry_after[channel] = monotonic() + 300
             except Exception as exc:
+                if self.link:
+                    from reolink_aio.exceptions import (
+                        CredentialsInvalidError,
+                        ReolinkConnectionError,
+                    )
+
+                    if isinstance(exc, CredentialsInvalidError):
+                        self.link.failed("auth", exc)
+                        if owner.config_entry.state.value != "loaded":
+                            raise
+                        owner.config_entry.async_start_reauth(owner.hass)
+                    elif isinstance(exc, (TimeoutError, OSError, ReolinkConnectionError)):
+                        self.link.failed("events", exc)
                 if timeline := getattr(owner, "timeline", None):
                     timeline.gap(channel, "recording_index", exc)
                 result = {"status": "failed", "error": type(exc).__name__}
             else:
+                if self.link:
+                    self.link.success()
                 if timeline := getattr(owner, "timeline", None):
                     timeline.report(channel, {}, "recording_index")
                 result = {"status": "ok", "seconds_ago": recent, "index": method, "count": count,

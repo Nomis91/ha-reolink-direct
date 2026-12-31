@@ -435,6 +435,7 @@ const PANEL_TEXT = {
   noHits: {"de":"Keine Treffer auf der eingemessenen Fläche.","en":"No detections inside the calibrated area."},
   clearConfirm: {"de":"Einmessung und Bereiche dieser Kamera löschen?","en":"Delete this camera’s calibration and zones?"},
   noCamera: {"de":"Keine Kamera geladen. Richte zuerst eine Kamera in Reolink Direct ein.","en":"No camera loaded. Set up a camera in Reolink Direct first."},
+  offlineCameras: {"de":"Keine Kamera geladen. Sobald eine Kamera wieder verbunden ist, lade die Seite neu.","en":"No cameras loaded. Reload the page once a camera reconnects."},
   wait: {"de":"Bitte warten …","en":"Please wait …"},
   unreachable: {"de":"Kamera nicht erreichbar.","en":"Camera unreachable."},
   dirty: {"de":"Änderungen noch nicht gespeichert.","en":"Unsaved changes."},
@@ -1239,6 +1240,7 @@ class ReolinkRooms extends HTMLElement {
         main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;
           gap:16px;padding-block:20px max(32px,env(safe-area-inset-bottom))}
         .wide{grid-column:1/-1;min-width:0}
+        #linkRows p{overflow-wrap:anywhere;line-height:1.55}
         .row,.filterBar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
         .helpPair{display:inline-flex;align-items:center;min-width:0;max-width:100%;gap:2px}
         .helpPair:has(>label){display:flex;flex:1 1 190px}
@@ -1475,7 +1477,7 @@ class ReolinkRooms extends HTMLElement {
           <details class="roomCard" open>
             <summary><span data-label="overviewTitle"></span></summary>
             <div class="overviewStats" id="overviewStats"></div>
-            <details id="linkPanel">
+            <details id="linkPanel" class="wide">
               <summary id="linkTitle"></summary>
               <button type="button" id="linkRefresh"></button>
               <div id="linkRows" role="status"></div>
@@ -1948,7 +1950,11 @@ class ReolinkRooms extends HTMLElement {
       }
       else{
         el("contextRow").hidden=el("tabStrip").hidden=true;
-        this.status(()=>this.t("noCamera"));
+        if(this.links.length){
+          el("panelState").after(el("linkPanel"));
+          el("linkPanel").open=true;
+        }
+        this.status(()=>this.t(this.links.length?"offlineCameras":"noCamera"));
       }
     });
   }
@@ -2025,8 +2031,12 @@ class ReolinkRooms extends HTMLElement {
   showLinks(entries=[]){
     this.links=entries;
     const de=this.language==="de";
-    const phases=de?{setup:"Verbindungsaufbau",auth:"Anmeldung",poll:"Statusabruf"}:
-      {setup:"Connection",auth:"Login",poll:"Polling"};
+    const phases=de?{setup:"Verbindungsaufbau",auth:"Anmeldung",poll:"Statusabruf",events:"Ereignisabruf"}:
+      {setup:"Connection",auth:"Login",poll:"Polling",events:"Event query"};
+    const states=de?{loaded:"Verbunden",setup_in_progress:"Verbindungsaufbau läuft",setup_retry:"Wartet auf Neuversuch",
+      setup_error:"Einrichtung fehlgeschlagen",not_loaded:"Nicht geladen"}:
+      {loaded:"Connected",setup_in_progress:"Connecting",setup_retry:"Waiting to retry",
+      setup_error:"Setup failed",not_loaded:"Not loaded"};
     const date=val=>val?new Date(val).toLocaleString(this.language):"–";
     const root=this.el("linkRows");
     root.replaceChildren();
@@ -2035,12 +2045,17 @@ class ReolinkRooms extends HTMLElement {
       title.textContent=entry.name;
       const [phase,reason]=(entry.failure||"").split("_");
       const status=phase?phases[phase]+" · "+(reason==="timeout"?(de?"Zeitüberschreitung":"Timeout"):(de?"Fehler":"Error")):
-        entry.state==="loaded"?(de?"Verbunden":"Connected"):entry.state;
+        entry.sleeping?(de?"Schlafmodus":"Sleeping"):states[entry.state] || (de?"Nicht verfügbar":"Unavailable");
       block.append(title," · "+status,document.createElement("br"),
-        (de?"Letzter Erfolg: ":"Last success: ")+date(entry.last_ok));
-      if(phase && phase!=="auth")block.append(document.createElement("br"),
-        (de?"Nächster Versuch: ":"Next attempt: ")+(entry.retry?date(entry.retry):
-          (de?"Home Assistant plant den Neuversuch":"Home Assistant schedules the retry")));
+        (de?"Letzter Kontakt: ":"Last contact: ")+date(entry.last_ok));
+      if(phase==="auth")block.append(document.createElement("br"),
+        de?"Lokale Anmeldedaten in Home Assistant prüfen.":"Check the local camera credentials in Home Assistant.");
+      else if(phase){
+        const next=entry.retry?date(entry.retry):entry.state==="setup_retry"?
+          (de?"Home Assistant plant den Neuversuch":"Home Assistant schedules the retry"):
+          (de?"Noch kein Zeitpunkt bekannt":"Time not yet known");
+        block.append(document.createElement("br"),(de?"Nächster Versuch: ":"Next attempt: ")+next);
+      }
       root.append(block);
     }
   }
@@ -2783,7 +2798,12 @@ class ReolinkRooms extends HTMLElement {
 
   paint(){
     const el=this.el;
-    if(!this.camera){this.shadowRoot.querySelectorAll("button,input,select").forEach(f=>f.disabled=true);return;}
+    if(!this.camera){
+      this.shadowRoot.querySelectorAll("button,input,select").forEach(f=>{
+        f.disabled=this.busy || !el("linkPanel").contains(f);
+      });
+      return;
+    }
     el("revert").disabled=this.busy || !this.edited;
     el("estimate").disabled=el("checkLens").disabled=this.busy || this.points.length!==4;
     el("scan").disabled=this.busy || !this.camera.room || this.edited;

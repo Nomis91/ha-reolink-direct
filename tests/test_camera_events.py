@@ -1,8 +1,8 @@
 """Regression checks for direct camera event reports and floor plan setup."""
 import ast
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
-import unittest
 from unittest.mock import Mock
 
 ROOT = Path(__file__).resolve().parents[1] / "custom_components/reolink_direct"
@@ -170,7 +170,8 @@ class NativeIndexTests(unittest.IsolatedAsyncioTestCase):
         )
         host = SimpleNamespace(time=lambda: now, baichuan=index)
         with patch.dict(sys.modules, {"reolink_aio.typings":SimpleNamespace(VOD_trigger=Trigger),
-                                      "reolink_aio.exceptions":SimpleNamespace(ReolinkError=OSError)}):
+                                      "reolink_aio.exceptions":SimpleNamespace(
+                                          ReolinkError=OSError, CredentialsInvalidError=PermissionError)}):
             recent, method, count = await scope["read_index"](host, 0, 60)
             self.assertEqual(method, "files")
             self.assertEqual(count, 2)

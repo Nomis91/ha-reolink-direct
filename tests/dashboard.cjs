@@ -135,6 +135,11 @@ async function exercise(){
   sessionId=(await cmd("Target.attachToTarget",{targetId,flatten:true})).sessionId;
   await cmd("Runtime.enable");
   const size=(width,height)=>cmd("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
+  await run("import('"+mod("rooms.js")+"').then(()=>true)");
+  for(const [w,language] of [[320,"de"],[375,"en"]]){
+    await size(w,740);
+    console.log(await run("("+checkRecovery.toString()+")("+JSON.stringify(language)+")"));
+  }
   await size(375,812);
   await run("(async()=>{await import('"+mod("cards.js")+"');await import('"+mod("nextfloor.js")+"');window.PlanLink=(await import('"+mod("plan_editor.js")+"')).PlanLink;window.project=(await import('"+plan+"')).project;return true})()");
   await run("import('"+mod("archive.js")+"').then(module=>{window.archiveModule=module;return true})");
@@ -154,6 +159,38 @@ async function exercise(){
   }
   completed=true;
 })().catch(err=>{console.error(String(err).slice(0,480));process.exitCode=1;}).finally(()=>chrome.kill());
+
+async function checkRecovery(language){
+  const panel=document.createElement("reolink-direct-rooms");
+  document.body.style.margin="0";
+  document.body.append(panel);
+  const de=language==="de";
+  let connections=[{name:"Argus"+"A".repeat(60),state:"setup_retry",failure:"setup_timeout"}];
+  const actions=[];
+  panel.hass={locale:{language},themes:{darkMode:de},callWS:async ({action})=>{
+    actions.push(action);
+    return {connections,cameras:[],profiles:{},classes:{}};
+  }};
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const el=id=>panel.shadowRoot.getElementById(id);
+  const box=el("linkPanel");
+  if(!box.open||!box.offsetHeight||box.scrollWidth>box.clientWidth+1||
+      box.getBoundingClientRect().right>innerWidth+1||!box.innerText.includes(de?"Zeitüberschreitung":"Timeout")||
+      !box.innerText.includes("Home Assistant"))throw Error("Offline diagnostics hidden or clipped: "+box.innerText);
+  connections=[{name:"A",state:"loaded",sleeping:true},
+    {name:"B",state:"loaded",failure:"events_timeout",retry:"2025-01-01T10:00:00Z"},
+    {name:"C",state:"setup_error",failure:"auth_error"}];
+  el("linkRefresh").focus();
+  if(panel.shadowRoot.activeElement!==el("linkRefresh"))throw Error("Refresh is not focusable");
+  await el("linkRefresh").onclick();
+  for(const text of de?["Schlafmodus","Ereignisabruf","Nächster Versuch","Anmeldedaten"]:
+                        ["Sleeping","Event query","Next attempt","credentials"]){
+    if(!box.innerText.includes(text))throw Error("Missing status: "+text);
+  }
+  if(actions.some(action=>action!=="list"))throw Error("Unexpected camera request");
+  panel.remove();
+  return "Offline recovery, refresh and keyboard focus OK: "+language+" "+innerWidth;
+}
 
 async function checkProtection(language){
   const host=document.createElement("section");

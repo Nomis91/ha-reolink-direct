@@ -1,13 +1,17 @@
 """Local standalone Reolink cameras."""
 import asyncio
 import logging
-from time import monotonic
 from datetime import timedelta
+from time import monotonic
 
 from homeassistant.components import webhook
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers.device_registry import DeviceInfo
-from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    CoordinatorEntity,
+    DataUpdateCoordinator,
+    UpdateFailed,
+)
 from reolink_aio.api import Host
 from reolink_aio.enums import ConnectionEnum
 from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
@@ -24,8 +28,8 @@ def connect(data):
 
 from .events import AlarmIndex
 from .origin import origin_for
+from .recovery import initialize, setup_recovery
 from .timeline import Timeline
-from .recovery import Connection, initialize
 
 
 class CameraCoordinator(DataUpdateCoordinator):
@@ -33,7 +37,7 @@ class CameraCoordinator(DataUpdateCoordinator):
         super().__init__(hass, _LOGGER, name=entry.title, config_entry=entry,
                          update_interval=timedelta(minutes=5))
         self.host = host
-        self.link = hass.data.setdefault(DOMAIN + "_links", {}).setdefault(entry.entry_id, Connection())
+        self.link = hass.data[DOMAIN + "_links"][entry.entry_id]
         self.control_lock = asyncio.Lock()
         self.media_gate = asyncio.Semaphore(2)
         self.playback_locks = {}
@@ -43,7 +47,7 @@ class CameraCoordinator(DataUpdateCoordinator):
         self.timeline = Timeline()
         self.last_alarm = {}
         self.alarm_source = {}
-        self.alarm_index = AlarmIndex(self)
+        self.alarm_index = AlarmIndex(self, self.link)
         self.last_request = None
         self.expiry = {}
 
@@ -115,6 +119,8 @@ class CameraCoordinator(DataUpdateCoordinator):
         try:
             async with asyncio.timeout(10):
                 await self.host.baichuan.send(cmd_id=31, ch_id=251, retry=1)
+        except CredentialsInvalidError:
+            raise
         except (ReolinkError, OSError, TimeoutError) as err:
             for channel in self.host.channels:
                 self.timeline.gap(channel, "baichuan", err)
@@ -127,19 +133,22 @@ class CameraCoordinator(DataUpdateCoordinator):
                 if any(not self.host.sleeping(ch) for ch in self.host.channels):
                     await self.request_events()
                     for channel in self.host.channels:
-                        if not self.host.sleeping(channel):
+                        if channel not in self.alarm_index.watchers and not self.host.sleeping(channel):
                             await self.alarm_index.check(channel)
             else:
                 await self.host.baichuan.check_subscribe_events()
                 self.observe_events("poll")
         except CredentialsInvalidError as err:
+            self.link.failed("auth", err)
             raise ConfigEntryAuthFailed from err
         except (ReolinkError, OSError, TimeoutError) as err:
             self.link.failed("poll", err, self.update_interval)
             for channel in self.host.channels:
                 self.timeline.gap(channel, "poll", err)
             raise UpdateFailed("Kamera nicht erreichbar") from err
-        self.link.success()
+        # get_states(wake=False) can return without contacting a battery camera.
+        if not self.host.is_battery:
+            self.link.success()
         return self.host
 
 
@@ -167,12 +176,14 @@ class CameraEntity(CoordinatorEntity):
 
 async def async_setup(hass, config):
     from .rooms import setup_panel
+    await setup_recovery(hass, DOMAIN)
     await setup_panel(hass)
     return True
 
 
 async def async_remove_entry(hass, entry):
-    hass.data.get(DOMAIN + "_links", {}).pop(entry.entry_id, None)
+    if link := hass.data.get(DOMAIN + "_links", {}).pop(entry.entry_id, None):
+        link.changed()
     from .rooms import Room
     for channel in entry.data.get("room_channels", []):
         await Room(hass, entry, channel).store.async_remove()
@@ -206,8 +217,9 @@ async def async_setup_entry(hass, entry):
         else:
             await host.baichuan.subscribe_events(webhook.async_generate_url(hass, hook, prefer_external=False))
         await coordinator.async_config_entry_first_refresh()
-        from .audio import Monitor
         from homeassistant.components import ffmpeg
+
+        from .audio import Monitor
         from .microphone import Microphone, available
 
         coordinator.direct_audio = {}

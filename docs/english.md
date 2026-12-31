@@ -204,4 +204,8 @@ In live mode enable automatic delay and select a maximum. The last five requests
 
 In Recordings open Events, filter by camera, type and source and choose 0, 2 or 4 seconds of pre-roll. Select a timestamp to move all tiles together. SD event metadata depends on the camera. The local log holds 200 entries per channel since startup. Up to 500 markers are shown per channel. Missing metadata and missing recordings are distinct.
 
-Camera overview → Connection status shows cached diagnostics and the next known retry. During startup Argus cameras retry once after 18 seconds or earlier when their router tracker returns. Home Assistant schedules further attempts.
+**General → Camera overview → Connection status** shows the last successful contact, failure stage and next known attempt in your browser’s local time. If no cameras load, the status opens automatically. **Refresh status** reads cached data without waking the camera. Reload the page after recovery if the camera selector is still missing.
+
+After a temporary startup failure, an Argus retries once after 18 seconds. Home Assistant schedules further attempts. When the exact time is unavailable, the panel indicates that Home Assistant manages the retry. During operation, the standalone Argus 3 Pro event query backs off to 20, 40, 80 and at most 120 seconds after failures. Success restores the normal 10-second interval.
+
+A local router tracker (`device_tracker` returning to `home` with an `ip` attribute matching the configured camera IP) can advance one pending attempt per outage. Without a matching tracker, scheduled attempts still run. Sleep alone does not trigger an extra attempt. For a login error, update the local camera credentials through the Home Assistant notification.

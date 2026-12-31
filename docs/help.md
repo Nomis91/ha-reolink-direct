@@ -1397,4 +1397,9 @@ Opens the load test under General. Set the suggested intervals individually for 
 <a name="linkrefresh"></a>
 ### Refresh status
 
-Open General → Camera overview → Connection status. Refresh reads cached diagnostics without waking the camera. After an Argus connection failure the integration waits up to 18 seconds for a matching router signal before a single retry. Home Assistant schedules further retries. Check local credentials on authentication failure.
+Open **General → Camera overview → Connection status**. If no cameras load, the status opens automatically. **Refresh status** does not wake the camera. The last successful contact survives a restart. Writes are batched, so an abrupt power loss may leave the saved time up to five minutes behind.
+
+- **Sleeping** is normal for battery cameras. Skipping a poll leaves the last contact unchanged.
+- **Timeout** identifies setup, polling or the event query. At startup an Argus waits up to 18 seconds for one retry. Home Assistant schedules subsequent attempts. The standalone Argus 3 Pro event query backs off to a maximum of two minutes after failures.
+- **Next attempt** shows the known retry time in your browser’s local time. When the router reports a `device_tracker` with the matching `ip` as `home`, one attempt per outage can run early. Scheduled retries still work without this tracker.
+- **Login** errors require checking the local camera credentials in Home Assistant. Keep the existing entry to preserve entity IDs. Reload the page if the camera selector is still missing after recovery.
