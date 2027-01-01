@@ -140,6 +140,12 @@ Speichert den Assistentenschritt. Geänderte Regler separat übernehmen.
 
 Öffne **Allgemein → Kameraübersicht → Fehler melden**. Gib Überschrift und Beschreibung ein. Unter **Technische Angaben auswählen** kannst du einzelne Daten entfernen. Prüfe Text und Screenshot auf private Informationen. Speichere das Vorschaubild als PNG und hänge es auf GitHub mit der Büroklammer an. GitHub lädt Anhänge sofort hoch. Beim Öffnen von GitHub stehen Titel und Bericht in der URL und damit möglicherweise im Browserverlauf. Prüfe vor dem Veröffentlichen dein öffentliches Profil und den Entwurf.
 
+<a name="openmoment"></a>
+
+### Ereignis öffnen
+
+Ein Link aus einer Benachrichtigung zeigt in der Kameraübersicht den Zeitpunkt des Ereignisses. Prüfe bei Bedarf vorher unter **Aufnahmen & Synchronansicht**, welche Kameras ausgewählt sind. Tippe auf **Ereignis öffnen**, um ab diesem Zeitpunkt nach Aufnahmen zu suchen. Der Abruf kann Akkukameras wecken. Gibt es zu diesem Zeitpunkt keine Aufnahme, wähle auf der [Zeitachse](archive-upgrade.md#eine-szene-auf-mehreren-kameras-prüfen) eine frühere Startzeit.
+
 <a name="overviewtitle"></a>
 
 ### Kameraübersicht

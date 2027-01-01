@@ -95,6 +95,12 @@
       "invalid_source": "Select a streaming camera with RTSP audio. An alternative source requires a single-channel device."
     }
   },
+  "issues": {
+    "camera_health": {
+      "title": "Check connection to {camera}",
+      "description": "Channel {channel} lost its connection or failed repeatedly to capture a frame. Check power and network. Open Camera health & automation in the Direct camera overview."
+    }
+  },
   "entity": {
     "binary_sensor": {
       "recording_overdue": {
@@ -233,6 +239,15 @@
       },
       "detected_objects": {
         "name": "Detected objects · Local"
+      },
+      "camera_health": {
+        "name": "Camera health · Local",
+        "state": {
+          "pending": "Awaiting data",
+          "ok": "OK",
+          "warning": "Warning",
+          "problem": "Problem"
+        }
       },
       "camera_perspective": {
         "name": "Camera perspective · Local",

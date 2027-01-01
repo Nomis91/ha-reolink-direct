@@ -148,6 +148,8 @@ async function exercise(){
   await run("import('"+mod("settings.js")+"').then(module=>{window.Settings=module.CameraSettings;return true})");
   console.log(await run("("+checkWall.toString()+")()"));
   console.log(await run("("+checkWallTiming.toString()+")()"));
+  await run("import('"+mod("insights.js")+"').then(module=>{window.Insights=module.Insights;return true})");
+  console.log(await run("("+checkInsights.toString()+")()"));
   console.log(await run("("+checkEventTracks.toString()+")()"));
   console.log(await run("("+exercise.toString()+")()"));
   for(const [w,h,language,full] of [[375,812,"de",false],[812,375,"en",true],[320,700,"en",false],[1120,830,"de",false]]){
@@ -161,6 +163,42 @@ async function exercise(){
   }
   completed=true;
 })().catch(err=>{console.error(String(err).slice(0,480));process.exitCode=1;}).finally(()=>chrome.kill());
+
+async function checkInsights(){
+  const root=document.createElement("div"),calls=[];
+  root.style.width="284px";
+  document.body.append(root);
+  const cameras=Array.from({length:7},(_,i)=>({key:"cam"+i,name:"Hof <b>"+i+"</b> · Balkon Südwest",plan:{config:null}}));
+  const panel={cameras,camera:cameras[0],language:"de",objectNames:[["Person","Person"]],
+    api:async(action,{command,key,preferences})=>{
+      calls.push({action,command,key,preferences});
+      return {config:{profile:"off",index:false,targets:[],tracking:false,window:90,notify:"",repairs:false,
+        presence:"",kinds:["people"],media:"text",duration:30,cooldown:180,quiet_from:"00:00",quiet_to:"00:00",revision:"abc"},
+        services:["mobile_app_test_phone"],people:["person.guest"],resources:{memory:36,load:.7},
+        health:cameras.map(c=>({key:c.key,state:"ok",total:5,interval:10,auto:true,index:"off",notify:"off",outages:0,timeouts:0})),
+        tracks:[],rated:[],sample:{id:"abc",at:1720000000,phase:"day",positions:[{type:"person",confidence:.9,image_x_pct:80,image_y_pct:60}]},
+        history:{"person/day":{correct:0,false:3,wrong:0,missed:0,cells:{"0-1":3},minimum:0,suggestion:.7}}};
+    }};
+  const view=new window.Insights(panel,root);
+  await view.load();
+  const ui=root.shadowRoot;
+  if(ui.querySelectorAll(".health").length!==7||ui.querySelector("b"))throw Error("health cards or unsafe name");
+  ui.querySelectorAll("details").forEach(d=>d.open=true);
+  if(root.scrollWidth>root.clientWidth+1)throw Error("narrow automation controls overflow "+root.scrollWidth);
+  const profile=ui.querySelector('[name="profile"]');
+  profile.value="eco";profile.dispatchEvent(new Event("input",{bubbles:true}));
+  if(!view.dirty)throw Error("draft not tracked");
+  ui.querySelector('form').requestSubmit();
+  await new Promise(resolve=>setTimeout(resolve,10));
+  const saved=calls.at(-1);
+  if(saved.command!=="save"||saved.preferences.profile!=="eco"||saved.preferences.revision!=="abc"||saved.key!=="cam0")throw Error("save automation draft");
+  panel.language="en";view.localize();
+  ui.querySelector('[data-verdict="false"]').click();
+  await new Promise(resolve=>setTimeout(resolve,10));
+  if(calls.at(-1).preferences.verdict!=="false"||calls.at(-1).preferences.id!=="abc")throw Error("feedback not tied to sample");
+  root.remove();
+  return "Health, profiles, feedback, narrow automation UI OK";
+}
 
 async function checkRecovery(language){
   const panel=document.createElement("reolink-direct-rooms");
@@ -297,8 +335,9 @@ async function checkWall(){
   const panel={generalOpen:true,language:"de",cameras:[{key:"a",name:"Door"},{key:"b",name:"Yard"}],
     scheduleOverview(){},api:async(action,args)=>{
       calls.push({action,...args});
-      if(action==="wall_frame")return {time:Date.now()/1000,jpeg:"AA=="};
-      if(args.clip_seconds)return {mp4:"AAAA"};
+      if(action==="wall_frame")return {time:Date.now()/1000,jpeg:"AA==",
+        source_time:args.key==="a"?Date.now()/1000-.5:null};
+      if(args.clip_seconds)return {mp4:"AAAA",has_audio:false};
       return {files:[[at,at+30]],has_index:false,index_status:"unsupported",index_source:"recorder",
         events:[[at+5,"people","camera"],[at+9,"animal","local"],[at+15,"motion","recorder"]]};
     }};
@@ -312,6 +351,23 @@ async function checkWall(){
   el("mode").value="archive";
   el("mode").onchange();
   el("startTime").value=localInput(at*1000);
+  assert(!calls.length && el("hours").children.length>=23,"calendar is lazy");
+  const oldDate=el("calendar").value;
+  el("calendar").value="2025-01-03";
+  el("calendar").onchange();
+  wall.rows[0].offset.value="2000";
+  assert(wall.range(wall.rows[0],at,at+10)===undefined,"empty corrected range");
+  wall.rows[0].files=[[at-30,at+50]];
+  assert(wall.range(wall.rows[0],at,at+10)[0]===at-2,"apply camera correction before fetching");
+  wall.rows[0].offset.value="0";
+  wall.rows[0].files=[];
+  const dayLoad=wall.countDay();
+  wall.cancelDay();
+  await dayLoad;
+  assert(calls.length===1 && calls[0].thumbnails===false && !calls[0].clip_seconds,"cancel day count before second request");
+  calls.length=0;
+  el("calendar").value=oldDate;
+  el("calendar").onchange();
   const row=wall.rows[1],transfer=new DataTransfer();
   transfer.items.add(new File(["test"],"private-example.mp4",{type:"video/mp4"}));
   row.file.files=transfer.files;
@@ -321,6 +377,25 @@ async function checkWall(){
   assert(calls.length===2 && calls.every(c=>c.key==="a") && calls[1].clip_seconds===10,"no cloud file on wire");
   assert(row.url.startsWith("blob:") && wall.rows[0].begin===row.begin,"shared clock");
   assert(el("marks").children.length===3,"event buttons");
+  assert(el("rate").options[0].value===".25" && el("rate").options[el("rate").length-1].value==="8","extended speed range");
+  el("quiet").value="5";
+  el("quiet").onchange();
+  assert(el("marks").children.length===2 && el("marks").textContent.includes("Door"),"group events by quiet interval");
+  el("quiet").value="0";
+  el("quiet").onchange();
+  el("audio").value="a";
+  await el("audio").onchange();
+  assert(calls.at(-1).clip_audio===true && !wall.rows[0].video.muted && row.video.muted,"one audio track");
+  assert(wall.rows[0].info.textContent.includes("Keine Tonspur"),"selected SD track unavailable");
+  await wall.prefetch();
+  const count=calls.length;
+  await wall.rollover();
+  assert(wall.position===at+10 && calls.length===count,"reuse prefetched clip");
+  el("scrub").value="20";
+  el("scrub").oninput();
+  assert(el("preview").textContent.includes(wall.clock((at+20)*1000)),"scrub preview");
+  await el("scrub").onchange();
+  assert(wall.position===at+20,"commit scrub");
   el("eventSource").value="recorder";
   el("eventSource").onchange();
   assert(el("marks").children.length===1 && el("marks").textContent.includes("HA-Verlauf"),"recorder filter");
@@ -334,7 +409,12 @@ async function checkWall(){
   assert(root.scrollWidth<=root.clientWidth+1,"mobile wall "+JSON.stringify([root.clientWidth,root.scrollWidth,
     [...root.querySelectorAll("*")].filter(n=>n.getBoundingClientRect().right>root.getBoundingClientRect().right+1)
       .map(n=>n.tagName+"."+n.id+":"+n.offsetWidth).slice(0,8)]));
+  const beforeStop=calls.length;
+  wall.nextClip={ready:new Promise(resolve=>setTimeout(resolve,10))};
+  const pending=wall.rollover();
   wall.stop();
+  await pending;
+  assert(calls.length===beforeStop && !wall.running,"stop discards pending segment switch");
   assert(!row.url && !row.video.hasAttribute("src"),"released");
   el("mode").value="live";
   el("mode").onchange();
@@ -342,6 +422,8 @@ async function checkWall(){
   await wall.start();
   await new Promise(resolve=>setTimeout(resolve,260));
   assert(wall.rows.every(r=>r.frames.length===1),"parallel frames");
+  const frame=wall.rows[0].frames[0];
+  assert(frame.measured && frame.time===frame.source_time && !row.frames[0].measured,"prefer source time over estimate");
   assert(window.archiveModule.delayFor([{samples:[.2,.3,.4]},{samples:[19]}],2,5)===5,"bounded automatic delay");
   assert(window.archiveModule.delayFor([{samples:[.2,.3,.4]}],2,5)<3,"recover after latency spike");
   assert(wall.rows.every(r=>r.info.textContent.includes("ms")),"per-camera timing");

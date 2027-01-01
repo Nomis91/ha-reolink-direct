@@ -1,31 +1,32 @@
 """Admin-only measurement editor. Store geometry per config entry and channel."""
 import asyncio
+from pathlib import Path
 from time import monotonic
 from uuid import uuid4
-from pathlib import Path
 
 import voluptuous as vol
 from homeassistant.components import panel_custom, websocket_api
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.storage import Store
 from homeassistant.loader import async_get_integration
-from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.util import dt as dt_util
+from reolink_aio.exceptions import ReolinkError
 
-from . import DOMAIN
+from . import DOMAIN, camera_controls, settings
 from .archive import read_archive
-from .protection import protected_preview, protection, save_protection
-from .recorded_events import add_recorded_events
-from .load_test import LoadTest
-from .plan import channel_plan, update_plan
-from .tripwire import channel_line, update_line
-from .view_check import ViewCheck
-from . import camera_controls, settings
 from .calibration import suggest
 from .exclusions import channel_rules, filter_boxes, update_rules, viewpoint
-from .optics import PROFILES, camera_info, profiles, profile, correct, fit_rectangle
+from .floor import CLASSES, draw_plan, locations, project, transform
+from .load_test import LoadTest
+from .optics import PROFILES, camera_info, correct, fit_rectangle, profile, profiles
+from .plan import channel_plan, update_plan
+from .protection import protected_preview, protection, save_protection
 from .recognition import OBJECTS, native_status
-from .floor import CLASSES, transform, locations, project, draw_plan
+from .recorded_events import add_recorded_events
+from .tripwire import channel_line, update_line
+from .view_check import ViewCheck
 
 METRES = vol.All(vol.Coerce(float), vol.Range(min=0.25, max=100))
 COORD = vol.All(vol.Coerce(float), vol.Range(min=0, max=100))
@@ -144,7 +145,7 @@ class Room:
 
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
-    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "wall_frame", "archive", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status", "save_plan",
+    vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "operations", "wall_frame", "archive", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status", "save_plan",
                                     "save_protection", "mask_preview", "storage_status", "storage_refresh"]),
     vol.Optional("protection"): dict,
     vol.Optional("masks"): vol.All(list, vol.Length(max=16)),
@@ -165,6 +166,10 @@ class Room:
     vol.Optional("step"): vol.In(["device", "detection", "streams", "audio", "room", "done"]),
     vol.Optional("channels"): [vol.All(str, vol.Length(min=1, max=200))],
     vol.Optional("key"): str,
+    vol.Optional("clip_audio"): bool,
+    vol.Optional("thumbnails"): bool,
+    vol.Optional("preferences"): dict,
+    vol.Optional("command"): vol.In(["status", "save", "clear", "feedback", "apply", "reset", "forget"]),
     vol.Optional("thumbnail"): bool,
     vol.Optional("archive_start"): vol.All(int, vol.Range(min=1, max=4102444800)),
     vol.Optional("clip_seconds"): vol.All(int, vol.Range(min=0, max=15)),
@@ -242,8 +247,19 @@ async def room_command(hass, connection, msg):
         connection.send_error(msg["id"], "not_found", "Kamera nicht geladen.")
         return
     entry, channel, scanner = cameras[msg["key"]]
+    if action == "operations":
+        try:
+            if (command := msg.get("command", "status")) != "status":
+                await scanner.operations.change(command, msg.get("preferences"), cameras)
+            connection.send_result(msg["id"], scanner.operations.response(cameras))
+        except ValueError as exc:
+            connection.send_error(msg["id"], str(exc), str(exc))
+        return
     if action in ("archive", "wall_frame"):
         from homeassistant.components import ffmpeg
+
+        from .analysis_media import source_time
+        from .insights import attach, local_archive
 
         coordinator = entry.runtime_data
         try:
@@ -256,6 +272,7 @@ async def room_command(hass, connection, msg):
                         raise ValueError("no_frame")
                     jpeg, _ = await protected_preview(hass, entry, channel, frame, 480)
                     result = {"jpeg": jpeg, "time": captured, "elapsed": round(captured-requested, 3)}
+                    result["source_time"] = await hass.async_add_executor_job(source_time, frame, captured)
                 else:
                     if "archive_start" not in msg:
                         raise ValueError("invalid_range")
@@ -268,10 +285,18 @@ async def room_command(hass, connection, msg):
             # Release the camera lock before touching the optional Home Assistant recorder.
             if action == "archive" and not msg.get("clip_seconds"):
                 await add_recorded_events(hass, entry, channel, msg["archive_start"], result)
-        except Exception as exc:
-            code = "clip_too_large" if isinstance(exc, ValueError) and str(exc) == "clip_too_large" else "media_failed"
-            connection.send_error(msg["id"], code, code)
-            return
+                attach(result, scanner.operations.rows, msg["archive_start"])
+        except (HomeAssistantError, ReolinkError, OSError, RuntimeError, ValueError, LookupError,
+                TypeError, ArithmeticError, asyncio.IncompleteReadError) as exc:
+            result = None
+            if action == "archive" and not msg.get("clip_seconds") and "archive_start" in msg:
+                result = local_archive(scanner.operations.rows, msg["archive_start"], dt_util.utcnow().timestamp())
+            if not result:
+                code = "clip_too_large" if isinstance(exc, ValueError) and str(exc) == "clip_too_large" else "media_failed"
+                connection.send_error(msg["id"], code, code)
+                return
+        if "analysis" in result and not msg.get("thumbnails", True):
+            result["analysis"] = [dict(row, thumb=None) for row in result["analysis"]]
         connection.send_result(msg["id"], result)
         return
     if action == "save_plan":
@@ -402,6 +427,7 @@ async def room_command(hass, connection, msg):
             try:
                 updated = save_protection(hass, entry, channel, msg.get("protection", {}))
                 monitor.configure(updated)
+                await scanner.operations.masks_changed()
             except ValueError as exc:
                 connection.send_error(msg["id"], str(exc), str(exc))
                 return
@@ -485,7 +511,8 @@ async def room_command(hass, connection, msg):
     except ValueError as exc:
         connection.send_error(msg["id"], "invalid_room", str(exc))
         return
-    except Exception as exc:
+    except (HomeAssistantError, ReolinkError, OSError, RuntimeError, LookupError, TypeError,
+            ArithmeticError, ImportError) as exc:
         connection.send_error(msg["id"], "room_error", f"Prüfung fehlgeschlagen: {type(exc).__name__}")
         return
     connection.send_result(msg["id"], result)
@@ -493,6 +520,7 @@ async def room_command(hass, connection, msg):
 
 async def setup_panel(hass):
     from homeassistant.components import frontend
+
     from .dashboard import card_command
 
     url = "/reolink_direct_static/rooms.js"
@@ -503,7 +531,7 @@ async def setup_panel(hass):
         StaticPathConfig("/reolink_direct_static/analysis.js", str(directory / "analysis.js"), False),
         StaticPathConfig("/reolink_direct_static/spatial.js", str(directory / "spatial.js"), False),
         *[StaticPathConfig(f"/reolink_direct_static/{name}.js", str(directory / f"{name}.js"), False)
-          for name in ("cards", "plan_view", "plan_editor", "nextfloor", "archive")],
+          for name in ("cards", "plan_view", "plan_editor", "nextfloor", "archive", "insights")],
         StaticPathConfig("/reolink_direct_static/locale", str(directory / "translations"), False),
         StaticPathConfig("/reolink_direct_static/brand", str(directory / "panel_brand"), False),
     ])
@@ -513,5 +541,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=02600", require_admin=True,
+        module_url=url + "?v=02700", require_admin=True,
     )

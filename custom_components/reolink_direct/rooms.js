@@ -9,6 +9,7 @@ function helpAnchor(heading){
 }
 
 const HELP={
+  openMoment:["Ereignis öffnen","Open event","Ruft die Aufnahmen der ausgewählten Kameras ab dem gemeldeten Zeitpunkt ab. Das kann Akkukameras wecken.","Search the selected cameras for recordings starting at the reported time. This can wake battery cameras."],
   linkRefresh:["Status aktualisieren","Refresh status","Zeigt letzten erfolgreichen Kontakt, Fehlerphase und nächsten Versuch. Der Abruf liest nur den gespeicherten Zustand.","Show the last successful contact, failure stage and next retry. Reads cached status only."],
   planLink: ["In anderen Grundrissen anzeigen","Display on other floor plans","Wähle einen Zielplan und eine Etage für die eingemessene Kamera. Der Plan nutzt ausschließlich bestehende Bildprüfungen.","Choose a target plan and floor for the calibrated camera. The plan uses existing scans only."],
   planAnchors: ["Bezugspunkte im Zielplan","Target plan anchors","Markiere A und B an denselben Stellen wie im Kameragrundriss. Zwei weit auseinanderliegende Punkte erhöhen die Genauigkeit.","Place A and B at corresponding floor positions. Widely spaced points improve accuracy."],
@@ -1482,6 +1483,11 @@ class ReolinkRooms extends HTMLElement {
               <button type="button" id="linkRefresh"></button>
               <div id="linkRows" role="status"></div>
             </details>
+            <details id="insightsPanel">
+              <summary id="insightsTitle"></summary>
+              <div id="insightsBody"></div>
+            </details>
+            <button type="button" id="openMoment" hidden></button>
             <details id="archivePanel">
               <summary id="archiveTitle"></summary>
               <div id="archiveBody"></div>
@@ -1665,6 +1671,23 @@ class ReolinkRooms extends HTMLElement {
     el("linkPanel").ontoggle=()=>{
       if(el("linkPanel").open)el("linkRefresh").click();
     };
+    el("insightsPanel").ontoggle=async()=>{
+      if(!el("insightsPanel").open)return;
+      try{
+        const {Insights}=await import("/reolink_direct_static/insights.js?v=02700");
+        if(!this.isConnected || !el("insightsPanel").open)return;
+        this.insights??=new Insights(this,el("insightsBody"));
+        if(!this.insights.dirty)await this.insights.load();
+      }catch{
+        el("insightsBody").textContent=this.language==="de"?"Modul konnte nicht geladen werden.":"Module failed to load.";
+      }
+    };
+    el("openMoment").onclick=async()=>{
+      el("archivePanel").open=true;
+      el("archivePanel").scrollIntoView?.({block:"start"});
+      this.requestedEpoch=this.moment;
+      if(this.wall)await this.openRequestedMoment();
+    };
     el("archivePanel").ontoggle=async()=>{
       if(!el("archivePanel").open){
         this.wall?.close();
@@ -1673,10 +1696,11 @@ class ReolinkRooms extends HTMLElement {
       }
       clearTimeout(this.tileTimer);
       try{
-        const {ArchiveWall}=await import("/reolink_direct_static/archive.js?v=02600");
+        const {ArchiveWall}=await import("/reolink_direct_static/archive.js?v=02700");
         if(el("archivePanel").open && this.generalOpen && this.isConnected && !this.wall){
           this.wall=new ArchiveWall(this,el("archiveBody"));
         }
+        if(el("archivePanel").open && this.wall)await this.openRequestedMoment();
       }catch{
         el("archiveBody").textContent=this.language==="de"?"Modul konnte nicht geladen werden.":"Module failed to load.";
       }
@@ -1947,6 +1971,18 @@ class ReolinkRooms extends HTMLElement {
         this.choose(true);
         if(!this.settings || !this.currentView)this.showView(this.settings?"device":"room");
         el("panelState").hidden=true;
+        const search=globalThis.location?.search;
+        if(search){
+          const at=Number(new URLSearchParams(search).get("at"));
+          if(Number.isSafeInteger(at) && at>0 && at<=Date.now()/1000){
+            this.moment=at;
+            this.generalOpen=true;
+            this.updateTabs();
+            el("openMoment").hidden=false;
+            this.momentLabel();
+            el("openMoment").scrollIntoView?.({block:"center"});
+          }
+        }
       }
       else{
         el("contextRow").hidden=el("tabStrip").hidden=true;
@@ -1957,6 +1993,17 @@ class ReolinkRooms extends HTMLElement {
         this.status(()=>this.t(this.links.length?"offlineCameras":"noCamera"));
       }
     });
+  }
+
+  momentLabel(){
+    if(this.moment)this.el("openMoment").textContent=(this.language==="de"?"Ereignis öffnen · ":"Open event · ")+new Date(this.moment*1000).toLocaleString(this.language);
+  }
+
+  async openRequestedMoment(){
+    const stamp=this.requestedEpoch;
+    if(!stamp)return;
+    this.requestedEpoch=null;
+    await this.wall.openAt(stamp);
   }
 
   format(n){return Number(n).toLocaleString(this.language,{maximumFractionDigits:2});}
@@ -1995,6 +2042,9 @@ class ReolinkRooms extends HTMLElement {
     this.el("linkRefresh").textContent=this.language==="de"?"Status aktualisieren":"Refresh status";
     if(this.links)this.showLinks(this.links);
     this.el("archiveTitle").textContent=this.language==="de"?"Aufnahmen & Synchronansicht":"Recordings & synchronized view";
+    this.el("insightsTitle").textContent=this.language==="de"?"Kamerazustand & Automatik":"Camera health & automation";
+    this.insights?.localize();
+    this.momentLabel();
     this.wall?.localize();
     this.el("bugCaption").textContent=this.language==="de"?"Fehler melden":"Report bug";
     this.refreshHelp();

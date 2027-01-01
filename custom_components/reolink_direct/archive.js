@@ -1,5 +1,15 @@
 // The wall owns its buffers. Files selected in the browser never enter a WS request.
 const words={
+  correction:["Zeitkorrektur (ms)","Time correction (ms)"],estimate:["Geschätzt","Estimated"],
+  measured:["Quellzeit","Source time"],aligned:["Synchron","Aligned"],drift:["Abweichung","Drift"],
+  countDay:["Ereignisse des Tages z\u00e4hlen","Count events for the day"],
+  cancelDay:["Z\u00e4hlung abbrechen","Cancel count"],
+  silent:["Keine Tonspur","No audio track"],
+  audio:["Tonspur","Audio track"],off:["Aus","Off"],skip:["Lücken überspringen","Skip gaps"],
+  quiet:["Gruppieren bis zur Pause","Group until quiet"],analysisIndex:["Ereignisarchiv","Event archive"],
+  object:["Objekt","Object"],day:["Tag","Day"],hour:["Stunde","Hour"],zoom:["Ausschnitt","Zoom"],
+  density:["Treffer je Zeitabschnitt","Events per interval"],dayHint:["Bis zu 25 Abfragen je Kamera. Jeder Abruf kann Akkukameras wecken.","Up to 25 requests per camera. Each request may wake battery cameras."],
+
   autoDelay:["Verzögerung automatisch anpassen","Adjust delay automatically"],
   maxDelay:["Maximale Verzögerung","Maximum delay"],spread:["Bildversatz","Frame spread"],
   lag:["Abruf","Fetch"],age:["Bildalter","Frame age"],
@@ -32,8 +42,8 @@ const words={
   large:["Clip zu groß · Puffer oder Qualität reduzieren","Clip too large · reduce buffer or quality"],
   codec:["Video nicht abspielbar · Codec oder Qualität prüfen","Cannot play video · check codec or quality"],
   battery:["Akku","Battery"],pick:["Mindestens eine Kamera auswählen","Select at least one camera"],
-  liveHint:["Bildalter und Versatz beziehen sich auf den Empfang der angezeigten Bilder in Home Assistant. Die Automatik nutzt die letzten fünf Abrufe je Kamera. Häufige Abrufe wecken Akkukameras.",
-    "Age and spread use the time Home Assistant received the displayed snapshots. Automatic delay uses the last five requests per camera. Frequent requests wake battery cameras."],
+  liveHint:["Quellzeit, falls vorhanden, sonst Sch\u00e4tzung aus Empfang und halber Abrufdauer. Positive Korrektur verz\u00f6gert die Kamera. H\u00e4ufige Abrufe wecken Akkukameras.",
+    "Source time when available, otherwise estimated from receipt and half the fetch duration. Positive correction delays a camera. Frequent requests wake battery cameras."],
   archiveHint:["Originalaufnahmen von SD-Karte und Cloud sind unmaskiert. Wähle eine Aufnahme für alle Kameras. Dateimarkierungen gelten für den gesamten Clip, die Uhrzeit zeigt seinen Beginn.",
     "Original SD and cloud recordings are unmasked. Select a recording for all cameras. File flags apply to the whole clip. Their time is the file start."],
   cloud:["Reolink Cloud öffnen ↗","Open Reolink Cloud ↗"],
@@ -45,7 +55,7 @@ const words={
   expired:["Bild fehlt","Missing frame"],late:["Zu spät","Late"],noTime:["Zeitpunkt prüfen","Check time"],
   retry:["Erneut laden","Reload"],window:["Zeitfenster","Time window"],
   clipped:["Erste 500 Treffer","First 500 results"],liveEdge:["Zum aktuellen Pufferende","Jump to buffer end"],
-  stale:["Letztes Bild","Last frame"],speedHint:["Wiedergabe ohne Ton · bis zu 60 s Bildpuffer im Browser","Muted playback · up to 60 s of snapshots in the browser"],
+  stale:["Letztes Bild","Last frame"],speedHint:["bis zu 60 s Bildpuffer im Browser","up to 60 s of snapshots in the browser"],
 };
 
 export function localInput(ms){
@@ -118,6 +128,7 @@ export class ArchiveWall{
         #archiveBody #imports .arcFields{padding-bottom:12px;border-bottom:1px solid var(--line)}
         #archiveBody #marks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));
           gap:8px;max-height:220px;overflow:auto;padding:4px}
+        #archiveBody #marks img{width:64px;height:36px;margin-inline-end:8px;float:inline-start}
         #archiveBody #marks button{text-align:start;overflow-wrap:anywhere}
         #archiveBody #timeline{margin-block:8px 16px}
         #archiveBody .arcScale{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;margin-block:8px}
@@ -135,6 +146,11 @@ export class ArchiveWall{
           background:#ffcb54;box-shadow:0 0 0 1px #352a0a;border-radius:2px}
         #archiveBody .arcStrip::after{content:"";position:absolute;top:0;bottom:0;left:var(--arc-position);
           width:2px;background:var(--primary-text-color,#202631);box-shadow:0 0 0 1px var(--surface)}
+        #archiveBody #density{display:flex;gap:2px;height:44px;align-items:end}
+        #archiveBody #density span{flex:1;background:var(--accent);border-radius:2px}
+        #archiveBody #hours{display:grid;grid-template-columns:repeat(auto-fit,minmax(5rem,1fr));gap:8px}
+        #archiveBody #hours [aria-current=true]{outline:2px solid var(--accent)}
+        #archiveBody #offsets label{overflow-wrap:anywhere}
         #archiveBody .arcPlayback label{flex:0 1 7rem}
         #archiveBody :is(#note,#clock):empty{display:none}
         #archiveBody a{display:inline-flex;align-items:center;color:var(--accent)}
@@ -177,6 +193,14 @@ export class ArchiveWall{
         </div>
       </div>
       <label data-live><input type="checkbox" id="adaptive"><span data-arc="autoDelay"></span></label>
+      <details><summary data-arc="correction"></summary><div id="offsets" class="arcFields"></div></details>
+      <details data-record><summary data-arc="day"></summary>
+        <small data-arc="dayHint"></small>
+        <div class="arcFields"><label><span data-arc="day"></span><input id="calendar" type="date"></label></div>
+        <button type="button" id="countDay" data-arc="countDay"></button>
+        <output id="dayStatus" role="status"></output>
+        <div id="hours"></div>
+      </details>
       <small id="archiveHint"></small>
       <details data-record><summary>Reolink Cloud</summary>
         <p data-arc="privacy"></p>
@@ -189,7 +213,9 @@ export class ArchiveWall{
       </details>
       <div class="arcFields arcPlayback">
         <button type="button" id="play"></button>
-        <label data-record><span data-arc="speed"></span><select id="rate"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></label>
+        <label data-record><span data-arc="speed"></span><select id="rate"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+        <label data-record><span data-arc="audio"></span><select id="audio"></select></label>
+        <label data-record><input type="checkbox" id="skip"><span data-arc="skip"></span></label>
         <button type="button" id="advance"></button>
         <output id="clock"></output>
         <small id="note" role="status"></small>
@@ -204,6 +230,13 @@ export class ArchiveWall{
           <label><span data-arc="lead"></span><select id="lead"><option value="0">0 s</option><option value="2" selected>2 s</option><option value="4">4 s</option></select></label>
         </div>
         <div id="timeline" hidden>
+          <div class="arcFields arcFilters">
+            <label><span data-arc="zoom"></span><select id="zoom"><option value="3600">60 min</option><option value="900">15 min</option><option value="300">5 min</option><option value="60">1 min</option></select></label>
+            <label><span data-arc="quiet"></span><select id="quiet"><option value="0" data-arc="off"></option><option value="5">5 s</option><option value="15">15 s</option><option value="60">60 s</option></select></label>
+          </div>
+          <small data-arc="density"></small><div id="density"></div>
+          <label><span data-arc="seek"></span><input type="range" id="scrub" min="0" step="1"></label>
+          <output id="preview"></output>
           <small data-arc="tracksHint"></small>
           <div class="arcScale"><span id="trackStart"></span><span id="trackEnd"></span></div>
           <div id="tracks"></div>
@@ -222,22 +255,46 @@ export class ArchiveWall{
     el("start").onclick=()=>this.start();
     el("stop").onclick=()=>this.stop();
     el("play").onclick=()=>this.toggle();
-    el("advance").onclick=()=>this.live?this.follow():this.load(this.end);
+    el("advance").onclick=()=>this.live?this.follow():this.load(this.nextStart());
     el("seek").oninput=()=>{
       this.pause();
       this.position=this.left+Number(el("seek").value);
       this.paint();
     };
     for(const camera of this.panel.cameras)this.add(camera);
+    el("quiet").onchange=()=>this.renderEvents();
+    el("zoom").onchange=()=>{this.center=this.position;this.renderEvents()};
+    el("calendar").onchange=()=>{this.cancelDay();this.calendar()};
+    el("countDay").onclick=()=>this.counting?this.cancelDay():this.countDay();
+    el("audio").onchange=()=>this.archiveReady && this.load(this.position);
+    el("skip").onchange=()=>this.nextClip=null;
+    el("scrub").oninput=()=>{
+      this.pause();
+      const at=this.viewStart+Number(el("scrub").value);
+      const names=this.active.filter(row=>this.range(row,at,at+1)).map(row=>row.camera.name);
+      el("preview").textContent=this.clock(at*1000)+" · "+(names.join(", ")||this.t("gap"));
+    };
+    el("scrub").onchange=()=>this.load(this.viewStart+Number(el("scrub").value));
   }
   add(camera){
     const row={camera,frames:[],files:[]};
     this.rows.push(row);
+    const correction=document.createElement("label");
+    correction.textContent=camera.name;
+    row.offset=document.createElement("input");
+    Object.assign(row.offset,{type:"number",min:"-30000",max:"30000",step:"10",value:"0"});
+    row.offset.onchange=()=>{
+      row.offset.value=String(Math.max(-30000,Math.min(30000,Number(row.offset.value))));
+      if(this.archiveReady)this.load(this.position);
+      else if(this.running && Number.isFinite(this.position))this.paint();
+    };
+    correction.append(row.offset);
+    this.el("offsets").append(correction);
     const label=document.createElement("label");
     row.box=document.createElement("input");
     row.box.type="checkbox";
     row.box.checked=true;
-    row.box.onchange=()=>this.stop();
+    row.box.onchange=()=>{this.counts?.clear();this.stop();this.calendar()};
     row.name=document.createElement("span");
     label.append(row.box,row.name);
     this.root.querySelector(".sources").append(label);
@@ -278,6 +335,10 @@ export class ArchiveWall{
   selectionCount(){
     const selected=this.rows.filter(row=>row.box.checked);
     this.el("cameraCount").textContent=selected.length+" / "+this.rows.length;
+    const audio=this.el("audio"),key=audio.value;
+    audio.replaceChildren(new Option(this.t("off"),""));
+    for(const {camera} of selected)audio.add(new Option(camera.name,camera.key));
+    if(selected.some(row=>row.camera.key===key))audio.value=key;
     const filter=this.el("eventCam"),old=filter.value;
     filter.replaceChildren(new Option(this.t("all"),""));
     for(const {camera} of selected)filter.add(new Option(camera.name,camera.key));
@@ -286,6 +347,7 @@ export class ArchiveWall{
   localize(){
     for(const row of this.rows)row.name.textContent=row.camera.name+(row.camera.battery_scan?" · "+this.t("battery"):"");
     this.selectionCount();
+    this.calendar();
     for(const node of this.root.querySelectorAll("[data-arc]"))node.textContent=this.t(node.dataset.arc);
     for(const node of this.root.querySelectorAll("[data-record]"))node.hidden=this.live;
     for(const node of this.root.querySelectorAll("[data-live]"))node.hidden=!this.live;
@@ -295,14 +357,15 @@ export class ArchiveWall{
         opt.textContent=opt.value+" s";
       }
     }
-    for(const [id,keys] of Object.entries({eventKind:["people","vehicle","animal","motion"],
-      eventSource:["index","file_flags","recorder","camera","local"]})){
+    for(const [id,keys] of Object.entries({eventKind:["people","vehicle","animal","motion","object"],
+      eventSource:["index","file_flags","recorder","camera","local","analysis"]})){
       const select=this.el(id), old=select.value;
       select.replaceChildren(new Option(this.t("all"),""));
-      for(const key of keys)select.add(new Option(this.t(key==="local"?"analysis":key),key));
+      for(const key of keys)select.add(new Option(this.sourceName(key),key));
       select.value=old;
     }
     if(this.running && !this.live)this.renderEvents();
+    if(this.counting)this.el("countDay").textContent=this.t("cancelDay");
     this.el("seek").setAttribute("aria-label",this.t("seek"));
     this.el("archiveHint").textContent=this.t(this.live?"liveHint":"archiveHint");
     this.el("delayLabel").textContent=this.t(this.el("adaptive").checked?"maxDelay":"delay");
@@ -311,18 +374,87 @@ export class ArchiveWall{
     this.el("advance").textContent=this.t(this.live?"liveEdge":"next");
     this.buttons();
   }
+  sourceName(key){
+    return this.t(key==="local"?"analysis":key==="analysis"?"analysisIndex":key);
+  }
+  async openAt(epoch){
+    if(!Number.isFinite(epoch) || epoch<1 || epoch>Date.now()/1000)return;
+    this.el("mode").value="archive";
+    this.el("startTime").value=localInput(Math.floor(epoch)*1000);
+    this.el("zoom").value="3600";
+    this.localize();
+    await this.start();
+  }
+  cancelDay(){
+    this.counting=null;
+    this.el("countDay").textContent=this.t("countDay");
+    this.el("dayStatus").textContent="";
+  }
+  async countDay(){
+    const rows=this.rows.filter(row=>row.box.checked && !row.file.files.length);
+    if(!rows.length){this.el("dayStatus").textContent=this.t("pick");return}
+    const hours=[...this.el("hours").children].filter(button=>!button.disabled).map(button=>Number(button.value));
+    const token=this.counting={};
+    const stream=this.el("quality").value;
+    this.counts??=new Map();
+    this.el("countDay").textContent=this.t("cancelDay");
+    for(const [index,ms] of hours.entries()){
+      this.el("dayStatus").textContent=(index+1)+" / "+hours.length;
+      let total=0;
+      for(const row of rows){
+        try{
+          const data=await this.panel.api("archive",{key:row.camera.key,archive_start:ms/1000,archive_stream:stream,thumbnails:false});
+          if(this.counting!==token)return;
+          total+=new Set((data.events||[]).map(event=>JSON.stringify(event.slice(0,3)))).size;
+        }catch{
+          if(this.counting!==token)return;
+          total=null;
+          break;
+        }
+      }
+      if(total===null)this.counts.delete(ms);
+      else this.counts.set(ms,total);
+      this.calendar();
+    }
+    this.cancelDay();
+  }
+  calendar(){
+    const el=this.el,day=el("calendar");
+    if(!day.value)day.value=el("startTime").value.slice(0,10);
+    const midnight=new Date(day.value+"T00:00:00");
+    if(!Number.isFinite(+midnight))return;
+    const tomorrow=new Date(midnight);
+    tomorrow.setDate(midnight.getDate()+1);
+    el("hours").replaceChildren();
+    for(let ms=+midnight;ms<+tomorrow;ms+=3600000){
+      const button=document.createElement("button");
+      button.type="button";
+      button.value=String(ms);
+      button.disabled=ms>=Date.now();
+      button.textContent=new Date(ms).toLocaleTimeString(this.panel.language,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"})+" · "+(this.counts?.get(ms)??"–");
+      button.setAttribute("aria-current",String(this.archiveReady && this.from===ms/1000));
+      button.onclick=()=>this.openAt(ms/1000);
+      el("hours").append(button);
+    }
+  }
   renderEvents(){
     const el=this.el, marks=el("marks"),tracks=el("tracks");
     marks.replaceChildren();
     tracks.replaceChildren();
     el("timeline").hidden=!this.archiveReady;
     if(!this.archiveReady)return;
-    el("trackStart").textContent=this.clock(this.from*1000);
-    el("trackEnd").textContent=this.clock(this.until*1000);
+    const span=Number(el("zoom").value);
+    this.viewStart=Math.max(this.from,Math.min(this.until-span,Math.floor((this.center??this.from)-span/2)));
+    this.viewEnd=Math.min(this.until,this.viewStart+span);
+    el("scrub").max=String(this.viewEnd-this.viewStart-1);
+    el("scrub").value=String((this.position??this.from)-this.viewStart);
+    el("preview").textContent="";
+    el("trackStart").textContent=this.clock(this.viewStart*1000);
+    el("trackEnd").textContent=this.clock(this.viewEnd*1000);
     const points=[];
     for(const row of this.active){
       if(el("eventCam").value && el("eventCam").value!==row.camera.key)continue;
-      const matches=row.events.filter(([at,kind,source])=>at>=this.from && at<this.until &&
+      const matches=row.events.filter(([at,kind,source])=>at>=this.viewStart && at<this.viewEnd &&
         (!el("eventKind").value || el("eventKind").value===kind) &&
         (!el("eventSource").value || el("eventSource").value===source));
       this.renderTrack(row,matches);
@@ -331,19 +463,55 @@ export class ArchiveWall{
       }
     }
     points.sort((a,b)=>a.at-b.at);
-    for(const {at,kind,source,row} of points){
+    const bins=Array(60).fill(0),groups=[],quiet=Number(el("quiet").value);
+    for(const point of points){
+      bins[Math.floor(Math.min(59,this.trackPercent(point.at)*.6))]++;
+      const last=groups.at(-1);
+      if(quiet && last && point.at-last.end<=quiet){
+        last.end=point.at;
+        last.items.push(point);
+      }else groups.push({at:point.at,end:point.at,items:[point]});
+    }
+    const peak=Math.max(1,...bins);
+    el("density").replaceChildren(...bins.map(count=>{
+      const bar=document.createElement("span");
+      bar.style.height=count?Math.max(8,100*count/peak)+"%":"0";
+      bar.title=String(count);
+      return bar;
+    }));
+    for(const {at,end,items} of groups){
       const button=document.createElement("button");
       button.type="button";
-      const file=row.files.find(([a,b])=>a<=at && at<b);
-      button.textContent=[this.clock(at*1000),row.camera.name,this.t(kind),
-        this.t(source==="local"?"analysis":source),file?"":this.t(row.truncated?"clipped":"gap")].filter(Boolean).join(" · ");
+      const names=new Set(),kinds=new Set(),sources=new Set();
+      let available=false;
+      for(const point of items){
+        names.add(point.row.camera.name);
+        kinds.add(this.t(point.kind));
+        sources.add(this.sourceName(point.source));
+        available ||= !!segment(point.row.files,point.at,point.at+1);
+      }
+      button.textContent=[this.clock(at*1000)+(end>at?" – "+this.clock(end*1000):""),
+        [...names].join(", "),[...kinds].join(", "),[...sources].join(", "),
+        available?"":this.t(items[0].row.truncated?"clipped":"gap")].filter(Boolean).join(" · ");
+      const preview=items.find(point=>point.source==="analysis" &&
+        point.row.analysis?.some(event=>event.start===point.at && event.thumb));
+      if(preview){
+        const event=preview.row.analysis.find(item=>item.start===preview.at && item.thumb);
+        const image=document.createElement("img");
+        image.loading="lazy";
+        image.alt=event.label||preview.row.camera.name;
+        image.width=64;
+        image.height=36;
+        image.src="data:image/jpeg;base64,"+event.thumb;
+        button.prepend(image);
+      }
       button.onclick=()=>this.jumpTo(at);
       marks.append(button);
     }
-    el("eventNote").textContent=points.length?String(points.length):this.t("noEvents");
+    el("eventNote").textContent=points.length?String(groups.length):this.t("noEvents");
   }
   trackPercent(time){
-    return Math.max(0,Math.min(100,(time-this.from)*100/(this.until-this.from)));
+    return Math.max(0,Math.min(100,(time-this.viewStart)*100/(this.viewEnd-this.viewStart)));
   }
   renderTrack(row,matches){
     const track=document.createElement("div");
@@ -382,7 +550,7 @@ export class ArchiveWall{
       // Keyboard activation selects the first marker. The list exposes every event individually.
       const rect=strip.getBoundingClientRect();
       const fraction=event.detail && rect.width?(event.clientX-rect.left)/rect.width:0;
-      const time=this.from+fraction*(this.until-this.from);
+      const time=this.viewStart+fraction*(this.viewEnd-this.viewStart);
       this.jumpTo(matches.reduce((best,[at])=>Math.abs(at-time)<Math.abs(best-time)?at:best,matches[0][0]));
     };
     track.append(label,status,strip);
@@ -413,7 +581,7 @@ export class ArchiveWall{
   release(row){
     const v=row.video;
     v.pause();
-    v.onloadedmetadata=v.onerror=null;
+    v.onloadedmetadata=v.onloadeddata=v.oncanplay=v.onerror=null;
     v.removeAttribute("src");
     v.load();
     if(row.url)URL.revokeObjectURL(row.url);
@@ -437,7 +605,9 @@ export class ArchiveWall{
     }
   }
   stop(){
+    this.cancelDay();
     ++this.generation;
+    this.nextClip=null;
     this.selectionCount();
     this.running=false;
     this.archiveReady=false;
@@ -450,6 +620,8 @@ export class ArchiveWall{
       row.pending=null;
       row.samples=[];
       row.events=[];
+      row.analysis=[];
+      row.indexInfo="";
       row.archiveError=null;
       row.hasEventData=row.truncated=false;
       row.shown=null;
@@ -494,7 +666,8 @@ export class ArchiveWall{
       return;
     }
     this.stream=this.el("quality").value;
-    this.from=at;
+    this.from=this.center=at;
+    this.el("calendar").value=this.el("startTime").value.slice(0,10);
     this.until=Math.min(at+3600,Math.floor(Date.now()/1000));
     this.el("note").textContent=this.t("busy");
     await Promise.all(this.active.map(async row=>{
@@ -511,15 +684,18 @@ export class ArchiveWall{
           const data=await this.panel.api("archive",{key:row.camera.key,archive_start:at,archive_stream:this.stream});
           if(generation!==this.generation)return;
           row.files=data.files;
-          row.events=data.events||[];
+          row.analysis=data.analysis||[];
+          if(data.local_only)row.archiveError="problem";
+          row.events=[...new Map((data.events||[]).map(event=>[JSON.stringify(event.slice(0,3)),event])).values()];
           row.truncated=!!data.truncated;
           row.hasEventData=data.has_index || data.history_status==="ok" || row.events.length>0;
-          row.info.textContent=data.truncated?this.t("clipped"):String(row.files.length);
+          row.indexInfo=row.info.textContent=data.truncated?this.t("clipped"):String(row.files.length);
           if(data.has_index===false){
             const info=data.index_status==="unsupported" && data.index_source?data.index_source:data.index_status;
             row.info.textContent+=" · "+this.t(info||"partial");
             if(data.history_status==="failed")row.info.textContent+=" · "+this.t("historyFailed");
           }
+          row.indexInfo=row.info.textContent;
         }catch{
           if(generation===this.generation){
             row.archiveError="problem";
@@ -528,7 +704,7 @@ export class ArchiveWall{
           return;
         }
       }
-      row.status.textContent=this.t(row.files.length?"ready":"empty");
+      row.status.textContent=this.t(row.archiveError||(row.files.length?"ready":"empty"));
       if(row.files.length){
         row.list.hidden=false;
         row.list.add(new Option(this.t("time"),""));
@@ -537,6 +713,11 @@ export class ArchiveWall{
     }));
     if(generation!==this.generation)return;
     this.archiveReady=true;
+    this.counts??=new Map();
+    if(new Date(at*1000).getMinutes()===0 && !(at%60) && !this.active.some(row=>row.archiveError || row.file.files.length)){
+      this.counts.set(at*1000,this.active.reduce((sum,row)=>sum+row.events.length,0));
+    }
+    this.calendar();
     this.el("eventTrack").open=true;
     this.position=this.from;
     this.el("tracks").style.setProperty("--arc-position","0%");
@@ -566,51 +747,113 @@ export class ArchiveWall{
         const fetchMs=Math.round(performance.now()-sent);
         row.fetchFailed=false;
         row.samples=[...row.samples,fetchMs/1000].slice(-5);
-        row.frames.push({...data,fetchMs});
+        const measured=Number.isFinite(data.source_time) && data.source_time>0 && data.source_time<=data.time;
+        const time=measured?data.source_time:data.time-Math.min(fetchMs/1000,Math.max(0,data.elapsed??fetchMs/1000),this.period)/2;
+        row.frames.push({...data,time,received:data.time,fetchMs,measured});
+        row.frames.sort((a,b)=>a.time-b.time);
         row.frames=row.frames.filter(f=>f.time>=data.time-60).slice(-32);
       }).catch(()=>{if(generation===this.generation)row.fetchFailed=true})
         .finally(()=>{if(row.pending===generation)row.pending=null});
     }
     this.capture=setTimeout(()=>this.sample(generation),Math.max(100,this.period*1000-(Date.now()-then)));
   }
-  async load(at,marker=at){
+  range(row,at,end){
+    const shift=Number(row.offset.value)/1000;
+    return segment(row.files,Math.floor(at-shift),Math.ceil(end-shift));
+  }
+  clipEnd(at,marker){
+    let end=Math.min(this.until,at+Number(this.el("buffer").value),Math.floor(Date.now()/1000));
+    // Keep distinct adjacent events selectable even within a long buffer.
+    for(const row of this.active){
+      const shift=Number(row.offset.value)/1000;
+      const first=this.range(row,at,end);
+      if(!first)continue;
+      const next=row.files.find(([start])=>start>=first[1] && start+shift<end);
+      // When another camera is in a gap at the marker, keep its gap visible until the next file.
+      if(next)end=Math.ceil((first[1]+shift<=marker?next[0]:first[1])+shift);
+    }
+    return end;
+  }
+  async clip(row,start,end){
+    const data=await this.panel.api("archive",{key:row.camera.key,archive_start:start,
+      clip_seconds:end-start,archive_stream:this.stream,clip_audio:this.el("audio").value===row.camera.key});
+    const blob=new Blob([Uint8Array.from(atob(data.mp4),s=>s.charCodeAt(0))],{type:"video/mp4"});
+    return {blob,hasAudio:data.has_audio};
+  }
+  nextStart(){
+    if(!this.el("skip").checked)return this.end;
+    const starts=this.active.flatMap(row=>{
+      const shift=Number(row.offset.value)/1000;
+      return row.files.filter(([,end])=>end+shift>this.end)
+        .map(([start])=>Math.max(Math.floor(start+shift),this.end));
+    });
+    return Math.min(this.until,...starts);
+  }
+  prefetch(){
+    if(this.nextClip)return this.nextClip.ready;
+    const at=this.nextStart();
+    if(at>=this.until)return;
+    const end=this.clipEnd(at,at);
+    const next=this.nextClip={at,end,blobs:new Map()};
+    next.ready=Promise.all(this.active.map(async row=>{
+      const range=this.range(row,at,end);
+      if(!range || row.file.files.length)return;
+      try{
+        const blob=await this.clip(row,...range);
+        if(this.nextClip===next)next.blobs.set(row,blob);
+      }catch{ /* Retry through the regular load path, which displays camera errors. */ }
+    }));
+    return next.ready;
+  }
+  async rollover(){
+    const at=this.nextStart();
+    if(at>=this.until){this.pause();return}
+    const next=this.nextClip;
+    const generation=this.generation;
+    clearInterval(this.timer);
+    const advancing=this.playing;
+    await next?.ready;
+    if(generation!==this.generation || (advancing && !this.playing))return;
+    const resume=this.playing;
+    const cached=next===this.nextClip && next?.at===at && next.end===this.clipEnd(at,at)?next.blobs:null;
+    await this.load(at,at,cached);
+    if(resume && generation+1===this.generation && !this.playing && !this.el("seek").disabled)this.toggle();
+  }
+  async load(at,marker=at,cached=null){
+    at=Math.floor(at);
     if(!this.running || this.live || !Number.isFinite(at))return;
     if(at>=this.until || at>=Math.floor(Date.now()/1000)){this.pause();this.el("note").textContent=this.t("window");return}
     this.pause();
     const generation=++this.generation;
     this.left=this.position=at;
-    this.el("tracks").style.setProperty("--arc-position",this.trackPercent(at)+"%");
-    this.end=Math.min(this.until,at+Number(this.el("buffer").value),Math.floor(Date.now()/1000));
-    // Keep distinct adjacent events selectable even within a long buffer.
-    for(const row of this.active){
-      const first=segment(row.files,at,this.end);
-      if(!first)continue;
-      const next=row.files.find(([start])=>start>=first[1] && start<this.end);
-      // When another camera is in a gap at the marker, keep its gap visible until the next file.
-      if(next)this.end=first[1]<=marker?next[0]:first[1];
+    if(at<this.viewStart || at>=this.viewEnd){
+      this.center=at;
+      this.renderEvents();
     }
+    this.el("tracks").style.setProperty("--arc-position",this.trackPercent(at)+"%");
+    this.nextClip=null;
+    this.end=this.clipEnd(at,marker);
     this.el("seek").disabled=true;
     this.buttons();
     this.el("note").textContent=this.t("busy");
     await Promise.all(this.active.map(async row=>{
       this.release(row);
-      const range=segment(row.files,at,this.end);
+      const range=this.range(row,at,this.end);
       if(!range){row.status.textContent=this.t(row.archiveError || (row.truncated?"clipped":"gap"));return}
       const [start,end]=range;
       row.status.textContent=this.t("busy");
       const file=row.file.files[0];
       try{
-        let blob=file;
-        if(!file){
-          const data=await this.panel.api("archive",{key:row.camera.key,archive_start:start,
-            clip_seconds:end-start,archive_stream:this.stream});
-          if(generation!==this.generation)return;
-          blob=new Blob([Uint8Array.from(atob(data.mp4),s=>s.charCodeAt(0))],{type:"video/mp4"});
-        }
+        const clip=file?{blob:file}:cached?.get(row) || await this.clip(row,start,end);
+        if(generation!==this.generation)return;
         row.begin=file?row.fileStart:start;
         row.finish=end;
-        row.url=URL.createObjectURL(blob);
+        row.url=URL.createObjectURL(clip.blob);
         const video=row.video;
+        video.muted=this.el("audio").value!==row.camera.key;
+        row.audioInfo=!video.muted && clip.hasAudio===false?this.t("silent"):"";
+        row.info.textContent=[file?.name||row.indexInfo,row.audioInfo].filter(Boolean).join(" \u00b7 ");
+        video.onloadeddata=video.oncanplay=()=>{if(generation===this.generation)this.paint()};
         video.onloadedmetadata=()=>{
           if(generation!==this.generation)return;
           if(file && Number.isFinite(video.duration)){
@@ -665,7 +908,8 @@ export class ArchiveWall{
         this.position=this.following?this.end:Math.max(this.left,Math.min(this.end,this.position+dt));
       }else{
         this.position=Math.min(this.end,this.position+(now-last)/1000*Number(this.el("rate").value));
-        if(this.position>=this.end)this.pause();
+        if(this.position>=this.end){this.rollover();return}
+        if(this.end-this.position<=Math.max(3,Number(this.el("rate").value)*2))this.prefetch();
       }
       last=now;
       this.paint();
@@ -676,14 +920,16 @@ export class ArchiveWall{
     const at=this.position;
     const shownTimes=[];
     const now=Date.now()/1000;
+    if(!this.live)this.el("scrub").value=String(Math.floor(at-this.viewStart));
     if(!this.live)this.el("tracks").style.setProperty("--arc-position",this.trackPercent(at)+"%");
     this.el("clock").textContent=this.clock(at*1000);
     const seek=this.el("seek");
     seek.max=String(this.end-this.left);
     seek.value=String(at-this.left);
     for(const row of this.active){
+      const correction=Number(row.offset.value)/1000;
       if(this.live){
-        const frame=findFrame(row.frames,at,this.period*1.6);
+        const frame=findFrame(row.frames,at-correction,this.period*1.6);
         const latest=row.frames.at(-1);
         const info=[];
         if(latest){
@@ -691,22 +937,23 @@ export class ArchiveWall{
           info.push(this.t("lag")+" "+(frame||latest).fetchMs+" ms");
         }
         if(frame){
-          shownTimes.push(frame.time);
-          info.push(this.t("age")+" "+this.seconds(Math.max(0,now-frame.time)));
+          shownTimes.push(frame.time+correction);
+          info.push(this.t(frame.measured?"measured":"estimate"));
+          info.push(this.t("age")+" "+this.seconds(Math.max(0,now-(frame.measured?frame.time:frame.received))));
         }
         if(row.fetchFailed)info.push(this.t("problem"));
         row.info.textContent=info.join(" · ");
         row.img.hidden=!frame;
         if(frame && frame!==row.shown)row.img.src="data:image/jpeg;base64,"+frame.jpeg;
         row.shown=frame;
-        row.status.textContent=frame?this.clock(frame.time*1000)+" · −"+this.seconds(at-frame.time):
+        row.status.textContent=frame?this.clock(frame.time*1000)+" · −"+this.seconds(at-frame.time-correction):
           this.t(!row.fetchFailed && (!latest || at<row.frames[0].time)?"waiting":"expired");
         continue;
       }
       if(!row.url)continue;
       const video=row.video;
-      const offset=at-row.begin;
-      video.hidden=offset<0 || at>=row.finish || offset>=video.duration || !!video.error;
+      const offset=at-row.begin-correction;
+      video.hidden=offset<0 || at-correction>=row.finish || offset>=video.duration || !!video.error;
       if(video.error)continue;
       if(video.hidden){
         video.pause();
@@ -715,6 +962,8 @@ export class ArchiveWall{
         continue;
       }
       if(!video.readyState)continue;
+      const drift=video.currentTime-offset;
+      row.info.textContent=[row.file.files[0]?.name||row.indexInfo,row.audioInfo,this.t(Math.abs(drift)<.3?"aligned":"drift")+" "+Math.round(drift*1000)+" ms"].filter(Boolean).join(" \u00b7 ");
       if(!video.seeking && Math.abs(video.currentTime-offset)>(this.playing ? 0.3 : 0.04))video.currentTime=offset;
       video.playbackRate=Number(this.el("rate").value);
       if(this.playing && video.paused && !row.starting){

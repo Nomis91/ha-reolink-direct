@@ -27,8 +27,8 @@ def markers(history, stamp, finish):
 
 async def camera_events(host, channel, start, end, zone, stream, files):
     """Only firmware with replayVersion bit 1 implements the alarm search (272/273)."""
-    from reolink_aio.typings import VOD_trigger
     from reolink_aio.exceptions import ReolinkError
+    from reolink_aio.typings import VOD_trigger
 
     flags = (("PERSON", "people"), ("ANIMAL", "animal"),
              ("MOTION", "motion"), ("VEHICLE", "vehicle"))
@@ -96,4 +96,5 @@ async def read_archive(host, channel, stamp, stream, seconds, binary, fallback_z
                 data.extend(part)
         if not data:
             raise ValueError("empty_clip")
-        return {"mp4": b64encode(data).decode("ascii"), "end": finish}
+        return {"mp4": b64encode(data).decode("ascii"), "end": finish,
+                "has_audio": b"soun" in data.partition(b"mdat")[0]}

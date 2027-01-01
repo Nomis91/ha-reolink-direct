@@ -2,7 +2,7 @@
 import asyncio
 import logging
 from datetime import timedelta
-from time import monotonic
+from time import monotonic, time
 
 from homeassistant.components import webhook
 from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
@@ -143,12 +143,16 @@ class CameraCoordinator(DataUpdateCoordinator):
             raise ConfigEntryAuthFailed from err
         except (ReolinkError, OSError, TimeoutError) as err:
             self.link.failed("poll", err, self.update_interval)
+            for operations in getattr(self, "operations", {}).values():
+                operations.health.connection(time(), False)
             for channel in self.host.channels:
                 self.timeline.gap(channel, "poll", err)
             raise UpdateFailed("Kamera nicht erreichbar") from err
         # get_states(wake=False) can return without contacting a battery camera.
         if not self.host.is_battery:
             self.link.success()
+            for operations in getattr(self, "operations", {}).values():
+                operations.health.connection(time(), True)
         return self.host
 
 
@@ -184,8 +188,10 @@ async def async_setup(hass, config):
 async def async_remove_entry(hass, entry):
     if link := hass.data.get(DOMAIN + "_links", {}).pop(entry.entry_id, None):
         link.changed()
+    from .operations import storage
     from .rooms import Room
     for channel in entry.data.get("room_channels", []):
+        await storage(hass, f"{entry.entry_id}_{channel}").async_remove()
         await Room(hass, entry, channel).store.async_remove()
 
 
@@ -261,9 +267,19 @@ async def async_setup_entry(hass, entry):
             monitor = StorageMonitor(coordinator, channel)
             monitor.configure(protection(entry, channel))
             coordinator.storage_monitors[channel] = monitor
+        from .operations import Operations, remember_channels
+        remember_channels(hass, entry, coordinator.scanners)
+        coordinator.operations = {}
+        for channel, scanner in coordinator.scanners.items():
+            scanner.operations = coordinator.operations[channel] = Operations(scanner)
+            await scanner.operations.load()
+            if scanner.interval:
+                scanner.configure(scanner.interval)
         entry.runtime_data = coordinator
         entry.async_on_unload(entry.add_update_listener(reload_audio))
         await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+        for operations in coordinator.operations.values():
+            operations.start()
         coordinator.alarm_index.start(entry)
         for monitor in coordinator.storage_monitors.values():
             monitor.start(entry)
@@ -302,6 +318,8 @@ async def async_unload_entry(hass, entry):
     test = hass.data.get(DOMAIN + "_load_test")
     if test and any(scanner in test.channels for scanner in entry.runtime_data.scanners.values()):
         test.stop()
+    for operations in entry.runtime_data.operations.values():
+        await operations.stop()
     for live in entry.runtime_data.battery_live.values():
         await live.close()
     await entry.runtime_data.alarm_index.stop()

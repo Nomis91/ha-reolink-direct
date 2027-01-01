@@ -27,6 +27,7 @@ Reolink Direct verbindet Reolink-Kameras über das lokale Netzwerk mit Home Assi
 | Aufgabe | Anleitung |
 | --- | --- |
 | Kamera anheften, Einstellung finden, Ansicht wechseln | [Panel und Favoriten](docs/panel.md) |
+| Aufnahmen vergleichen, Kamerazustand prüfen, Wege und Meldungen einrichten | [Archiv und Kameraautomatik](docs/archive-upgrade.md) · [English](docs/archive-upgrade.md#english) |
 | Ausbleibende Aufnahmen und freien Speicher überwachen | [Aufnahmeprüfung](docs/panel.md#storage) |
 | Bereiche in Vorschaubildern verdecken | [Lokale Bildmasken und ihre Grenzen](docs/panel.md#masks) |
 | Livestream, PTZ und Markierungen ins Dashboard einfügen | [Videokarte](docs/dashboard.md#videokarte) |

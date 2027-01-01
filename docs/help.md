@@ -140,6 +140,12 @@ Open **Reolink Direct** in the sidebar. Check the selected channel. Display opti
 
 Open **General → Camera overview → Report bug**. Enter a title and description. Expand diagnostic details to remove individual fields. Check your text and screenshot for private information. Save the preview PNG and attach it manually in GitHub using the paperclip. GitHub uploads attachments immediately. Opening GitHub sends the title and report in the URL, which may appear in browser history. Review your public profile and draft before publishing.
 
+<a name="openmoment"></a>
+
+### Open event
+
+A notification link shows the event time in the camera overview. Check the selected cameras in the recordings panel before starting if needed. Tap **Open event** to search for recordings from that time. This can wake battery cameras. If there is no recording at that point, choose an earlier start on the [timeline](archive-upgrade.md#review-a-scene).
+
 <a name="overviewtitle"></a>
 
 ### Camera overview

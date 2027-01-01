@@ -1,15 +1,14 @@
 """Schedule independent local snapshot checks per camera channel."""
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from math import ceil
-from time import monotonic
+from time import monotonic, time
 
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import async_call_later
-
 from reolink_aio.exceptions import CredentialsInvalidError, ReolinkError
 
 from . import DOMAIN
@@ -57,6 +56,7 @@ class Scanner:
         self.crossings = CrossingTracker()
         self.last_capture = None
         self.last_interval = None
+        self.operations = None
 
     @property
     def effective_interval(self):
@@ -65,7 +65,8 @@ class Scanner:
             return self.interval
         # The model runs serially. Avoid adding the queue twice to the full cycle.
         load = sum(cam.compute or 0 for cam in self.group if cam.interval and not cam.closed)
-        return max(self.interval, ceil(max(self.duration or 0, load) + 10))
+        minimum = max(self.interval, ceil(max(self.duration or 0, load) + 10))
+        return self.operations.cadence(minimum) if self.operations else minimum
 
     def observe(self, seconds, analysis):
         """Follow increases immediately and ease back toward shorter cycles."""
@@ -85,7 +86,8 @@ class Scanner:
         if not seconds:
             self.update_presence(False, reason="disabled")
         if seconds and not self.busy and not self.closed:
-            self.cancel = async_call_later(self.hass, self.effective_interval, self.run)
+            offset = self.operations.stagger() if self.operations else 0
+            self.cancel = async_call_later(self.hass, self.effective_interval + offset, self.run)
 
     @callback
     def update_presence(self, present, *, reason="image", automatic=None):
@@ -170,7 +172,7 @@ class Scanner:
         if index is not None and hasattr(index, "locks"):
             lock = index.locks.setdefault(self.channel, lock)
         attempts = 0
-        error = None
+        error = image = None
         try:
             async with lock:
                 acquired = monotonic()
@@ -207,6 +209,8 @@ class Scanner:
                 acquired = ended
             if not self.closed:
                 self.performance.capture(ended-started, attempts, error, stream, acquired-started)
+                if self.operations:
+                    self.operations.health.capture(time(), ended-started, error, image)
 
     async def measure_load(self):
         """Use the production detector without publishing results or changing timers."""
@@ -273,7 +277,8 @@ class Scanner:
                         preview_boxes, model, jpeg, range(len(OBJECTS)), True
                     )
                 self.performance.record(started, received, begin, monotonic())
-            except Exception as exc:
+            except (HomeAssistantError, ReolinkError, OSError, ValueError, RuntimeError, LookupError,
+                    TypeError, ArithmeticError, ImportError) as exc:
                 self.performance.record(started, received, begin, monotonic(), failed=True)
                 _LOGGER.debug("Preview detection unavailable: %s", type(exc).__name__)
                 boxes = None
@@ -349,7 +354,7 @@ class Scanner:
                     translation_domain=DOMAIN, translation_key="no_frame",
                 )
             received = begin = monotonic()
-            captured_at = datetime.now(timezone.utc)
+            captured_at = datetime.now(UTC)
             # A preview or a new calibration can arrive while inference is queued.
             config = self.room.config if self.room else None
             check = getattr(self.room, "check", None)
@@ -373,6 +378,10 @@ class Scanner:
             regions = channel_rules(self.coordinator.config_entry, self.channel)["regions"]
             if regions:
                 hits = filter_hits(hits, regions)
+            if self.operations:
+                from .operations import phase
+                light = phase(self.hass)
+                hits = self.operations.filter(hits, light)
             self.objects = summarize(hits)
             count = self.objects.get("person", 0)
             points = None
@@ -383,6 +392,12 @@ class Scanner:
             self.position_verified = verified
             self.plan_frame = (config, captured_at, self.positions, verified) if config else None
             self.plan_failed = False
+            if self.operations:
+                try:
+                    self.operations.observed(jpeg, automatic, light)
+                except (HomeAssistantError, ReolinkError, OSError, ValueError, RuntimeError,
+                        LookupError, TypeError, ArithmeticError) as exc:
+                    _LOGGER.warning("Optional camera processing failed (%s)", type(exc).__name__)
         except Exception as exc:
             self.plan_failed = True
             if self.plan_frame and not self.closed:

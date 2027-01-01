@@ -1,15 +1,21 @@
 """Camera battery, audio and local vision sensors."""
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from typing import ClassVar
 
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorStateClass,
+)
+from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import callback
-from homeassistant.helpers.event import async_call_later
-from .plan import attributes
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import EntityCategory, PERCENTAGE
+from homeassistant.helpers.event import async_call_later
+
 from . import CameraEntity
-from .vision_entity import VisionResult
+from .plan import attributes
 from .recognition import detection_summary
+from .vision_entity import VisionResult
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -20,6 +26,10 @@ async def async_setup_entry(hass, entry, async_add_entities):
         entity(coordinator, channel, key, None)
         for channel in coordinator.storage_monitors
         for entity, key in ((LastRecording, "last_recording"), (StorageFree, "storage_free"))
+    )
+    async_add_entities(
+        CameraHealth(coordinator, channel, "camera_health", None)
+        for channel in coordinator.scanners
     )
     from .power import SOURCES, STATES
     async_add_entities(
@@ -126,12 +136,35 @@ class DetectedObjects(VisionResult, SensorEntity):
         return attributes
 
 
+class CameraHealth(CameraEntity, SensorEntity):
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_options: ClassVar[list[str]] = ["pending", "ok", "warning", "problem"]
+
+    @property
+    def available(self):
+        return True
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        signal = self.coordinator.scanners[self.channel].signal
+        self.async_on_remove(async_dispatcher_connect(self.hass, signal, self._changed))
+
+    @callback
+    def _changed(self, *_):
+        self.async_write_ha_state()
+
+    @property
+    def native_value(self):
+        return self.coordinator.operations[self.channel].status()["state"]
+
+
 class PerspectiveStatus(CameraEntity, SensorEntity):
     """Report the quality of the current mapping even between object detections."""
 
     _attr_device_class = SensorDeviceClass.ENUM
     _attr_entity_category = EntityCategory.DIAGNOSTIC
-    _attr_options = ["matching", "check_required", "unknown"]
+    _attr_options: ClassVar[list[str]] = ["matching", "check_required", "unknown"]
 
     @property
     def room(self):
@@ -230,7 +263,7 @@ class PlanMarkers(CameraEntity, SensorEntity):
     def refresh(self, *args):
         if self.cancel:
             self.cancel()
-        self._attr_extra_state_attributes, delay = attributes(self.scanner, datetime.now(timezone.utc))
+        self._attr_extra_state_attributes, delay = attributes(self.scanner, datetime.now(UTC))
         self._attr_extra_state_attributes["calculation_source"] = "local"
         self._attr_native_value = len(self._attr_extra_state_attributes["markers"])
         self.cancel = async_call_later(self.hass, delay, self.refresh) if delay else None

@@ -1,6 +1,6 @@
 """Per-channel similarity transform from calibrated floor units to image percentages."""
-from hashlib import sha256
 import json
+from hashlib import sha256
 from math import isfinite
 from uuid import uuid4
 
@@ -94,7 +94,8 @@ def project(config, room, positions):
         u, v = pixel.real * 100 / width, pixel.imag * 100 / height
         if 0 <= u <= 100 and 0 <= v <= 100:
             markers.append({"type": item["type"], "confidence": item["confidence"],
-                            "x_pct": round(u, 3), "y_pct": round(v, 3)})
+                            "x_pct": round(u, 3), "y_pct": round(v, 3),
+                            **{k: item[k] for k in ("track_id", "estimated", "dwell_s") if k in item}})
     return markers
 
 

@@ -95,6 +95,12 @@
       "invalid_source": "Wähle eine streamfähige Kamera mit RTSP-Ton. Eine andere Tonquelle ist nur bei Einzelkameras möglich."
     }
   },
+  "issues": {
+    "camera_health": {
+      "title": "Verbindung mit {camera} prüfen",
+      "description": "Auf Kanal {channel} ist die Verbindung unterbrochen oder der Bildabruf wiederholt fehlgeschlagen. Prüfe Stromversorgung und Netzwerk. Öffne in Direct die Kameraübersicht und dort „Kamerazustand & Automatik“."
+    }
+  },
   "entity": {
     "binary_sensor": {
       "recording_overdue": {
@@ -233,6 +239,15 @@
       },
       "detected_objects": {
         "name": "Erkannte Objekte · Lokal"
+      },
+      "camera_health": {
+        "name": "Kamerazustand · Lokal",
+        "state": {
+          "pending": "Warte auf Messwerte",
+          "ok": "In Ordnung",
+          "warning": "Hinweis",
+          "problem": "Störung"
+        }
       },
       "camera_perspective": {
         "name": "Kameraperspektive · Lokal",
