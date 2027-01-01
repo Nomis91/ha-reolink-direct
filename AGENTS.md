@@ -17,6 +17,8 @@ Bei jeder zukünftigen Änderung den Skill `$ui-ux-pro-max` einbeziehen. Vor all
 
 ## Erkenntnisse
 
+- **Grundrissplaner** · Gemeinsame Raumansicht → Für Positionen nur abgeschlossene `scanner.plan_frame` mit passender Einmessung verwenden. Die Zuordnung im Plan ist unabhängig von der Einmessung je Kamera und löst keine Bildabfrage aus. Beleg 2027-01-01 – `planner.py` und `scanner.py`.
+
 - **Archivindex** · Beim Leeren → Analyseauftrag abbrechen und sein Ende abwarten, damit der Auftrag den geleerten Index nicht wieder befüllt. Beleg 2027-01-01 – `tests/test_operations.py`.
 
 - **Argus-Wiederkehr** · Bei Akkukameras kann `get_states(wake=False)` ohne Kontakt zurückkehren. Nur bestätigte Antworten als Erfolg werten. Bei Rückkehr den wartenden Abruf vorziehen und dessen Wartezeit auch bei Bildprüfungen einhalten. Beleg 2026-12-31 – reolink-aio 0.23.4 und tests/test_recovery.py.

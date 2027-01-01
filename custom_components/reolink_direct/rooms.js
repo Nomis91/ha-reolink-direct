@@ -959,6 +959,7 @@ class ReolinkRooms extends HTMLElement {
       this.scheduleOverview();
     });
     this.onPreviewVisibility=()=>{
+      this.planner?.sync();
       if(document.hidden)this.wall?.stop();
       this.spatial?.sync();
       this.analysis?.timeline.sync();
@@ -973,6 +974,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   connectedCallback(){
+    this.planner?.sync();
     this.spatial?.sync();
     this.analysis?.timeline.sync();
     if(this.generalOpen && this.overviewRows)this.scheduleOverview();
@@ -982,6 +984,7 @@ class ReolinkRooms extends HTMLElement {
   }
 
   disconnectedCallback(){
+    this.planner?.close();
     this.wall?.close();
     this.spatial?.close();
     this.analysis?.timeline.sync();
@@ -1475,6 +1478,10 @@ class ReolinkRooms extends HTMLElement {
           </div>
         </div>
         <section id="general" class="wide" role="tabpanel" aria-labelledby="generalTab" hidden>
+          <details class="roomCard" id="plannerPanel">
+            <summary id="plannerTitle"></summary>
+            <div id="plannerBody"></div>
+          </details>
           <details class="roomCard" open>
             <summary><span data-label="overviewTitle"></span></summary>
             <div class="overviewStats" id="overviewStats"></div>
@@ -1670,6 +1677,17 @@ class ReolinkRooms extends HTMLElement {
     };
     el("linkPanel").ontoggle=()=>{
       if(el("linkPanel").open)el("linkRefresh").click();
+    };
+    el("plannerPanel").ontoggle=async()=>{
+      if(!el("plannerPanel").open){this.planner?.sync();return;}
+      try{
+        const {FloorPlanner}=await import("/reolink_direct_static/planner.js?v=02800");
+        if(!this.isConnected || !el("plannerPanel").open)return;
+        this.planner??=new FloorPlanner(this,el("plannerBody"));
+        this.planner.sync();
+      }catch{
+        el("plannerBody").textContent=this.language==="de"?"Modul konnte nicht geladen werden.":"Module failed to load.";
+      }
     };
     el("insightsPanel").ontoggle=async()=>{
       if(!el("insightsPanel").open)return;
@@ -2044,6 +2062,8 @@ class ReolinkRooms extends HTMLElement {
     this.el("archiveTitle").textContent=this.language==="de"?"Aufnahmen & Synchronansicht":"Recordings & synchronized view";
     this.el("insightsTitle").textContent=this.language==="de"?"Kamerazustand & Automatik":"Camera health & automation";
     this.insights?.localize();
+    this.el("plannerTitle").textContent=this.language==="de"?"Grundrissplaner":"Floor planner";
+    this.planner?.localize();
     this.momentLabel();
     this.wall?.localize();
     this.el("bugCaption").textContent=this.language==="de"?"Fehler melden":"Report bug";
@@ -2475,6 +2495,7 @@ class ReolinkRooms extends HTMLElement {
     const cameras=!!this.cameraTabs;
     const general=!!this.generalOpen;
     el("general").hidden=!general;
+    this.planner?.sync();
     if(!general && el("archivePanel")?.open){
       el("archivePanel").open=false;
       this.wall?.stop();

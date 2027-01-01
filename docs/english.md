@@ -166,6 +166,8 @@ Expand **Camera → Camera preview** to load a snapshot and mark people in cyan 
 
 **Audio.** Enable analysis, select a stream with sound, check the live level and test one detector at a time. If the camera has no audio stream, select a compatible camera in the same room. The selected microphone supplies all audio detectors. Noise and loud calls use levels. Sirens require repeated pitch changes. For keywords, select a Wyoming speech service and the spoken language. Only keyword recognition sends audio clips of up to seven seconds to that service. Test a target word and a similar word. Detection may miss events or produce false alarms. [Thresholds and privacy in German](audio.md)
 
+**Floor planner.** Open **General → Floor planner** to draw rooms, place calibrated camera areas and follow people, animals and objects across cameras. See the [two-camera example](planner.md#en).
+
 **Room.** Choose a visible rectangular floor area. Load a frame and check the proposed corners or select four corners clockwise. Use relative coordinates for percentages, or enter measured width and depth for metres. Check lens profile, height and tilt before accepting estimates. Add named zones, save and test with a person standing on each boundary. After a pan, zoom or change in mounting position, recalibrate. Display the floor plan image in a picture-entity card. [Detailed calibration in German](raum.md)
 
 ## Troubleshoot and update

@@ -22,6 +22,7 @@ from .floor import CLASSES, draw_plan, locations, project, transform
 from .load_test import LoadTest
 from .optics import PROFILES, camera_info, correct, fit_rectangle, profile, profiles
 from .plan import channel_plan, update_plan
+from .planner import Planner
 from .protection import protected_preview, protection, save_protection
 from .recognition import OBJECTS, native_status
 from .recorded_events import add_recorded_events
@@ -146,7 +147,8 @@ class Room:
 @websocket_api.websocket_command({
     vol.Required("type"): "reolink_direct/room",
     vol.Required("action"): vol.In(["load_start", "load_status", "load_stop", "list", "operations", "wall_frame", "archive", "guide", "audio_probe", "audio_live", "levels", "event_check", "event_status", "recognition", "stream_probe", "annotated", "picture", "frame", "optical", "auto", "save", "clear", "scan", "settings", "save_audio", "control", "timeline", "clear_timeline", "save_exclusions", "save_line", "room_status", "save_plan",
-                                    "save_protection", "mask_preview", "storage_status", "storage_refresh"]),
+                                    "save_protection", "mask_preview", "storage_status", "storage_refresh",
+                                    "planner", "save_planner"]),
     vol.Optional("protection"): dict,
     vol.Optional("masks"): vol.All(list, vol.Length(max=16)),
     vol.Optional("plan"): vol.Any(None, dict),
@@ -189,6 +191,27 @@ async def room_command(hass, connection, msg):
         for channel, scanner in entry.runtime_data.scanners.items():
             cameras[scanner.room.key] = (entry, channel, scanner)
     action = msg["action"]
+    if action in ("planner", "save_planner"):
+        slot = DOMAIN + "_planner"
+        if slot not in hass.data:
+            hass.data[slot] = Planner(Store(hass, 1, f"{DOMAIN}.planner"))
+        changes = {}
+        if action == "save_planner":
+            if "revision" not in msg or not msg.get("plan"):
+                connection.send_error(msg["id"], "invalid_plan", "invalid_plan")
+                return
+            changes = {"plan": msg["plan"], "revision": msg["revision"]}
+        try:
+            result = await hass.data[slot].request(cameras, dt_util.utcnow, **changes)
+        except ValueError as exc:
+            code = str(exc) if str(exc) in ("planner_conflict", "camera_changed") else "invalid_plan"
+            connection.send_error(msg["id"], code, code)
+            return
+        except (OSError, HomeAssistantError):
+            connection.send_error(msg["id"], "planner_storage", "planner_storage")
+            return
+        connection.send_result(msg["id"], result)
+        return
     if action in ("load_start", "load_status", "load_stop"):
         test = hass.data.setdefault(DOMAIN + "_load_test", LoadTest())
         if action == "load_start":
@@ -531,7 +554,7 @@ async def setup_panel(hass):
         StaticPathConfig("/reolink_direct_static/analysis.js", str(directory / "analysis.js"), False),
         StaticPathConfig("/reolink_direct_static/spatial.js", str(directory / "spatial.js"), False),
         *[StaticPathConfig(f"/reolink_direct_static/{name}.js", str(directory / f"{name}.js"), False)
-          for name in ("cards", "plan_view", "plan_editor", "nextfloor", "archive", "insights")],
+          for name in ("cards", "plan_view", "plan_editor", "nextfloor", "archive", "insights", "planner")],
         StaticPathConfig("/reolink_direct_static/locale", str(directory / "translations"), False),
         StaticPathConfig("/reolink_direct_static/brand", str(directory / "panel_brand"), False),
     ])
@@ -541,5 +564,5 @@ async def setup_panel(hass):
     await panel_custom.async_register_panel(
         hass, frontend_url_path="reolink-direct-rooms", webcomponent_name="reolink-direct-rooms",
         sidebar_title="Reolink Direct", sidebar_icon="mdi:floor-plan",
-        module_url=url + "?v=02700", require_admin=True,
+        module_url=url + "?v=02800", require_admin=True,
     )

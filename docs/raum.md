@@ -79,6 +79,8 @@ Stelle dich nacheinander in die Mitte und nahe an die Kanten eines Bereichs. Dr�
 
 ## Objektpositionen in anderen Dashboards
 
+Für einen gemeinsamen Plan direkt in Reolink Direct öffne **Allgemein → Grundrissplaner**. Die [Anleitung mit zwei Kameras](planner.md#de) zeigt, wie du die eingemessenen Flächen zuordnest und Wege schätzen lässt.
+
 Für einen vorhandenen Etagenplan öffne **Räume → In anderen Grundrissen anzeigen**. Die [Anleitung zur Grundrisskarte](dashboard.md#grundriss) erklärt die Ausrichtung, die beiden unterstützten Projektformate und den Sensor mit den umgerechneten Koordinaten.
 
 Jeder Kamerakanal hat den Sensor **Objektpositionen**. Sein Zustand zählt alle Treffer der letzten lokalen Bildprüfung. Das Attribut `positions` liefert eine Liste, auch wenn mehrere Objekte denselben Typ haben. Eine leere Liste bedeutet null Treffer. Bei Fehlern oder abgelaufenen Ergebnissen wird der Sensor nicht verfügbar. Die Positionen sind aktuelle Daten und werden vom Recorder ausgenommen.

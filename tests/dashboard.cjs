@@ -136,6 +136,11 @@ async function exercise(){
   await cmd("Runtime.enable");
   const size=(width,height)=>cmd("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:false});
   await run("import('"+mod("rooms.js")+"').then(()=>true)");
+  await run("import('"+mod("planner.js")+"').then(m=>{window.FloorPlanner=m.FloorPlanner;return true})");
+  for(const [w,language] of [[320,"de"],[1120,"en"]]){
+    await size(w,740);
+    console.log(await run("("+checkFloorPlanner.toString()+")("+JSON.stringify(language)+")"));
+  }
   for(const [w,language] of [[320,"de"],[375,"en"]]){
     await size(w,740);
     console.log(await run("("+checkRecovery.toString()+")("+JSON.stringify(language)+")"));
@@ -164,6 +169,72 @@ async function exercise(){
   completed=true;
 })().catch(err=>{console.error(String(err).slice(0,480));process.exitCode=1;}).finally(()=>chrome.kill());
 
+async function checkFloorPlanner(language){
+  const assert=(ok,what)=>{if(!ok)throw Error("Floor planner "+what);};
+  const host=document.createElement("div");
+  document.body.append(host);
+  let state={plan:{rooms:[],ttl:180},now:100,revision:"",
+    cameras:Array.from({length:7},(_,i)=>({key:"cam"+i,name:"Camera "+i+" · courtyard and parking",
+      geometry:"v1",status:"unassigned",items:[],interval:30,width:6,depth:4}))};
+  let requests=0;
+  const panel={generalOpen:true,isConnected:true,language,objectNames:[["Person","Person"],["Hund","Dog"]],
+    el:()=>({open:true}),api:async(action,body)=>{
+      requests++;
+      if(action==="save_planner"){
+        assert(body.revision==="" && body.plan.rooms[0].cameras.length===7,"assignments");
+        state={...state,plan:structuredClone(body.plan),revision:"saved",
+          cameras:state.cameras.map((c,i)=>({...c,status:"current",captured:100,verified:true,
+            items:[{type:i?"person":"dog",x:.5+i*.6,y:1}]}))};
+      }else assert(action==="planner","read only");
+      return structuredClone(state);
+    }};
+  const view=new window.FloorPlanner(panel,host);
+  const root=host.shadowRoot;
+  const fits=()=>assert(host.scrollWidth<=host.clientWidth+1,"horizontal overflow");
+  try{
+    await view.refresh();
+    root.querySelector("button.strong").click();
+    root.querySelector("button.strong").click();
+    for(let i=0;i<7;i++){
+      const chooser=[...root.querySelectorAll("select")].find(s=>[...s.options].some(o=>o.value==="cam"+i));
+      chooser.value="cam"+i;
+      chooser.dispatchEvent(new Event("change"));
+    }
+    fits();
+    assert(root.querySelectorAll("svg .area").length===7,"area preview");
+    await view.save();
+    assert(root.querySelectorAll(".hit").length===7,"all cameras");
+    assert(view.summary.textContent.includes("(7)"),"status");
+    root.querySelector(".hit").click();
+    assert(root.querySelector(".hit").textContent.includes("X "),"coordinates");
+    const filter=root.querySelectorAll("select")[1];
+    filter.value="animal";
+    filter.dispatchEvent(new Event("change"));
+    assert(root.querySelectorAll(".hit").length===1,"species filter");
+    fits();
+    const before=requests;
+    panel.generalOpen=false;view.sync();
+    assert(!view.timer && !view.data && !root.querySelector(".hit"),"pause");
+    panel.generalOpen=true;view.sync();
+    await Promise.resolve();
+    assert(requests===before+1 && root.querySelector(".hit"),"resume");
+    const instant=performance.now();
+    const almostOld=structuredClone(state);
+    almostOld.now=100+state.plan.ttl-.25;
+    view.accept(almostOld,instant-500);
+    assert(!root.querySelector(".hit"),"expire detections during transit");
+    view.accept(structuredClone(state),performance.now());
+    let deliver;
+    panel.api=()=>new Promise(resolve=>{deliver=resolve;});
+    const late=view.refresh();
+    view.edit();
+    const pending=view.draft;
+    deliver({...state,revision:"late"});
+    await late;
+    assert(view.draft===pending && view.data.revision==="saved","ignore late response");
+    return "Floor planner "+language+" "+innerWidth+"px · seven cameras, filters, edit and resume OK";
+  }finally{view.close();host.remove();}
+}
 async function checkInsights(){
   const root=document.createElement("div"),calls=[];
   root.style.width="284px";

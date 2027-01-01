@@ -31,6 +31,7 @@ Reolink Direct verbindet Reolink-Kameras über das lokale Netzwerk mit Home Assi
 | Ausbleibende Aufnahmen und freien Speicher überwachen | [Aufnahmeprüfung](docs/panel.md#storage) |
 | Bereiche in Vorschaubildern verdecken | [Lokale Bildmasken und ihre Grenzen](docs/panel.md#masks) |
 | Livestream, PTZ und Markierungen ins Dashboard einfügen | [Videokarte](docs/dashboard.md#videokarte) |
+| Räume zeichnen und Personen, Tiere oder Dinge über mehrere Kameras verfolgen | [Grundrissplaner](docs/planner.md#de) · [Floor planner](docs/planner.md#en) |
 | Treffer in NeonPlan 3D, NextFloor oder einem eigenen Plan anzeigen | [Grundrisskarte und Beispiele](docs/dashboard.md#grundriss) |
 | Bewegung als Auslöser nutzen oder Personen im Bild zählen | [Erkennung und Automationen](docs/erkennung.md) |
 | Eintritt und Austritt getrennt melden | [Virtuelle Linie und zwei Automationen](docs/erkennung.md#virtuelle-linie) |
